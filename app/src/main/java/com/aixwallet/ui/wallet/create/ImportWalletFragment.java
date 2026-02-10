@@ -95,17 +95,29 @@ public class ImportWalletFragment extends Fragment {
     }
 
     private void showAddressDialog(String mnemonic, String address) {
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Wallet Address")
-                .setMessage(address)
-                .setPositiveButton("Confirm Add", (dialog, which) -> {
-                    showValidationMessage("Wallet added successfully!", true);
-                })
-                .setNegativeButton("Cancel Import", (dialog, which) -> {
-                    dialog.dismiss();
-                })
+        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_wallet_address, null);
+        
+        TextView tvAddress = dialogView.findViewById(R.id.tv_wallet_address);
+        tvAddress.setText(address);
+        
+        Button btnConfirm = dialogView.findViewById(R.id.btn_confirm_add);
+        Button btnCancel = dialogView.findViewById(R.id.btn_cancel_import);
+        
+        AlertDialog dialog = new AlertDialog.Builder(requireContext(), R.style.AlertDialogStyle)
+                .setView(dialogView)
                 .setCancelable(false)
-                .show();
+                .create();
+        
+        btnConfirm.setOnClickListener(v -> {
+            dialog.dismiss();
+            showValidationMessage("Wallet added successfully!", true);
+        });
+        
+        btnCancel.setOnClickListener(v -> {
+            dialog.dismiss();
+        });
+        
+        dialog.show();
     }
 
     private void showValidationMessage(String message, boolean isSuccess) {

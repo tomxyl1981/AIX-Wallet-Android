@@ -67,4 +67,11 @@
         <item name="android:elevation">2dp</item>
     </style>
     
+    <!-- 自定义对话框样式 -->
+    <style name="AlertDialogStyle" parent="Theme.AppCompat.Light.Dialog.Alert">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowMinWidthMajor">80%</item>
+        <item name="android:windowMinWidthMinor">80%</item>
+    </style>
+    
 </resources>
