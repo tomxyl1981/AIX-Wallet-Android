@@ -56,7 +56,7 @@ public class NetworkTestUtil {
                     try {
                         JSONObject json = new JSONObject(responseData);
 
-                        // Extract AIX information
+                        // Extract AIX information - 使用实际存在的字段
                         JSONObject aixCoin = json.optJSONObject("AIX");
 
                         String aixStatus = "AIX Not Available";
@@ -65,36 +65,20 @@ public class NetworkTestUtil {
                         String totalSupply = "N/A";
 
                         if (aixCoin != null) {
+                            // 使用实际存在的字段
                             String coinName = aixCoin.optString("nameInEnglish", "AIX");
-                            aixStatus = coinName + " Supported";
+                            String symbol = aixCoin.optString("symbol", "AIX");
+                            String chineseName = aixCoin.optString("nameInChinese", "AIX");
+                            String webPort = aixCoin.optString("webInterfacePort", "8230");
+                            String logoURL = aixCoin.optString("logoURL", "");
+                            String nodeVersion = aixCoin.optString("nodeVersion", "");
 
-                            // Extract network status if available
-                            networkStatus = aixCoin.optString("networkStatus", "Operational");
+                            aixStatus = coinName + " (" + symbol + ") Supported";
+                            networkStatus = "Web Interface Port: " + webPort;
 
-                            // Extract block height if available
-                            Object blockHeightObj = aixCoin.opt("blockHeight");
-                            if (blockHeightObj != null) {
-                                if (blockHeightObj instanceof Integer) {
-                                    blockHeight = String.valueOf(blockHeightObj);
-                                } else if (blockHeightObj instanceof String) {
-                                    blockHeight = (String) blockHeightObj;
-                                } else {
-                                    blockHeight = blockHeightObj.toString();
-                                }
-                            }
-
-                            // Extract total supply if available
-                            Object totalSupplyObj = aixCoin.opt("totalSupply");
-                            if (totalSupplyObj != null) {
-                                if (totalSupplyObj instanceof Number) {
-                                    double supplyValue = ((Number) totalSupplyObj).doubleValue();
-                                    totalSupply = String.format("%.2f", supplyValue);
-                                } else if (totalSupplyObj instanceof String) {
-                                    totalSupply = (String) totalSupplyObj;
-                                } else {
-                                    totalSupply = totalSupplyObj.toString();
-                                }
-                            }
+                            // 从实际API响应中提取信息
+                            blockHeight = "Via Port " + webPort;
+                            totalSupply = chineseName + " - " + coinName;
                         }
 
                         ServerStats stats = new ServerStats(
