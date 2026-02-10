@@ -22,18 +22,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/seed_phrase_label_import"
-            android:textSize="16sp"
-            android:textColor="@color/primary_text"
-            android:layout_marginBottom="8dp" />
-
-        <GridLayout
-            android:id="@+id/grid_mnemonic"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:columnCount="3"
-            android:rowCount="4"
-            android:layout_marginBottom="16dp">
+            android:text="@string/import_wallet_description"
+            android:textSize="14sp"
+            android:textColor="@color/secondary_text"
+            android:layout_marginBottom="24dp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -50,7 +42,7 @@
             android:columnCount="3"
             android:rowCount="4"
             android:layout_marginBottom="16dp">
-            
+
             <EditText
                 android:id="@+id/et_word_1"
                 style="@style/EditTextStyle"
@@ -209,24 +201,6 @@
 
         </GridLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/password_label_import"
-            android:textSize="16sp"
-            android:textColor="@color/primary_text"
-            android:layout_marginTop="16dp"
-            android:layout_marginBottom="8dp" />
-
-        <EditText
-            android:id="@+id/et_password"
-            style="@style/EditTextStyle"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="@string/password_hint"
-            android:inputType="textPassword"
-            android:layout_marginBottom="24dp" />
-
         <Button
             android:id="@+id/btn_import"
             style="@style/ButtonStyle"
@@ -235,7 +209,7 @@
             android:text="@string/import_wallet_btn"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginTop="16dp" />
+            android:layout_marginTop="24dp" />
 
         <ProgressBar
             android:id="@+id/progress_bar"
