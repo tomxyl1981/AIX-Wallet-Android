@@ -135,8 +135,8 @@
             android:layout_height="56dp"
             android:text="I Have Written Down the Seed Phrase"
             android:textSize="16sp"
-            android:textColor="@color/white"
-            android:background="@color/primary_color"
+            android:textColor="@color/error"
+            android:background="@color/white"
             android:elevation="0dp"
             android:stateListAnimator="@null" />
 

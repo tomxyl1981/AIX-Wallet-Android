@@ -52,10 +52,6 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/edit_text_background.xml"
     },
     {
-        "merged": "com.aixwallet.app-debug-46:/layout_dialog_backup_wallet.xml.flat",
-        "source": "com.aixwallet.app-main-48:/layout/dialog_backup_wallet.xml"
-    },
-    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_dialog_dapps.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/dialog_dapps.xml"
     },
@@ -114,6 +110,10 @@
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/mipmap-hdpi_ic_launcher.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/mipmap-hdpi/ic_launcher.xml"
+    },
+    {
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_fragment_verify_mnemonic.xml.flat",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/fragment_verify_mnemonic.xml"
     },
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_activity_privacy_policy.xml.flat",
@@ -240,10 +240,6 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/fragment_privacy_policy.xml"
     },
     {
-        "merged": "com.aixwallet.app-debug-46:/layout_fragment_verify_mnemonic.xml.flat",
-        "source": "com.aixwallet.app-main-48:/layout/fragment_verify_mnemonic.xml"
-    },
-    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/xml_preferences.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/xml/preferences.xml"
     },
@@ -312,6 +308,10 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/item_wallet.xml"
     },
     {
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_dialog_backup_wallet.xml.flat",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/dialog_backup_wallet.xml"
+    },
+    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_bottom_nav_ios_background.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/bottom_nav_ios_background.xml"
     },
@@ -330,6 +330,10 @@
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_ic_wallet.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/ic_wallet.xml"
+    },
+    {
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_fragment_create_wallet.xml.flat",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/fragment_create_wallet.xml"
     },
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_dialog_transaction_detail.xml.flat",
