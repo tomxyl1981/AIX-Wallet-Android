@@ -258,19 +258,7 @@ public class SetWalletPasswordFragment extends Fragment {
         Log.d(TAG, "Mnemonic available: " + (mnemonic != null ? "YES" : "NO"));
         
         try {
-            Log.d(TAG, "Checking storage permissions...");
-            // 检查存储权限
-            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) 
-                != PackageManager.PERMISSION_GRANTED) {
-                Log.d(TAG, "Storage permission not granted, requesting...");
-                ActivityCompat.requestPermissions(requireActivity(),
-                    new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                    PERMISSION_REQUEST_CODE);
-                Log.d(TAG, "Permission request sent");
-                return;
-            }
-            
-            Log.d(TAG, "Storage permission OK, creating wallet...");
+            Log.d(TAG, "Creating wallet from mnemonic...");
             // 创建钱包
             if (mnemonic == null || mnemonic.isEmpty()) {
                 Log.e(TAG, "Mnemonic is NULL or empty!");
@@ -278,7 +266,6 @@ public class SetWalletPasswordFragment extends Fragment {
                 return;
             }
             
-            Log.d(TAG, "Creating wallet from mnemonic...");
             Wallet wallet = Wallet.createFromMnemonic(mnemonic, password);
             Log.d(TAG, "Wallet created successfully - Address: " + wallet.getAddress());
             
