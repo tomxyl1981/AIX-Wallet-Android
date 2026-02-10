@@ -56,6 +56,9 @@ public class SetWalletPasswordFragment extends Fragment {
         setupTextWatchers();
         setupClickListeners();
         
+        // 初始化按钮状态
+        updateButtonState(false);
+        
         return view;
     }
     
@@ -89,14 +92,17 @@ public class SetWalletPasswordFragment extends Fragment {
     }
     
     private void setupClickListeners() {
-        btnConfirm.setOnClickListener(v -> {
-            Log.d(TAG, "Confirm button clicked");
-            if (validatePasswords()) {
-                String password = etPassword1.getText().toString().trim();
-                Log.d(TAG, "Password validation passed, creating wallet");
-                createAndSaveWallet(password);
-            } else {
-                Log.d(TAG, "Password validation failed");
+        btnConfirm.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Log.d(TAG, "Confirm button clicked");
+                if (validatePasswords()) {
+                    String password = etPassword1.getText().toString().trim();
+                    Log.d(TAG, "Password validation passed, creating wallet");
+                    createAndSaveWallet(password);
+                } else {
+                    Log.d(TAG, "Password validation failed");
+                }
             }
         });
         
@@ -142,17 +148,17 @@ public class SetWalletPasswordFragment extends Fragment {
     
     private void updateButtonState(boolean isValid) {
         if (isValid) {
-            // 密码有效时设置为绿色背景
+            // 密码有效时设置为绿色背景，白色文字
             btnConfirm.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.success));
             btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
             btnConfirm.setEnabled(true);
-            Log.d(TAG, "Button state updated to VALID (green background)");
+            Log.d(TAG, "Button state updated to VALID (green background, white text)");
         } else {
-            // 密码无效时设置为红色背景
+            // 密码无效时设置为红色背景，白色文字
             btnConfirm.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.error));
             btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
             btnConfirm.setEnabled(false);
-            Log.d(TAG, "Button state updated to INVALID (red background)");
+            Log.d(TAG, "Button state updated to INVALID (red background, white text)");
         }
     }
     
