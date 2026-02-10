@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
+    <!-- 允许所有明文HTTP流量用于调试 -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    
+    <!-- 特定域名配置（作为补充） -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">104.129.182.5</domain>
         <domain includeSubdomains="true">www.aixexplorer.tech</domain>
