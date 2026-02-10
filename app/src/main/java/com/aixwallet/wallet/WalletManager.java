@@ -3,22 +3,61 @@ package com.aixwallet.wallet;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
+import java.util.ArrayList;
+import java.util.List;
 
 public class WalletManager {
     private static final String PREFS_NAME = "WalletPrefs";
     private static final String KEY_WALLET = "current_wallet";
     private static final String KEY_HAS_WALLET = "has_wallet";
+    private static final String KEY_WALLET_ADDRESSES = "wallet_addresses";
 
     private SharedPreferences prefs;
     private Wallet currentWallet;
+    private List<String> walletAddresses = new ArrayList<>();
 
     public WalletManager(Context context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         loadWallet();
+        loadWalletAddresses();
+    }
+
+    private void loadWalletAddresses() {
+        walletAddresses.clear();
+        String addressesJson = prefs.getString(KEY_WALLET_ADDRESSES, "");
+        if (!addressesJson.isEmpty()) {
+            String[] addresses = addressesJson.split(",");
+            for (String addr : addresses) {
+                if (!addr.trim().isEmpty()) {
+                    walletAddresses.add(addr.trim());
+                }
+            }
+        }
+    }
+
+    private void saveWalletAddresses() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < walletAddresses.size(); i++) {
+            if (i > 0) sb.append(",");
+            sb.append(walletAddresses.get(i));
+        }
+        prefs.edit().putString(KEY_WALLET_ADDRESSES, sb.toString()).apply();
+    }
+
+    public List<String> getWalletAddresses() {
+        return new ArrayList<>(walletAddresses);
+    }
+
+    public void addWallet(Wallet wallet) {
+        if (!walletAddresses.contains(wallet.getAddress())) {
+            walletAddresses.add(wallet.getAddress());
+            saveWalletAddresses();
+        }
+        setCurrentWallet(wallet);
+        setHasWallet(true);
     }
 
     public boolean hasWallet() {
-        // Also ensure current wallet is loaded when checking
         if (prefs.getBoolean(KEY_HAS_WALLET, false) && currentWallet == null) {
             loadWallet();
         }
@@ -30,7 +69,6 @@ public class WalletManager {
     }
 
     public Wallet getCurrentWallet() {
-        // Always ensure we have the latest wallet data from storage
         if (currentWallet == null && hasWallet()) {
             loadWallet();
         }
@@ -50,18 +88,10 @@ public class WalletManager {
         prefs.edit().putString(KEY_WALLET, walletJson).apply();
     }
 
-    // Add method to create a new wallet
     public Wallet createWallet(String password) {
-        // Use skycoin-wallet-core module for mnemonic generation
         String mnemonic = com.aixwallet.crypto.skycoin.SkycoinWallet.generateMnemonic();
         Wallet wallet = Wallet.createFromMnemonic(mnemonic, password);
-        
-        // Address and public key are now properly generated in the Wallet class
-        // according to the AIX specification: A[33 other characters]
-        
-        setCurrentWallet(wallet);
-        setHasWallet(true);
-        
+        addWallet(wallet);
         return wallet;
     }
 
