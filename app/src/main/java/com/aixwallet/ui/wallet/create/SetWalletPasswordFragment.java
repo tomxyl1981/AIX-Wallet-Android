@@ -41,15 +41,18 @@ public class SetWalletPasswordFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, 
                            @Nullable ViewGroup container,
                            @Nullable Bundle savedInstanceState) {
+        Log.d(TAG, "=== onCreateView START ===");
         View view = inflater.inflate(R.layout.fragment_set_wallet_password, container, false);
         
-        Log.d(TAG, "onCreateView called");
+        Log.d(TAG, "View inflated successfully");
         
         // 获取传递的助记词参数
         Bundle args = getArguments();
         if (args != null) {
             mnemonic = args.getString("mnemonic");
-            Log.d(TAG, "Received mnemonic: " + (mnemonic != null ? "yes" : "no"));
+            Log.d(TAG, "Received mnemonic: " + (mnemonic != null ? mnemonic.substring(0, Math.min(10, mnemonic.length())) + "..." : "NULL"));
+        } else {
+            Log.e(TAG, "Arguments bundle is NULL!");
         }
         
         initViews(view);
@@ -59,25 +62,32 @@ public class SetWalletPasswordFragment extends Fragment {
         // 初始化按钮状态为禁用
         updateButtonState(false);
         
+        Log.d(TAG, "=== onCreateView END ===");
         return view;
     }
     
     private void initViews(View view) {
+        Log.d(TAG, "initViews called");
         etPassword1 = view.findViewById(R.id.et_password_1);
         etPassword2 = view.findViewById(R.id.et_password_2);
         btnConfirm = view.findViewById(R.id.btn_confirm);
         tvPasswordError = view.findViewById(R.id.tv_password_error);
         
-        Log.d(TAG, "Views initialized");
+        Log.d(TAG, "Views found - etPassword1: " + (etPassword1 != null) + 
+              ", etPassword2: " + (etPassword2 != null) + 
+              ", btnConfirm: " + (btnConfirm != null) + 
+              ", tvPasswordError: " + (tvPasswordError != null));
     }
     
     private void setupTextWatchers() {
+        Log.d(TAG, "setupTextWatchers called");
         TextWatcher passwordWatcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                Log.d(TAG, "Text changed, validating passwords...");
                 validatePasswords();
             }
             
@@ -85,42 +95,62 @@ public class SetWalletPasswordFragment extends Fragment {
             public void afterTextChanged(Editable s) {}
         };
         
-        etPassword1.addTextChangedListener(passwordWatcher);
-        etPassword2.addTextChangedListener(passwordWatcher);
+        if (etPassword1 != null) etPassword1.addTextChangedListener(passwordWatcher);
+        if (etPassword2 != null) etPassword2.addTextChangedListener(passwordWatcher);
         
-        Log.d(TAG, "Text watchers set up");
+        Log.d(TAG, "Text watchers set up completed");
     }
     
     private void setupClickListeners() {
-        btnConfirm.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Log.d(TAG, "Confirm button clicked");
-                
-                // 再次验证密码（防止状态不同步）
-                if (validatePasswords()) {
-                    String password = etPassword1.getText().toString().trim();
-                    Log.d(TAG, "Password validation passed, creating wallet");
-                    createAndSaveWallet(password);
-                } else {
-                    Log.d(TAG, "Password validation failed on click");
-                    // 更新按钮状态以反映当前验证结果
-                    updateButtonState(false);
+        Log.d(TAG, "setupClickListeners called");
+        if (btnConfirm != null) {
+            btnConfirm.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Log.d(TAG, "=== BUTTON CLICKED ===");
+                    Log.d(TAG, "Button enabled: " + btnConfirm.isEnabled());
+                    Log.d(TAG, "Current password1: " + (etPassword1 != null ? etPassword1.getText().toString() : "NULL"));
+                    Log.d(TAG, "Current password2: " + (etPassword2 != null ? etPassword2.getText().toString() : "NULL"));
+                    
+                    // 再次验证密码（防止状态不同步）
+                    Log.d(TAG, "Calling validatePasswords...");
+                    if (validatePasswords()) {
+                        String password = etPassword1.getText().toString().trim();
+                        Log.d(TAG, "Password validation PASSED, calling createAndSaveWallet");
+                        createAndSaveWallet(password);
+                    } else {
+                        Log.d(TAG, "Password validation FAILED on click");
+                        // 更新按钮状态以反映当前验证结果
+                        updateButtonState(false);
+                    }
+                    Log.d(TAG, "=== BUTTON CLICK HANDLER END ===");
                 }
-            }
-        });
+            });
+            Log.d(TAG, "Click listener attached to button");
+        } else {
+            Log.e(TAG, "btnConfirm is NULL, cannot set click listener!");
+        }
         
-        Log.d(TAG, "Click listeners set up");
+        Log.d(TAG, "setupClickListeners completed");
     }
     
     private boolean validatePasswords() {
+        Log.d(TAG, "validatePasswords called");
+        if (etPassword1 == null || etPassword2 == null) {
+            Log.e(TAG, "EditText views are NULL!");
+            return false;
+        }
+        
         String password1 = etPassword1.getText().toString().trim();
         String password2 = etPassword2.getText().toString().trim();
         
         Log.d(TAG, "Validating passwords - length1: " + password1.length() + ", length2: " + password2.length());
+        Log.d(TAG, "Password1 content: " + (password1.isEmpty() ? "EMPTY" : "NOT_EMPTY"));
+        Log.d(TAG, "Password2 content: " + (password2.isEmpty() ? "EMPTY" : "NOT_EMPTY"));
         
         // 检查密码长度
         if (password1.length() < 10) {
+            Log.d(TAG, "Password too short: " + password1.length());
             showError("Password must be at least 10 characters");
             updateButtonState(false);
             return false;
@@ -128,6 +158,7 @@ public class SetWalletPasswordFragment extends Fragment {
         
         // 检查密码复杂度（大小写字母+特殊字符）
         if (!isValidPasswordComplexity(password1)) {
+            Log.d(TAG, "Password complexity check failed");
             showError("Password must contain uppercase, lowercase, numbers and special characters");
             updateButtonState(false);
             return false;
@@ -135,6 +166,7 @@ public class SetWalletPasswordFragment extends Fragment {
         
         // 检查密码是否匹配
         if (!password1.equals(password2)) {
+            Log.d(TAG, "Passwords don't match");
             showError("Passwords do not match");
             updateButtonState(false);
             return false;
@@ -142,44 +174,59 @@ public class SetWalletPasswordFragment extends Fragment {
         
         // 密码匹配且符合要求
         if (password1.length() >= 10 && isValidPasswordComplexity(password1)) {
+            Log.d(TAG, "ALL VALIDATIONS PASSED - Passwords match and meet requirements");
             showSuccess("Passwords match!");
             updateButtonState(true);
             return true;
         }
         
+        Log.d(TAG, "Validation fell through to default case");
         updateButtonState(false);
         return false;
     }
     
     private void updateButtonState(boolean isValid) {
+        Log.d(TAG, "updateButtonState called with isValid=" + isValid);
+        if (btnConfirm == null) {
+            Log.e(TAG, "btnConfirm is NULL in updateButtonState!");
+            return;
+        }
+        
         if (isValid) {
             // 密码有效时设置文字为绿色，启用按钮
             btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.success));
             btnConfirm.setEnabled(true);
-            Log.d(TAG, "Button state updated to VALID (green text, enabled)");
+            Log.d(TAG, "Button state updated to VALID (green text, ENABLED)");
         } else {
             // 密码无效时设置文字为红色，禁用按钮
             btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.error));
             btnConfirm.setEnabled(false);
-            Log.d(TAG, "Button state updated to INVALID (red text, disabled)");
+            Log.d(TAG, "Button state updated to INVALID (red text, DISABLED)");
         }
     }
     
     private void showError(String message) {
-        tvPasswordError.setText(message);
-        tvPasswordError.setTextColor(ContextCompat.getColor(requireContext(), R.color.error));
-        tvPasswordError.setVisibility(View.VISIBLE);
-        Log.d(TAG, "Showing error: " + message);
+        Log.d(TAG, "showError called with: " + message);
+        if (tvPasswordError != null) {
+            tvPasswordError.setText(message);
+            tvPasswordError.setTextColor(ContextCompat.getColor(requireContext(), R.color.error));
+            tvPasswordError.setVisibility(View.VISIBLE);
+        }
+        Log.d(TAG, "Error message displayed");
     }
     
     private void showSuccess(String message) {
-        tvPasswordError.setText(message);
-        tvPasswordError.setTextColor(ContextCompat.getColor(requireContext(), R.color.success));
-        tvPasswordError.setVisibility(View.VISIBLE);
-        Log.d(TAG, "Showing success: " + message);
+        Log.d(TAG, "showSuccess called with: " + message);
+        if (tvPasswordError != null) {
+            tvPasswordError.setText(message);
+            tvPasswordError.setTextColor(ContextCompat.getColor(requireContext(), R.color.success));
+            tvPasswordError.setVisibility(View.VISIBLE);
+        }
+        Log.d(TAG, "Success message displayed");
     }
     
     private boolean isValidPasswordComplexity(String password) {
+        Log.d(TAG, "isValidPasswordComplexity checking: " + password);
         boolean hasUppercase = false;
         boolean hasLowercase = false;
         boolean hasDigit = false;
@@ -206,49 +253,66 @@ public class SetWalletPasswordFragment extends Fragment {
     }
     
     private void createAndSaveWallet(String password) {
+        Log.d(TAG, "=== createAndSaveWallet START ===");
+        Log.d(TAG, "Password received: " + (password != null ? "LENGTH=" + password.length() : "NULL"));
+        Log.d(TAG, "Mnemonic available: " + (mnemonic != null ? "YES" : "NO"));
+        
         try {
-            Log.d(TAG, "Starting wallet creation process");
-            
+            Log.d(TAG, "Checking storage permissions...");
             // 检查存储权限
             if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) 
                 != PackageManager.PERMISSION_GRANTED) {
-                Log.d(TAG, "Requesting storage permission");
+                Log.d(TAG, "Storage permission not granted, requesting...");
                 ActivityCompat.requestPermissions(requireActivity(),
                     new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE},
                     PERMISSION_REQUEST_CODE);
+                Log.d(TAG, "Permission request sent");
                 return;
             }
             
+            Log.d(TAG, "Storage permission OK, creating wallet...");
             // 创建钱包
-            Log.d(TAG, "Creating wallet from mnemonic");
+            if (mnemonic == null || mnemonic.isEmpty()) {
+                Log.e(TAG, "Mnemonic is NULL or empty!");
+                Toast.makeText(getContext(), "Error: Mnemonic not available", Toast.LENGTH_LONG).show();
+                return;
+            }
+            
+            Log.d(TAG, "Creating wallet from mnemonic...");
             Wallet wallet = Wallet.createFromMnemonic(mnemonic, password);
-            Log.d(TAG, "Wallet created successfully");
+            Log.d(TAG, "Wallet created successfully - Address: " + wallet.getAddress());
             
             // 保存钱包
-            Log.d(TAG, "Saving wallet to manager");
+            Log.d(TAG, "Saving wallet to manager...");
             WalletManager walletManager = new WalletManager(requireContext());
             walletManager.setHasWallet(true);
             walletManager.setCurrentWallet(wallet);
             Log.d(TAG, "Wallet saved to manager");
             
             // 导出加密的钱包备份
-            Log.d(TAG, "Exporting encrypted wallet backup");
+            Log.d(TAG, "Exporting encrypted wallet backup...");
             exportEncryptedWalletBackup(wallet, password);
             
+            Log.d(TAG, "Showing success toast...");
             Toast.makeText(getContext(), "Wallet created and encrypted backup saved successfully!", Toast.LENGTH_LONG).show();
             Log.d(TAG, "Wallet creation completed successfully");
             
             // 返回主页面
+            Log.d(TAG, "Finishing activity...");
             requireActivity().finish();
             
         } catch (Exception e) {
             Log.e(TAG, "Failed to create wallet", e);
+            Log.e(TAG, "Exception message: " + e.getMessage());
+            Log.e(TAG, "Exception class: " + e.getClass().getSimpleName());
             Toast.makeText(getContext(), "Failed to create wallet: " + e.getMessage(), Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
+        Log.d(TAG, "=== createAndSaveWallet END ===");
     }
     
     private void exportEncryptedWalletBackup(Wallet wallet, String password) {
+        Log.d(TAG, "exportEncryptedWalletBackup called");
         try {
             Log.d(TAG, "Starting encrypted backup export process");
             
@@ -280,6 +344,7 @@ public class SetWalletPasswordFragment extends Fragment {
             }
             
             File backupFile = new File(backupDir, fileName);
+            Log.d(TAG, "Writing to file: " + backupFile.getAbsolutePath());
             FileOutputStream fos = new FileOutputStream(backupFile);
             fos.write(backupContent.getBytes());
             fos.close();
@@ -290,10 +355,12 @@ public class SetWalletPasswordFragment extends Fragment {
                            "\n\nIMPORTANT: This backup contains your ENCRYPTED private key. " +
                            "To restore your wallet, you will need BOTH this backup file AND your password.";
             
+            Log.d(TAG, "Showing backup success message");
             Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
             
         } catch (Exception e) {
             Log.e(TAG, "Failed to export encrypted wallet backup", e);
+            Log.e(TAG, "Export exception: " + e.getMessage());
             Toast.makeText(getContext(), "Failed to export wallet backup: " + e.getMessage(), Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
