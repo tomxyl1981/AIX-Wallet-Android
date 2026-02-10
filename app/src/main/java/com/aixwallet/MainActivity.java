@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -15,6 +16,8 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.aixwallet.R;
 import com.aixwallet.wallet.WalletManager;
 import com.aixwallet.ui.wallet.WalletFragment;
+import com.aixwallet.ui.wallet.create.CreateWalletFragment;
+import com.aixwallet.ui.wallet.create.ImportWalletFragment;
 import com.aixwallet.ui.dex.DexFragment;
 import com.aixwallet.ui.discovery.DiscoveryFragment;
 import com.aixwallet.ui.more.MoreFragment;
@@ -128,6 +131,42 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         unregisterReceiver(languageChangeReceiver);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_wallet_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int itemId = item.getItemId();
+        if (itemId == R.id.action_create_wallet) {
+            navigateToFragment(new CreateWalletFragment());
+            return true;
+        } else if (itemId == R.id.action_import_wallet) {
+            navigateToFragment(new ImportWalletFragment());
+            return true;
+        } else if (itemId == R.id.action_refresh) {
+            refreshWallet();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void navigateToFragment(Fragment fragment) {
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)
+                .commit();
+    }
+
+    private void refreshWallet() {
+        if (walletFragment != null) {
+            walletFragment.refreshWalletList();
+        }
     }
 
     public WalletManager getWalletManager() {
