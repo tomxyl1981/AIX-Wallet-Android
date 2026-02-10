@@ -326,19 +326,19 @@ public class SetWalletPasswordFragment extends Fragment {
                           dialog.dismiss();
                       }
                   })
-                  .setCancelable(false);
-            
-            AlertDialog dialog = builder.create();
-            dialog.show();
-            
-            Log.d(TAG, "Success dialog displayed");
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to show success dialog", e);
-            // 如果对话框失败，回退到Toast
-            Toast.makeText(getContext(), "Wallet created successfully! Please backup your wallet.", Toast.LENGTH_LONG).show();
-            navigateToInfoFragment(wallet);
-        }
+                  .setCancelable(true); // 允许通过返回键关闭
+        
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        
+        Log.d(TAG, "Success dialog displayed");
+    } catch (Exception e) {
+        Log.e(TAG, "Failed to show success dialog", e);
+        // 如果对话框失败，回退到Toast
+        Toast.makeText(getContext(), "Wallet created successfully! Please backup your wallet.", Toast.LENGTH_LONG).show();
+        navigateToInfoFragment(wallet);
     }
+}
     
     private void navigateToInfoFragment(Wallet wallet) {
         try {
