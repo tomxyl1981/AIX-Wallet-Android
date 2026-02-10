@@ -8,14 +8,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.GridLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.aixwallet.R;
-import com.aixwallet.crypto.MnemonicUtils;
+import com.aixwallet.crypto.skycoin.MnemonicUtils;
 
 public class ImportWalletFragment extends Fragment {
 
