@@ -90,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
                         moreFragment = new MoreFragment();
                     }
                     fragment = moreFragment;
-                    title = getString(R.string.title_more);
+                    title = getString(R.string.title_more_fragment);
                 }
 
                 if (fragment != null) {
@@ -113,9 +113,15 @@ public class MainActivity extends AppCompatActivity {
             setTitle(getString(R.string.title_wallet));
         }
 
-        // Register broadcast receiver for language changes
+        // Register broadcast receiver for language changes with proper flags for Android 14+
         IntentFilter filter = new IntentFilter(ACTION_UPDATE_LANGUAGE);
-        registerReceiver(languageChangeReceiver, filter);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // For Android 14+, specify RECEIVER_EXPORTED for app-internal broadcasts
+            registerReceiver(languageChangeReceiver, filter, RECEIVER_EXPORTED);
+        } else {
+            // For older versions, use the traditional registration
+            registerReceiver(languageChangeReceiver, filter);
+        }
     }
 
     @Override
