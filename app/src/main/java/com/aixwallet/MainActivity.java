@@ -56,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
 
         walletManager = new WalletManager(this);
 
-        bottomNavigationView = findViewById(R.id.navigation_wallet);
+        bottomNavigationView = findViewById(R.id.bottom_navigation);
         
         bottomNavigationView.setOnItemSelectedListener(item -> {
             currentNavItemId = item.getItemId();
