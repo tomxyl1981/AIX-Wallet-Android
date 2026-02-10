@@ -93,8 +93,14 @@ public class CryptoUtils {
      */
     private static byte[] deriveKey(String password) {
         try {
-            // Simple key derivation - in production use PBKDF2
             byte[] key = new byte[KEY_SIZE / 8];
+            
+            if (password == null || password.isEmpty()) {
+                // Use a default key for empty passwords
+                java.util.Arrays.fill(key, (byte) 0);
+                return key;
+            }
+            
             byte[] passwordBytes = password.getBytes("UTF-8");
 
             // Fill the key with password bytes and some padding
