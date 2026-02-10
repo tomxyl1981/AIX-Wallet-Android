@@ -148,17 +148,15 @@ public class SetWalletPasswordFragment extends Fragment {
     
     private void updateButtonState(boolean isValid) {
         if (isValid) {
-            // 密码有效时设置为绿色背景，白色文字
-            btnConfirm.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.success));
-            btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+            // 密码有效时设置文字为主文本颜色，启用按钮
+            btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.primary_text));
             btnConfirm.setEnabled(true);
-            Log.d(TAG, "Button state updated to VALID (green background, white text)");
+            Log.d(TAG, "Button state updated to VALID (primary text)");
         } else {
-            // 密码无效时设置为红色背景，白色文字
-            btnConfirm.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.error));
-            btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+            // 密码无效时设置文字为次文本颜色，禁用按钮
+            btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.secondary_text));
             btnConfirm.setEnabled(false);
-            Log.d(TAG, "Button state updated to INVALID (red background, white text)");
+            Log.d(TAG, "Button state updated to INVALID (secondary text)");
         }
     }
     
