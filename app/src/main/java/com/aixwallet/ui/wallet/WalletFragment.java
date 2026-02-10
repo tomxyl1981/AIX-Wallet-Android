@@ -16,14 +16,7 @@ public class WalletFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                             @Nullable ViewGroup container,
                             @Nullable Bundle savedInstanceState) {
-        // 创建一个简单的空白布局
-        View view = new View(getContext());
-        view.setLayoutParams(new ViewGroup.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        ));
-        view.setBackgroundColor(getResources().getColor(R.color.background));
-        
-        return view;
+        // 使用布局文件创建视图
+        return inflater.inflate(R.layout.fragment_wallet, container, false);
     }
 }
