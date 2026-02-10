@@ -3338,9 +3338,11 @@ id btn_continue
 id btn_copy_address
 id btn_copy_private_key
 id btn_copy_public_key
+id btn_create_wallet
 id btn_generate
 id btn_generate_random
 id btn_import
+id btn_import_wallet
 id btn_network_status
 id btn_recover
 id btn_save_wallet
