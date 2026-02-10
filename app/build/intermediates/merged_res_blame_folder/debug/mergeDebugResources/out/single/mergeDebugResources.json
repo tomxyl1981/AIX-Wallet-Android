@@ -32,10 +32,6 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/mipmap-hdpi/ic_launcher_round.xml"
     },
     {
-        "merged": "com.aixwallet.app-debug-46:/layout_fragment_wallet.xml.flat",
-        "source": "com.aixwallet.app-main-48:/layout/fragment_wallet.xml"
-    },
-    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/mipmap-anydpi-v26_ic_launcher.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/mipmap-anydpi-v26/ic_launcher.xml"
     },
@@ -142,6 +138,10 @@
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/menu_bottom_navigation_menu.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/menu/bottom_navigation_menu.xml"
+    },
+    {
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_card_background.xml.flat",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/card_background.xml"
     },
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/color_bottom_nav_color_selector.xml.flat",

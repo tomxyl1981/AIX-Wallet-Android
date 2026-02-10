@@ -43,6 +43,7 @@
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
     <color name="text_hint">#FF9E9E9E</color>
+    <color name="text_primary">#212121</color>
     <color name="warning">#ff9800</color>
     <color name="white">#FFFFFFFF</color>
     <dimen name="activity_horizontal_margin">16dp</dimen>

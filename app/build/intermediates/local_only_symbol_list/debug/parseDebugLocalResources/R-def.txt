@@ -37,6 +37,7 @@ color success
 color teal_200
 color teal_700
 color text_hint
+color text_primary
 color warning
 color white
 dimen activity_horizontal_margin
@@ -55,6 +56,7 @@ drawable button_circular_border
 drawable button_outlined_border
 drawable button_primary_background
 drawable button_state_selector
+drawable card_background
 drawable code_background
 drawable edit_text_background
 drawable green_bordered_button
@@ -79,6 +81,7 @@ id action_refresh
 id action_settings
 id back_button
 id bottom_navigation
+id btn_about_aix
 id btn_back
 id btn_backup_reminder
 id btn_continue
@@ -88,6 +91,7 @@ id btn_copy_public_key
 id btn_generate
 id btn_generate_random
 id btn_import
+id btn_network_status
 id btn_recover
 id btn_save_wallet
 id btn_show_seed
@@ -125,6 +129,7 @@ id toolbar
 id toolbar_discovery
 id tv_address
 id tv_empty_message
+id tv_info_display
 id tv_mnemonic
 id tv_mnemonic_revealed
 id tv_private_key

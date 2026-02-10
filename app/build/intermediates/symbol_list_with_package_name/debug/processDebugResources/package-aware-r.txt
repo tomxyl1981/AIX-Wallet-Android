@@ -2200,6 +2200,7 @@ color switch_thumb_normal_material_light
 color teal_200
 color teal_700
 color text_hint
+color text_primary
 color tooltip_background_dark
 color tooltip_background_light
 color warning
@@ -3112,6 +3113,7 @@ drawable button_circular_border
 drawable button_outlined_border
 drawable button_primary_background
 drawable button_state_selector
+drawable card_background
 drawable code_background
 drawable design_fab_background
 drawable design_ic_visibility
@@ -3329,6 +3331,7 @@ id bounce
 id bounceBoth
 id bounceEnd
 id bounceStart
+id btn_about_aix
 id btn_back
 id btn_backup_reminder
 id btn_continue
@@ -3338,6 +3341,7 @@ id btn_copy_public_key
 id btn_generate
 id btn_generate_random
 id btn_import
+id btn_network_status
 id btn_recover
 id btn_save_wallet
 id btn_show_seed
@@ -3764,6 +3768,7 @@ id transition_transform
 id triangle
 id tv_address
 id tv_empty_message
+id tv_info_display
 id tv_mnemonic
 id tv_mnemonic_revealed
 id tv_private_key

@@ -9,6 +9,7 @@
     <color name="primary_text">#212121</color>
     <color name="secondary_text">#757575</color>
     <color name="hint_text">#9e9e9e</color>
+    <color name="text_primary">#212121</color>
 
     <!-- 背景颜色 -->
     <color name="background">#f5f7fa</color>
