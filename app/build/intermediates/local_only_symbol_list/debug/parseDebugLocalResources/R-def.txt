@@ -345,9 +345,13 @@ string theme_settings
 string theme_settings_title
 string theme_title
 string title_dashboard
+string title_dex
 string title_home
 string title_more
+string title_more_fragment
 string title_notifications
+string title_store
+string title_wallet
 string to
 string total_supply
 string transactions_empty

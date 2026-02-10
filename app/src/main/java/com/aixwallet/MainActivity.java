@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.MenuItem;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.aixwallet.R;
@@ -21,6 +22,7 @@ import com.aixwallet.ui.more.MoreFragment;
 public class MainActivity extends AppCompatActivity {
     private WalletManager walletManager;
     private BottomNavigationView bottomNavigationView;
+    private Toolbar toolbar;
 
     // Maintain fragment instances to preserve state
     private WalletFragment walletFragment;
@@ -45,6 +47,10 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        // Initialize toolbar
+        toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
         // Initialize wallet manager
         walletManager = new WalletManager(this);
 
@@ -59,34 +65,39 @@ public class MainActivity extends AppCompatActivity {
             public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                 Fragment fragment = null;
                 int itemId = item.getItemId();
+                String title = "";
 
                 if (itemId == R.id.navigation_wallet) {
                     if (walletFragment == null) {
                         walletFragment = new WalletFragment();
                     }
                     fragment = walletFragment;
+                    title = getString(R.string.title_wallet);
                 } else if (itemId == R.id.navigation_dex) {
                     if (dexFragment == null) {
                         dexFragment = new DexFragment();
                     }
                     fragment = dexFragment;
+                    title = getString(R.string.title_dex);
                 } else if (itemId == R.id.navigation_store) {
                     if (discoveryFragment == null) {
                         discoveryFragment = new DiscoveryFragment();
                     }
                     fragment = discoveryFragment;
+                    title = getString(R.string.title_store);
                 } else if (itemId == R.id.navigation_more) {
                     if (moreFragment == null) {
                         moreFragment = new MoreFragment();
                     }
                     fragment = moreFragment;
+                    title = getString(R.string.title_more);
                 }
 
                 if (fragment != null) {
-                    getSupportFragmentManager()
-                            .beginTransaction()
+                    getSupportFragmentManager().beginTransaction()
                             .replace(R.id.fragment_container, fragment)
                             .commit();
+                    setTitle(title);
                     return true;
                 }
                 return false;
@@ -95,45 +106,29 @@ public class MainActivity extends AppCompatActivity {
 
         // Load default fragment
         if (savedInstanceState == null) {
-            if (walletFragment == null) {
-                walletFragment = new WalletFragment();
-            }
-            getSupportFragmentManager()
-                    .beginTransaction()
+            walletFragment = new WalletFragment();
+            getSupportFragmentManager().beginTransaction()
                     .replace(R.id.fragment_container, walletFragment)
                     .commit();
+            setTitle(getString(R.string.title_wallet));
         }
-        
-        // Register the receiver for language change
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(languageChangeReceiver, new IntentFilter(ACTION_UPDATE_LANGUAGE), Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(languageChangeReceiver, new IntentFilter(ACTION_UPDATE_LANGUAGE));
-        }
-    }
-    
-    @Override
-    protected void onResume() {
-        super.onResume();
-        // Refresh the current fragment to update wallet information
-        Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-        if (currentFragment instanceof WalletFragment) {
-            // The WalletFragment should handle its own refresh in onResume
-        }
+
+        // Register broadcast receiver for language changes
+        IntentFilter filter = new IntentFilter(ACTION_UPDATE_LANGUAGE);
+        registerReceiver(languageChangeReceiver, filter);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        try {
-            unregisterReceiver(languageChangeReceiver);
-        } catch (IllegalArgumentException e) {
-            // Receiver was not registered
-        }
+        unregisterReceiver(languageChangeReceiver);
     }
 
     public WalletManager getWalletManager() {
         return walletManager;
     }
 
+    public void setFragmentTitle(String title) {
+        setTitle(title);
+    }
 }

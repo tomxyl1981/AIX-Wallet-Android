@@ -11,6 +11,12 @@
     <string name="title_dashboard">Dex</string>
     <string name="title_notifications">AIX Store</string>
     <string name="title_more">More</string>
+    
+    <!-- Fragment Titles -->
+    <string name="title_wallet">Wallet</string>
+    <string name="title_dex">DEX</string>
+    <string name="title_store">AIX Store</string>
+    <string name="title_more_fragment">More</string>
 
     <!-- Navigation Menu (Additional) -->
     <string name="nav_wallet">Wallet</string>

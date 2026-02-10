@@ -212,6 +212,10 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/mipmap-anydpi-v26/ic_launcher_round.xml"
     },
     {
+        "merged": "com.aixwallet.app-debug-46:/layout_activity_main.xml.flat",
+        "source": "com.aixwallet.app-main-48:/layout/activity_main.xml"
+    },
+    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_button_outlined_border.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/button_outlined_border.xml"
     },
@@ -350,9 +354,5 @@
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_ic_add.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/ic_add.xml"
-    },
-    {
-        "merged": "com.aixwallet.app-debug-46:/layout_fragment_info.xml.flat",
-        "source": "com.aixwallet.app-main-48:/layout/fragment_info.xml"
     }
 ]
