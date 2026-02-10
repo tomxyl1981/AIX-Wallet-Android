@@ -56,7 +56,7 @@ public class SetWalletPasswordFragment extends Fragment {
         setupTextWatchers();
         setupClickListeners();
         
-        // 初始化按钮状态
+        // 初始化按钮状态为禁用
         updateButtonState(false);
         
         return view;
@@ -96,12 +96,16 @@ public class SetWalletPasswordFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 Log.d(TAG, "Confirm button clicked");
+                
+                // 再次验证密码（防止状态不同步）
                 if (validatePasswords()) {
                     String password = etPassword1.getText().toString().trim();
                     Log.d(TAG, "Password validation passed, creating wallet");
                     createAndSaveWallet(password);
                 } else {
-                    Log.d(TAG, "Password validation failed");
+                    Log.d(TAG, "Password validation failed on click");
+                    // 更新按钮状态以反映当前验证结果
+                    updateButtonState(false);
                 }
             }
         });
@@ -143,6 +147,7 @@ public class SetWalletPasswordFragment extends Fragment {
             return true;
         }
         
+        updateButtonState(false);
         return false;
     }
     
@@ -151,12 +156,12 @@ public class SetWalletPasswordFragment extends Fragment {
             // 密码有效时设置文字为绿色，启用按钮
             btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.success));
             btnConfirm.setEnabled(true);
-            Log.d(TAG, "Button state updated to VALID (green text)");
+            Log.d(TAG, "Button state updated to VALID (green text, enabled)");
         } else {
             // 密码无效时设置文字为红色，禁用按钮
             btnConfirm.setTextColor(ContextCompat.getColor(requireContext(), R.color.error));
             btnConfirm.setEnabled(false);
-            Log.d(TAG, "Button state updated to INVALID (red text)");
+            Log.d(TAG, "Button state updated to INVALID (red text, disabled)");
         }
     }
     
