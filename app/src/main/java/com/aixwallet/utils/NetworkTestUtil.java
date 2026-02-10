@@ -56,7 +56,7 @@ public class NetworkTestUtil {
                     try {
                         JSONObject json = new JSONObject(responseData);
 
-                        // Extract AIX information - 使用实际存在的字段
+                        // Extract AIX information - 严格使用API实际返回的字段
                         JSONObject aixCoin = json.optJSONObject("AIX");
 
                         String aixStatus = "AIX Not Available";
@@ -65,20 +65,19 @@ public class NetworkTestUtil {
                         String totalSupply = "N/A";
 
                         if (aixCoin != null) {
-                            // 使用实际存在的字段
-                            String coinName = aixCoin.optString("nameInEnglish", "AIX");
+                            // 只使用API实际返回的字段
+                            String nameInEnglish = aixCoin.optString("nameInEnglish", "AIX");
+                            String nameInChinese = aixCoin.optString("nameInChinese", "AIX");
                             String symbol = aixCoin.optString("symbol", "AIX");
-                            String chineseName = aixCoin.optString("nameInChinese", "AIX");
-                            String webPort = aixCoin.optString("webInterfacePort", "8230");
+                            String webInterfacePort = aixCoin.optString("webInterfacePort", "");
                             String logoURL = aixCoin.optString("logoURL", "");
                             String nodeVersion = aixCoin.optString("nodeVersion", "");
 
-                            aixStatus = coinName + " (" + symbol + ") Supported";
-                            networkStatus = "Web Interface Port: " + webPort;
-
-                            // 从实际API响应中提取信息
-                            blockHeight = "Via Port " + webPort;
-                            totalSupply = chineseName + " - " + coinName;
+                            // 直接使用API返回的真实数据组装显示内容
+                            aixStatus = nameInEnglish + " (" + symbol + ")";
+                            networkStatus = "Web Port: " + webInterfacePort;
+                            blockHeight = webInterfacePort;
+                            totalSupply = nameInChinese + " / " + nameInEnglish;
                         }
 
                         ServerStats stats = new ServerStats(
