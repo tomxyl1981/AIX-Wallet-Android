@@ -1,6 +1,7 @@
 package com.aixwallet.ui.more;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,6 +16,7 @@ import com.aixwallet.model.ServerStats;
 import com.aixwallet.utils.NetworkTestUtil;
 
 public class MoreFragment extends Fragment {
+    private static final String TAG = "MoreFragment";
 
     @Nullable
     @Override
@@ -36,6 +38,7 @@ public class MoreFragment extends Fragment {
     }
     
     private void testAndShowNetworkStatus() {
+        Log.d(TAG, "Network status button clicked - starting network test");
         // 显示测试中提示
         Toast.makeText(getContext(), "Testing network connection...", Toast.LENGTH_SHORT).show();
         
@@ -43,12 +46,14 @@ public class MoreFragment extends Fragment {
         NetworkTestUtil.testNetworkConnection(new NetworkTestUtil.NetworkTestCallback() {
             @Override
             public void onSuccess(ServerStats stats) {
+                Log.d(TAG, "Network test successful, showing results");
                 String networkInfo = formatNetworkStatusInfo(stats);
                 showInfoFragment(networkInfo);
             }
 
             @Override
             public void onError(String error) {
+                Log.e(TAG, "Network test failed: " + error);
                 String errorInfo = "Network Status\n\nConnection Status: ❌ Failed\nError: " + error + "\n\nPlease check your internet connection and try again.";
                 showInfoFragment(errorInfo);
             }
@@ -56,6 +61,10 @@ public class MoreFragment extends Fragment {
     }
     
     private String formatNetworkStatusInfo(ServerStats stats) {
+        Log.d(TAG, "Formatting network status info with stats: " + 
+              stats.getAixStatus() + ", " + stats.getNetworkStatus() + ", " + 
+              stats.getBlockHeight() + ", " + stats.getTotalSupply());
+              
         return "Network Status\n\n" +
                 "Current Network: Mainnet\n" +
                 "Connection Status: Connected ✓\n" +
@@ -69,6 +78,7 @@ public class MoreFragment extends Fragment {
     }
     
     private void showInfoFragment(String infoText) {
+        Log.d(TAG, "Showing info fragment with text: " + infoText.substring(0, Math.min(50, infoText.length())) + "...");
         InfoFragment infoFragment = InfoFragment.newInstance(infoText);
         FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
         transaction.replace(R.id.fragment_container, infoFragment);

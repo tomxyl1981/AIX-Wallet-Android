@@ -2,6 +2,7 @@ package com.aixwallet.utils;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import com.aixwallet.model.ServerStats;
 import org.json.JSONObject;
 import java.io.IOException;
@@ -13,6 +14,7 @@ import okhttp3.Request;
 import okhttp3.Response;
 
 public class NetworkTestUtil {
+    private static final String TAG = "NetworkTestUtil";
     private static final String SERVER_STATS_URL = "http://104.129.182.5:6789/getSupportedCoins";
     
     private static OkHttpClient httpClient = new OkHttpClient.Builder()
@@ -30,6 +32,8 @@ public class NetworkTestUtil {
      * 测试网络连接并获取服务器状态
      */
     public static void testNetworkConnection(NetworkTestCallback callback) {
+        Log.d(TAG, "Starting network test to: " + SERVER_STATS_URL);
+        
         Request request = new Request.Builder()
                 .url(SERVER_STATS_URL)
                 .build();
@@ -37,13 +41,18 @@ public class NetworkTestUtil {
         httpClient.newCall(request).enqueue(new Callback() {
             @Override
             public void onFailure(Call call, IOException e) {
+                Log.e(TAG, "Network request failed: " + e.getMessage(), e);
                 postToMainThread(() -> callback.onError("Network connection failed: " + e.getMessage()));
             }
 
             @Override
             public void onResponse(Call call, Response response) throws IOException {
+                Log.d(TAG, "Network response received, code: " + response.code());
+                
                 if (response.isSuccessful()) {
                     String responseData = response.body().string();
+                    Log.d(TAG, "Response body: " + responseData);
+                    
                     try {
                         JSONObject json = new JSONObject(responseData);
 
@@ -95,11 +104,17 @@ public class NetworkTestUtil {
                             totalSupply
                         );
                         
+                        Log.d(TAG, "Parsed server stats: " + stats.getAixStatus() + ", " + 
+                              stats.getNetworkStatus() + ", " + stats.getBlockHeight() + ", " + 
+                              stats.getTotalSupply());
+                        
                         postToMainThread(() -> callback.onSuccess(stats));
                     } catch (Exception e) {
+                        Log.e(TAG, "Error parsing response: " + e.getMessage(), e);
                         postToMainThread(() -> callback.onError("Error parsing server stats response: " + e.getMessage()));
                     }
                 } else {
+                    Log.e(TAG, "Server returned error code: " + response.code());
                     postToMainThread(() -> callback.onError("Server error: " + response.code()));
                 }
                 response.close();
