@@ -4,10 +4,11 @@ package com.aixwallet.databinding;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.cardview.widget.CardView;
 import androidx.viewbinding.ViewBinding;
 import androidx.viewbinding.ViewBindings;
 import com.aixwallet.R;
@@ -17,19 +18,51 @@ import java.lang.String;
 
 public final class FragmentInfoBinding implements ViewBinding {
   @NonNull
-  private final LinearLayout rootView;
+  private final ScrollView rootView;
 
   @NonNull
-  public final TextView tvInfoContent;
+  public final CardView cardSecurityNotice;
 
-  private FragmentInfoBinding(@NonNull LinearLayout rootView, @NonNull TextView tvInfoContent) {
+  @NonNull
+  public final CardView cardWalletInfo;
+
+  @NonNull
+  public final TextView tvBuildTime;
+
+  @NonNull
+  public final TextView tvCreatedAt;
+
+  @NonNull
+  public final TextView tvPublicKey;
+
+  @NonNull
+  public final TextView tvSecurityMessage;
+
+  @NonNull
+  public final TextView tvVersion;
+
+  @NonNull
+  public final TextView tvWalletAddress;
+
+  private FragmentInfoBinding(@NonNull ScrollView rootView, @NonNull CardView cardSecurityNotice,
+      @NonNull CardView cardWalletInfo, @NonNull TextView tvBuildTime,
+      @NonNull TextView tvCreatedAt, @NonNull TextView tvPublicKey,
+      @NonNull TextView tvSecurityMessage, @NonNull TextView tvVersion,
+      @NonNull TextView tvWalletAddress) {
     this.rootView = rootView;
-    this.tvInfoContent = tvInfoContent;
+    this.cardSecurityNotice = cardSecurityNotice;
+    this.cardWalletInfo = cardWalletInfo;
+    this.tvBuildTime = tvBuildTime;
+    this.tvCreatedAt = tvCreatedAt;
+    this.tvPublicKey = tvPublicKey;
+    this.tvSecurityMessage = tvSecurityMessage;
+    this.tvVersion = tvVersion;
+    this.tvWalletAddress = tvWalletAddress;
   }
 
   @Override
   @NonNull
-  public LinearLayout getRoot() {
+  public ScrollView getRoot() {
     return rootView;
   }
 
@@ -54,13 +87,56 @@ public final class FragmentInfoBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
-      id = R.id.tv_info_content;
-      TextView tvInfoContent = ViewBindings.findChildViewById(rootView, id);
-      if (tvInfoContent == null) {
+      id = R.id.card_security_notice;
+      CardView cardSecurityNotice = ViewBindings.findChildViewById(rootView, id);
+      if (cardSecurityNotice == null) {
         break missingId;
       }
 
-      return new FragmentInfoBinding((LinearLayout) rootView, tvInfoContent);
+      id = R.id.card_wallet_info;
+      CardView cardWalletInfo = ViewBindings.findChildViewById(rootView, id);
+      if (cardWalletInfo == null) {
+        break missingId;
+      }
+
+      id = R.id.tv_build_time;
+      TextView tvBuildTime = ViewBindings.findChildViewById(rootView, id);
+      if (tvBuildTime == null) {
+        break missingId;
+      }
+
+      id = R.id.tv_created_at;
+      TextView tvCreatedAt = ViewBindings.findChildViewById(rootView, id);
+      if (tvCreatedAt == null) {
+        break missingId;
+      }
+
+      id = R.id.tv_public_key;
+      TextView tvPublicKey = ViewBindings.findChildViewById(rootView, id);
+      if (tvPublicKey == null) {
+        break missingId;
+      }
+
+      id = R.id.tv_security_message;
+      TextView tvSecurityMessage = ViewBindings.findChildViewById(rootView, id);
+      if (tvSecurityMessage == null) {
+        break missingId;
+      }
+
+      id = R.id.tv_version;
+      TextView tvVersion = ViewBindings.findChildViewById(rootView, id);
+      if (tvVersion == null) {
+        break missingId;
+      }
+
+      id = R.id.tv_wallet_address;
+      TextView tvWalletAddress = ViewBindings.findChildViewById(rootView, id);
+      if (tvWalletAddress == null) {
+        break missingId;
+      }
+
+      return new FragmentInfoBinding((ScrollView) rootView, cardSecurityNotice, cardWalletInfo,
+          tvBuildTime, tvCreatedAt, tvPublicKey, tvSecurityMessage, tvVersion, tvWalletAddress);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

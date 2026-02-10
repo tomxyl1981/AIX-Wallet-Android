@@ -3355,6 +3355,8 @@ id buttonPanel
 id cache_measures
 id callMeasure
 id cancel_button
+id card_security_notice
+id card_wallet_info
 id carryVelocity
 id center
 id centerCrop
@@ -3774,8 +3776,9 @@ id transition_scene_layoutid_cache
 id transition_transform
 id triangle
 id tv_address
+id tv_build_time
+id tv_created_at
 id tv_empty_message
-id tv_info_content
 id tv_instruction
 id tv_mnemonic
 id tv_mnemonic_1
@@ -3796,7 +3799,9 @@ id tv_private_key
 id tv_public_key
 id tv_refresh_interval
 id tv_result
+id tv_security_message
 id tv_validation_message
+id tv_version
 id tv_wallet_address
 id tv_wallet_balance
 id tv_wallet_hours

@@ -1,6 +1,7 @@
 package com.aixwallet.ui.wallet.create;
 
 import android.Manifest;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.Editable;
@@ -18,7 +19,9 @@ import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import com.aixwallet.R;
+import com.aixwallet.ui.more.InfoFragment;
 import com.aixwallet.wallet.Wallet;
 import com.aixwallet.wallet.WalletManager;
 import java.io.File;
@@ -30,6 +33,8 @@ public class SetWalletPasswordFragment extends Fragment {
     
     private static final String TAG = "SetWalletPassword";
     private static final int PERMISSION_REQUEST_CODE = 1001;
+    private static final String PREFS_NAME = "wallet_prefs";
+    private static final String KEY_WALLET_CREATED_SHOWN = "wallet_created_shown";
     
     private EditText etPassword1, etPassword2;
     private Button btnConfirm;
@@ -276,17 +281,21 @@ public class SetWalletPasswordFragment extends Fragment {
             walletManager.setCurrentWallet(wallet);
             Log.d(TAG, "Wallet saved to manager");
             
+            // 保存钱包创建标志
+            Log.d(TAG, "Saving wallet creation flag...");
+            SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, 0);
+            SharedPreferences.Editor editor = prefs.edit();
+            editor.putBoolean(KEY_WALLET_CREATED_SHOWN, true);
+            editor.apply();
+            Log.d(TAG, "Wallet creation flag saved");
+            
             // 导出加密的钱包备份
             Log.d(TAG, "Exporting encrypted wallet backup...");
             exportEncryptedWalletBackup(wallet, password);
             
-            Log.d(TAG, "Showing success toast...");
-            Toast.makeText(getContext(), "Wallet created and encrypted backup saved successfully!", Toast.LENGTH_LONG).show();
-            Log.d(TAG, "Wallet creation completed successfully");
-            
-            // 返回主页面
-            Log.d(TAG, "Finishing activity...");
-            requireActivity().finish();
+            // 跳转到InfoFragment显示钱包信息
+            Log.d(TAG, "Navigating to InfoFragment...");
+            navigateToInfoFragment(wallet);
             
         } catch (Exception e) {
             Log.e(TAG, "Failed to create wallet", e);
@@ -296,6 +305,32 @@ public class SetWalletPasswordFragment extends Fragment {
             e.printStackTrace();
         }
         Log.d(TAG, "=== createAndSaveWallet END ===");
+    }
+    
+    private void navigateToInfoFragment(Wallet wallet) {
+        try {
+            Log.d(TAG, "Creating InfoFragment with wallet data");
+            InfoFragment infoFragment = new InfoFragment();
+            
+            // 传递钱包信息到InfoFragment
+            Bundle args = new Bundle();
+            args.putString("wallet_address", wallet.getAddress());
+            args.putString("wallet_public_key", wallet.getPublicKey());
+            args.putString("wallet_created_at", wallet.getCreatedAt());
+            args.putBoolean("show_backup_notice", true); // 标记需要显示备份提醒
+            infoFragment.setArguments(args);
+            
+            // 替换当前Fragment
+            FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
+            transaction.replace(R.id.fragment_container, infoFragment);
+            transaction.addToBackStack(null);
+            transaction.commit();
+            
+            Log.d(TAG, "Navigation to InfoFragment completed");
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to navigate to InfoFragment", e);
+            Toast.makeText(getContext(), "Failed to navigate to wallet info: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
     
     private void exportEncryptedWalletBackup(Wallet wallet, String password) {
