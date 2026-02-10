@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ID definitions for views -->
+    <item type="id" name="toolbar" />
+    <item type="id" name="rv_wallets" />
+    <item type="id" name="swipe_refresh_layout" />
+    <item type="id" name="fab_add_wallet" />
+    <item type="id" name="tv_empty_message" />
+    <item type="id" name="et_address" />
+    <item type="id" name="et_wallet_name" />
+    <item type="id" name="btn_import" />
+    <item type="id" name="progress_bar" />
+    <item type="id" name="tv_validation_message" />
+    <item type="id" name="sw_auto_refresh" />
+    <item type="id" name="tv_refresh_interval" />
+</resources>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Wallet - Splash Screen</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .logo-container {
+            text-align: center;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .aix-logo {
+            font-size: 5rem;
+            font-weight: 600;
+            color: #6b7280;
+            letter-spacing: 0.1rem;
+            margin-bottom: 0.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: #9ca3af;
+            font-weight: 400;
+            letterSpacing: 0.05rem;
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: 3rem;
+            color: #9ca3af;
+            font-size: 0.875rem;
+            opacity: 0.7;
+            animation: pulse 2s infinite;
+        }
+
+        .splash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: all 0.8s ease-out;
+        }
+
+        .splash-overlay.animate {
+            opacity: 1;
+            transform: scale(2);
+            border-radius: 0;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.7;
+            }
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* Hover effect for desktop */
+        .aix-logo:hover {
+            transform: scale(1.05);
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .aix-logo {
+                font-size: 4rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+            .tap-hint {
+                font-size: 0.75rem;
+                bottom: 2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .aix-logo {
+                font-size: 3rem;
+            }
+            .subtitle {
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="logo-container">
+        <div class="aix-logo">AIX</div>
+        <div class="subtitle">Super Wallet</div>
+    </div>
+    
+    <div class="tap-hint">Tap anywhere to continue</div>
+    
+    <div class="splash-overlay" id="splashOverlay"></div>
+
+    <script>
+        let autoAdvanceTimer;
+        const AUTO_ADVANCE_DELAY = 3000; // 3 seconds
+        const splashOverlay = document.getElementById('splashOverlay');
+
+        function startTransition() {
+            // Cancel auto-advance if not already triggered
+            clearTimeout(autoAdvanceTimer);
+            
+            // Create a beautiful circular reveal effect
+            splashOverlay.classList.add('animate');
+            
+            // Navigate to main app after animation
+            setTimeout(() => {
+                // Call Android interface to navigate to main activity
+                if (typeof Android !== 'undefined' && Android.navigateToMain) {
+                    Android.navigateToMain();
+                } else {
+                    // Fallback if Android interface not available
+                    console.log('Navigating to main app screen');
+                }
+            }, 800);
+        }
+
+        // Click/tap handler
+        document.body.addEventListener('click', startTransition);
+        document.body.addEventListener('touchstart', startTransition);
+
+        // Auto-advance after 3 seconds
+        autoAdvanceTimer = setTimeout(() => {
+            startTransition();
+        }, AUTO_ADVANCE_DELAY);
+
+        // Prevent text selection on mobile
+        document.addEventListener('selectstart', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>

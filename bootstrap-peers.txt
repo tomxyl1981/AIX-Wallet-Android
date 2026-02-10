@@ -1,0 +1,6 @@
+# Bootstrap peers for AIX Exchange network
+# Format: IP:PORT
+# These are the initial peers the wallet connects to join the network
+
+
+104.129.183.104:8220

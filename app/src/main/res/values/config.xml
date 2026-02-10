@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API配置 -->
+    <!-- 地址端点已移至strings.xml -->
+
+    <!-- 超时设置 -->
+    <integer name="api_connect_timeout">10000</integer>
+    <integer name="api_read_timeout">10000</integer>
+    
+    <!-- API超时值（秒） -->
+    <integer name="api_connect_timeout_seconds">30</integer>
+    <integer name="api_read_timeout_seconds">30</integer>
+
+    <!-- 刷新间隔(毫秒) -->
+    <integer name="balance_refresh_interval">30000</integer>
+</resources>

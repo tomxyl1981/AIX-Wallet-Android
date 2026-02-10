@@ -1,0 +1,1 @@
+com.aixwallet.crypto.skycoin

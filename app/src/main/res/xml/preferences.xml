@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <SwitchPreference
+        android:key="auto_refresh"
+        android:title="Auto Refresh"
+        android:summary="Automatically refresh wallet balances"
+        android:defaultValue="true" />
+
+    <ListPreference
+        android:key="refresh_interval"
+        android:title="Refresh Interval"
+        android:summary="How often to refresh wallet balances"
+        android:entries="@array/refresh_interval_entries"
+        android:entryValues="@array/refresh_interval_values"
+        android:defaultValue="30"
+        android:dependency="auto_refresh" />
+
+</PreferenceScreen>
