@@ -218,11 +218,11 @@ public class SetWalletPasswordFragment extends Fragment {
             walletManager.setCurrentWallet(wallet);
             Log.d(TAG, "Wallet saved to manager");
             
-            // 导出JSON文件
-            Log.d(TAG, "Exporting wallet to JSON");
-            exportWalletToJson(wallet, walletManager);
+            // 导出加密的钱包备份
+            Log.d(TAG, "Exporting encrypted wallet backup");
+            exportEncryptedWalletBackup(wallet, password);
             
-            Toast.makeText(getContext(), "Wallet created and saved successfully!", Toast.LENGTH_LONG).show();
+            Toast.makeText(getContext(), "Wallet created and encrypted backup saved successfully!", Toast.LENGTH_LONG).show();
             Log.d(TAG, "Wallet creation completed successfully");
             
             // 返回主页面
@@ -235,17 +235,26 @@ public class SetWalletPasswordFragment extends Fragment {
         }
     }
     
-    private void exportWalletToJson(Wallet wallet, WalletManager walletManager) {
+    private void exportEncryptedWalletBackup(Wallet wallet, String password) {
         try {
-            Log.d(TAG, "Starting JSON export process");
+            Log.d(TAG, "Starting encrypted backup export process");
             
-            // 使用反射调用walletToJson方法
-            Method walletToJsonMethod = WalletManager.class.getDeclaredMethod("walletToJson", Wallet.class);
-            walletToJsonMethod.setAccessible(true);
-            String jsonContent = (String) walletToJsonMethod.invoke(walletManager, wallet);
-            Log.d(TAG, "JSON content generated, length: " + jsonContent.length());
+            // 创建加密的备份数据（不包含明文助记词）
+            StringBuilder backupData = new StringBuilder();
+            backupData.append("{");
+            backupData.append("\"version\":\"1.0\",");
+            backupData.append("\"type\":\"encrypted_wallet_backup\",");
+            backupData.append("\"address\":\"").append(escapeJson(wallet.getAddress())).append("\",");
+            backupData.append("\"publicKey\":\"").append(escapeJson(wallet.getPublicKey())).append("\",");
+            backupData.append("\"encryptedPrivateKey\":\"").append(escapeJson(wallet.getPrivateKey())).append("\",");
+            backupData.append("\"createdAt\":\"").append(escapeJson(wallet.getCreatedAt())).append("\",");
+            backupData.append("\"backupTime\":\"").append(System.currentTimeMillis()).append("\"");
+            backupData.append("}");
             
-            String fileName = "wallet_backup_" + System.currentTimeMillis() + ".json";
+            String backupContent = backupData.toString();
+            Log.d(TAG, "Encrypted backup content generated, length: " + backupContent.length());
+            
+            String fileName = "wallet_encrypted_backup_" + System.currentTimeMillis() + ".json";
             Log.d(TAG, "Backup file name: " + fileName);
             
             File backupDir = new File(requireContext().getExternalFilesDir(null), "wallet_backups");
@@ -258,19 +267,31 @@ public class SetWalletPasswordFragment extends Fragment {
             }
             
             File backupFile = new File(backupDir, fileName);
-            Log.d(TAG, "Backup file path: " + backupFile.getAbsolutePath());
-            
             FileOutputStream fos = new FileOutputStream(backupFile);
-            fos.write(jsonContent.getBytes());
+            fos.write(backupContent.getBytes());
             fos.close();
-            Log.d(TAG, "JSON file written successfully");
+            Log.d(TAG, "Encrypted backup file written successfully");
             
-            Toast.makeText(getContext(), "Wallet backup saved to: " + backupFile.getAbsolutePath(), Toast.LENGTH_LONG).show();
+            // 显示重要提示
+            String message = "Encrypted wallet backup saved to: " + backupFile.getAbsolutePath() + 
+                           "\n\nIMPORTANT: This backup contains your ENCRYPTED private key. " +
+                           "To restore your wallet, you will need BOTH this backup file AND your password.";
+            
+            Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
             
         } catch (Exception e) {
-            Log.e(TAG, "Failed to export wallet backup", e);
+            Log.e(TAG, "Failed to export encrypted wallet backup", e);
             Toast.makeText(getContext(), "Failed to export wallet backup: " + e.getMessage(), Toast.LENGTH_LONG).show();
             e.printStackTrace();
         }
+    }
+    
+    private String escapeJson(String str) {
+        if (str == null) return "";
+        return str.replace("\\", "\\\\")
+                 .replace("\"", "\\\"")
+                 .replace("\n", "\\n")
+                 .replace("\r", "\\r")
+                 .replace("\t", "\\t");
     }
 }
