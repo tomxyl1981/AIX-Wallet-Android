@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import com.aixwallet.R;
 import com.aixwallet.wallet.Wallet;
 import com.aixwallet.wallet.WalletManager;
+import com.aixwallet.utils.BalanceChecker;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -29,6 +30,7 @@ public class WalletListFragment extends Fragment {
     private WalletManager walletManager;
     private List<String> walletAddresses = new ArrayList<>();
     private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault());
+    private String currentAddress;
 
     @Nullable
     @Override
@@ -93,13 +95,14 @@ public class WalletListFragment extends Fragment {
 
     private void showWalletDetail(String address) {
         Wallet wallet = walletManager.getCurrentWallet();
+        currentAddress = address;
         
         if (wallet != null && wallet.getAddress().equals(address)) {
             cardWalletDetail.setVisibility(View.VISIBLE);
             tvWalletAddressDetail.setText(wallet.getAddress());
-            tvBalance.setText(String.format("%.6f AIX", wallet.getBalance()));
-            tvStatus.setText("Active");
-            tvStatus.setTextColor(getResources().getColor(R.color.success, null));
+            tvBalance.setText("Loading...");
+            tvStatus.setText("Loading...");
+            tvStatus.setTextColor(getResources().getColor(R.color.secondary_text, null));
             
             if (wallet.getCreatedAt() != null) {
                 try {
@@ -112,6 +115,30 @@ public class WalletListFragment extends Fragment {
             } else {
                 tvCreatedAt.setText("-");
             }
+
+            BalanceChecker.checkBalance(address, new BalanceChecker.BalanceCallback() {
+                @Override
+                public void onBalanceReceived(double balance) {
+                    if (getActivity() != null && currentAddress.equals(address)) {
+                        getActivity().runOnUiThread(() -> {
+                            tvBalance.setText(String.format("%.6f AIX", balance));
+                            tvStatus.setText("Active");
+                            tvStatus.setTextColor(getResources().getColor(R.color.success, null));
+                        });
+                    }
+                }
+
+                @Override
+                public void onError(String error) {
+                    if (getActivity() != null && currentAddress.equals(address)) {
+                        getActivity().runOnUiThread(() -> {
+                            tvBalance.setText("Error loading balance");
+                            tvStatus.setText("Offline");
+                            tvStatus.setTextColor(getResources().getColor(R.color.error, null));
+                        });
+                    }
+                }
+            });
         }
     }
 
