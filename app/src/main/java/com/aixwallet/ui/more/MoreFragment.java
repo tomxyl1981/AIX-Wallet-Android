@@ -63,12 +63,12 @@ public class MoreFragment extends Fragment {
     private String formatNetworkStatusInfo(ServerStats stats) {
         Log.d(TAG, "Formatting network status info with actual API data");
               
-        // 只显示API实际返回的真实数据
+        // 显示Connected状态并移除Language Names
         return "Network Status\n\n" +
+                "Connection Status: Connected ✓\n" +
                 "Token Name: " + stats.getAixStatus() + "\n" +
                 "Network Info: " + stats.getNetworkStatus() + "\n" +
-                "Interface Port: " + stats.getBlockHeight() + "\n" +
-                "Language Names: " + stats.getTotalSupply();
+                "Interface Port: " + stats.getBlockHeight();
     }
     
     private void showInfoFragment(String infoText) {
