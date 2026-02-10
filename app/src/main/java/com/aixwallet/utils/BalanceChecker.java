@@ -15,7 +15,7 @@ import okhttp3.Response;
 public class BalanceChecker {
     private static final String TAG = "BalanceChecker";
     
-    private static final String BALANCE_API_URL = "http://www.aixexplorer.tech/app/address/%s/balance";
+    private static final String BALANCE_API_URL = "http://www.aixexplorer.tech/app/address/%s/1";
     
     private static OkHttpClient httpClient = new OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
