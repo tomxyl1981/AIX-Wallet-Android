@@ -4,8 +4,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/background"
-    android:padding="24dp"
-    android:gravity="center">
+    android:padding="24dp">
     
     <!-- 创建钱包按钮 -->
     <Button
@@ -17,6 +16,7 @@
         android:textColor="@color/error"
         android:background="@color/white"
         android:layout_marginBottom="16dp"
+        android:layout_marginTop="24dp"
         android:elevation="0dp"
         android:stateListAnimator="@null" />
     

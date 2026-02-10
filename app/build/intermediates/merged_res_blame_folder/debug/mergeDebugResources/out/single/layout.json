@@ -12,12 +12,12 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/activity_settings_theme.xml"
     },
     {
-        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-45:/layout/activity_settings_language.xml",
-        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/activity_settings_language.xml"
-    },
-    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-45:/layout/fragment_terms_of_service.xml",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/fragment_terms_of_service.xml"
+    },
+    {
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-45:/layout/activity_settings_language.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/activity_settings_language.xml"
     },
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-45:/layout/item_wallet.xml",
