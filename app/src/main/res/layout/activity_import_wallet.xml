@@ -2,12 +2,13 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp">
+    android:background="@color/background">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -15,82 +16,226 @@
             android:text="@string/import_wallet_title"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:layout_marginBottom="24dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/import_wallet_description"
-            android:textSize="14sp"
-            android:textColor="@android:color/darker_gray"
-            android:layout_marginBottom="16dp" />
+            android:textColor="@color/primary_text"
+            android:layout_marginBottom="8dp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/seed_phrase_label_import"
             android:textSize="16sp"
+            android:textColor="@color/primary_text"
             android:layout_marginBottom="8dp" />
 
-        <EditText
-            android:id="@+id/et_mnemonic"
+        <GridLayout
+            android:id="@+id/grid_mnemonic"
             android:layout_width="match_parent"
-            android:layout_height="120dp"
-            android:hint="@string/seed_phrase_hint_import"
-            android:inputType="text"
-            android:gravity="top"
-            android:layout_marginBottom="16dp" />
+            android:layout_height="wrap_content"
+            android:columnCount="3"
+            android:rowCount="4"
+            android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/seed_phrase_label_import"
+            android:textSize="16sp"
+            android:textColor="@color/primary_text"
+            android:layout_marginBottom="8dp" />
+
+        <GridLayout
+            android:id="@+id/grid_mnemonic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="3"
+            android:rowCount="4"
+            android:layout_marginBottom="16dp">
+            
+            <EditText
+                android:id="@+id/et_word_1"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="1"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_2"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="2"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_3"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="3"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_4"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="4"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_5"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="5"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_6"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="6"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_7"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="7"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_8"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="8"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_9"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="9"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_10"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="10"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_11"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="11"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+            <EditText
+                android:id="@+id/et_word_12"
+                style="@style/EditTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_columnWeight="1"
+                android:layout_margin="4dp"
+                android:hint="12"
+                android:inputType="text"
+                android:maxLines="1"
+                android:gravity="center"
+                android:textSize="14sp" />
+
+        </GridLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/password_label_import"
             android:textSize="16sp"
+            android:textColor="@color/primary_text"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="8dp" />
 
         <EditText
             android:id="@+id/et_password"
+            style="@style/EditTextStyle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:hint="@string/password_hint"
             android:inputType="textPassword"
             android:layout_marginBottom="24dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/your_seed_will_be_shown"
-            android:textSize="14sp"
-            android:textColor="@android:color/darker_gray"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:id="@+id/tv_mnemonic_revealed"
-            android:layout_width="match_parent"
-            android:layout_height="80dp"
-            android:text="***"
-            android:textSize="14sp"
-            android:gravity="center_vertical"
-            android:background="@android:color/darker_gray"
-            android:padding="8dp"
-            android:layout_marginBottom="24dp" />
-
-        <Button
-            android:id="@+id/btn_show_seed"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/show_seed_phrase"
-            android:layout_marginBottom="16dp"
-            style="@style/ButtonStyle" />
-
         <Button
             android:id="@+id/btn_import"
+            style="@style/ButtonStyle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:text="@string/import_wallet_btn"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold"
-            style="@style/ButtonStyle" />
+            android:layout_marginTop="16dp" />
 
         <ProgressBar
             android:id="@+id/progress_bar"
@@ -98,7 +243,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="16dp"
-            android:layout_marginBottom="16dp"
             android:visibility="gone" />
 
         <TextView
@@ -106,18 +250,18 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
             android:gravity="center"
-            android:textColor="@android:color/holo_red_dark"
+            android:textColor="@color/error"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/btn_back"
+            style="@style/ButtonStyle.Outlined"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="56dp"
             android:text="@string/back_btn"
-            android:layout_marginTop="16dp"
-            style="@style/ButtonStyle.Outlined" />
+            android:textColor="@android:color/black"
+            android:layout_marginTop="16dp" />
 
     </LinearLayout>
 
