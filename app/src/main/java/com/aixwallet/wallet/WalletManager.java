@@ -49,6 +49,9 @@ public class WalletManager {
     }
 
     public void addWallet(Wallet wallet) {
+        if (walletAddresses.size() >= 1) {
+            walletAddresses.clear();
+        }
         if (!walletAddresses.contains(wallet.getAddress())) {
             walletAddresses.add(wallet.getAddress());
             saveWalletAddresses();
