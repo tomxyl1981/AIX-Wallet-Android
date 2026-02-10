@@ -1,6 +1,8 @@
 package com.aixwallet.ui.wallet.create;
 
 import android.Manifest;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -281,8 +283,7 @@ public class SetWalletPasswordFragment extends Fragment {
             walletManager.setCurrentWallet(wallet);
             Log.d(TAG, "Wallet saved to manager");
             
-            // 保存钱包创建标志
-            Log.d(TAG, "Saving wallet creation flag...");
+            // 标记钱包已创建（用于控制InfoFragment的显示逻辑）
             SharedPreferences prefs = requireContext().getSharedPreferences(PREFS_NAME, 0);
             SharedPreferences.Editor editor = prefs.edit();
             editor.putBoolean(KEY_WALLET_CREATED_SHOWN, true);
@@ -293,9 +294,9 @@ public class SetWalletPasswordFragment extends Fragment {
             Log.d(TAG, "Exporting encrypted wallet backup...");
             exportEncryptedWalletBackup(wallet, password);
             
-            // 跳转到InfoFragment显示钱包信息
-            Log.d(TAG, "Navigating to InfoFragment...");
-            navigateToInfoFragment(wallet);
+            // 显示成功对话框
+            Log.d(TAG, "Showing success dialog...");
+            showSuccessDialog(wallet);
             
         } catch (Exception e) {
             Log.e(TAG, "Failed to create wallet", e);
@@ -305,6 +306,38 @@ public class SetWalletPasswordFragment extends Fragment {
             e.printStackTrace();
         }
         Log.d(TAG, "=== createAndSaveWallet END ===");
+    }
+    
+    private void showSuccessDialog(Wallet wallet) {
+        Log.d(TAG, "showSuccessDialog called");
+        try {
+            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
+            builder.setTitle("Wallet Created Successfully!")
+                  .setMessage("Your wallet has been created successfully!\n\n" +
+                             "Wallet Address: " + wallet.getAddress() + "\n\n" +
+                             "⚠️ IMPORTANT: Please backup your encrypted wallet file to a secure device.\n" +
+                             "You need BOTH the backup file AND your password to restore your wallet.")
+                  .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                      @Override
+                      public void onClick(DialogInterface dialog, int which) {
+                          Log.d(TAG, "User dismissed success dialog");
+                          // 跳转到InfoFragment显示钱包信息
+                          navigateToInfoFragment(wallet);
+                          dialog.dismiss();
+                      }
+                  })
+                  .setCancelable(false);
+            
+            AlertDialog dialog = builder.create();
+            dialog.show();
+            
+            Log.d(TAG, "Success dialog displayed");
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to show success dialog", e);
+            // 如果对话框失败，回退到Toast
+            Toast.makeText(getContext(), "Wallet created successfully! Please backup your wallet.", Toast.LENGTH_LONG).show();
+            navigateToInfoFragment(wallet);
+        }
     }
     
     private void navigateToInfoFragment(Wallet wallet) {
@@ -372,13 +405,7 @@ public class SetWalletPasswordFragment extends Fragment {
             fos.close();
             Log.d(TAG, "Encrypted backup file written successfully");
             
-            // 显示重要提示
-            String message = "Encrypted wallet backup saved to: " + backupFile.getAbsolutePath() + 
-                           "\n\nIMPORTANT: This backup contains your ENCRYPTED private key. " +
-                           "To restore your wallet, you will need BOTH this backup file AND your password.";
-            
-            Log.d(TAG, "Showing backup success message");
-            Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
+            // 注意：这里不再显示Toast，而是通过对话框统一显示信息
             
         } catch (Exception e) {
             Log.e(TAG, "Failed to export encrypted wallet backup", e);
