@@ -148,9 +148,6 @@ public class MainActivity extends AppCompatActivity {
         } else if (itemId == R.id.action_import_wallet) {
             navigateToFragment(new ImportWalletFragment());
             return true;
-        } else if (itemId == R.id.action_refresh) {
-            refreshWallet();
-            return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -161,12 +158,6 @@ public class MainActivity extends AppCompatActivity {
                 .replace(R.id.fragment_container, fragment)
                 .addToBackStack(null)
                 .commit();
-    }
-
-    private void refreshWallet() {
-        if (walletFragment != null) {
-            walletFragment.refreshWalletList();
-        }
     }
 
     public WalletManager getWalletManager() {

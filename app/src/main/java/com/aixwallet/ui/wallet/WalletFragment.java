@@ -19,7 +19,4 @@ public class WalletFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_wallet, container, false);
         return view;
     }
-
-    public void refreshWalletList() {
-    }
 }
