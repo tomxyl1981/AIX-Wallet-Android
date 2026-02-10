@@ -70,31 +70,21 @@ public class CreateWalletFragment extends Fragment {
     
     private void setupClickListeners() {
         btnBackup.setOnClickListener(v -> {
-            // 显示备份提醒对话框
-            showBackupDialog();
+            // 直接跳转到设置密码页面
+            navigateToSetPasswordFragment();
         });
     }
     
-    private void showBackupDialog() {
-        BackupDialogFragment backupDialog = new BackupDialogFragment();
-        backupDialog.setOnBackupCompleteListener(mnemonic -> {
-            // 备份完成后跳转到验证页面
-            navigateToVerifyFragment(mnemonic);
-        });
-        backupDialog.show(getParentFragmentManager(), "backup_dialog");
-    }
-    
-    private void navigateToVerifyFragment(String mnemonic) {
-        // 创建验证Fragment并传递助记词
-        VerifyMnemonicFragment verifyFragment = new VerifyMnemonicFragment();
+    private void navigateToSetPasswordFragment() {
+        SetWalletPasswordFragment setPasswordFragment = new SetWalletPasswordFragment();
         Bundle args = new Bundle();
-        args.putString("mnemonic", mnemonic);
-        verifyFragment.setArguments(args);
+        args.putString("mnemonic", generatedMnemonic);
+        setPasswordFragment.setArguments(args);
         
         // 替换当前Fragment
         getParentFragmentManager()
             .beginTransaction()
-            .replace(R.id.fragment_container, verifyFragment)
+            .replace(R.id.fragment_container, setPasswordFragment)
             .addToBackStack(null)
             .commit();
     }

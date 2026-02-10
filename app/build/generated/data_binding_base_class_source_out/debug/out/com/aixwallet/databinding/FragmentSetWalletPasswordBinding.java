@@ -5,7 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,9 +17,9 @@ import java.lang.NullPointerException;
 import java.lang.Override;
 import java.lang.String;
 
-public final class DialogBackupWalletBinding implements ViewBinding {
+public final class FragmentSetWalletPasswordBinding implements ViewBinding {
   @NonNull
-  private final LinearLayout rootView;
+  private final ScrollView rootView;
 
   @NonNull
   public final Button btnConfirm;
@@ -33,7 +33,7 @@ public final class DialogBackupWalletBinding implements ViewBinding {
   @NonNull
   public final TextView tvPasswordError;
 
-  private DialogBackupWalletBinding(@NonNull LinearLayout rootView, @NonNull Button btnConfirm,
+  private FragmentSetWalletPasswordBinding(@NonNull ScrollView rootView, @NonNull Button btnConfirm,
       @NonNull TextInputEditText etPassword1, @NonNull TextInputEditText etPassword2,
       @NonNull TextView tvPasswordError) {
     this.rootView = rootView;
@@ -45,19 +45,19 @@ public final class DialogBackupWalletBinding implements ViewBinding {
 
   @Override
   @NonNull
-  public LinearLayout getRoot() {
+  public ScrollView getRoot() {
     return rootView;
   }
 
   @NonNull
-  public static DialogBackupWalletBinding inflate(@NonNull LayoutInflater inflater) {
+  public static FragmentSetWalletPasswordBinding inflate(@NonNull LayoutInflater inflater) {
     return inflate(inflater, null, false);
   }
 
   @NonNull
-  public static DialogBackupWalletBinding inflate(@NonNull LayoutInflater inflater,
+  public static FragmentSetWalletPasswordBinding inflate(@NonNull LayoutInflater inflater,
       @Nullable ViewGroup parent, boolean attachToParent) {
-    View root = inflater.inflate(R.layout.dialog_backup_wallet, parent, false);
+    View root = inflater.inflate(R.layout.fragment_set_wallet_password, parent, false);
     if (attachToParent) {
       parent.addView(root);
     }
@@ -65,7 +65,7 @@ public final class DialogBackupWalletBinding implements ViewBinding {
   }
 
   @NonNull
-  public static DialogBackupWalletBinding bind(@NonNull View rootView) {
+  public static FragmentSetWalletPasswordBinding bind(@NonNull View rootView) {
     // The body of this method is generated in a way you would not otherwise write.
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
@@ -94,7 +94,7 @@ public final class DialogBackupWalletBinding implements ViewBinding {
         break missingId;
       }
 
-      return new DialogBackupWalletBinding((LinearLayout) rootView, btnConfirm, etPassword1,
+      return new FragmentSetWalletPasswordBinding((ScrollView) rootView, btnConfirm, etPassword1,
           etPassword2, tvPasswordError);
     }
     String missingId = rootView.getResources().getResourceName(id);

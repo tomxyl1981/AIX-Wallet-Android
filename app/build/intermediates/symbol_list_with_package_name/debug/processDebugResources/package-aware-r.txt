@@ -3994,7 +3994,6 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
-layout dialog_backup_wallet
 layout dialog_dapps
 layout dialog_transaction_detail
 layout expand_button
@@ -4006,6 +4005,7 @@ layout fragment_help_support
 layout fragment_info
 layout fragment_more
 layout fragment_privacy_policy
+layout fragment_set_wallet_password
 layout fragment_terms_of_service
 layout fragment_transaction_detail
 layout fragment_verify_mnemonic

@@ -199,7 +199,6 @@ layout activity_terms_of_service
 layout activity_test_mnemonic
 layout activity_verify_mnemonic
 layout activity_wallet_detail
-layout dialog_backup_wallet
 layout dialog_dapps
 layout dialog_transaction_detail
 layout fragment_about_us
@@ -210,6 +209,7 @@ layout fragment_help_support
 layout fragment_info
 layout fragment_more
 layout fragment_privacy_policy
+layout fragment_set_wallet_password
 layout fragment_terms_of_service
 layout fragment_transaction_detail
 layout fragment_verify_mnemonic
