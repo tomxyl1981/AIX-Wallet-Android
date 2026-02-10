@@ -1,8 +1,6 @@
 package com.aixwallet.ui.wallet.create;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,12 +16,10 @@ import com.aixwallet.crypto.skycoin.MnemonicUtils;
 
 public class ImportWalletFragment extends Fragment {
 
-    private EditText[] wordEditTexts = new EditText[12];
+    private EditText etMnemonic;
     private Button btnImport;
     private TextView tvValidationMessage;
     private ProgressBar progressBar;
-
-    private static final String BIP39_WORDLIST_URL = "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt";
 
     @Nullable
     @Override
@@ -31,71 +27,16 @@ public class ImportWalletFragment extends Fragment {
         View view = inflater.inflate(R.layout.activity_import_wallet, container, false);
 
         initViews(view);
-        setupWordInputs();
         setupClickListeners();
 
         return view;
     }
 
     private void initViews(View view) {
-        int[] wordIds = {
-                R.id.et_word_1, R.id.et_word_2, R.id.et_word_3, R.id.et_word_4,
-                R.id.et_word_5, R.id.et_word_6, R.id.et_word_7, R.id.et_word_8,
-                R.id.et_word_9, R.id.et_word_10, R.id.et_word_11, R.id.et_word_12
-        };
-
-        for (int i = 0; i < 12; i++) {
-            wordEditTexts[i] = view.findViewById(wordIds[i]);
-        }
-
+        etMnemonic = view.findViewById(R.id.et_mnemonic);
         btnImport = view.findViewById(R.id.btn_import);
         tvValidationMessage = view.findViewById(R.id.tv_validation_message);
         progressBar = view.findViewById(R.id.progress_bar);
-    }
-
-    private void setupWordInputs() {
-        for (int i = 0; i < 12; i++) {
-            final int index = i;
-            wordEditTexts[i].addTextChangedListener(new TextWatcher() {
-                @Override
-                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {}
-
-                @Override
-                public void afterTextChanged(Editable s) {
-                    validateWord(index);
-                    if (s.length() > 0 && !s.toString().endsWith(" ")) {
-                        s.append(" ");
-                    }
-                    moveToNext(index);
-                }
-            });
-        }
-    }
-
-    private void validateWord(int index) {
-        EditText editText = wordEditTexts[index];
-        String word = editText.getText().toString().trim().toLowerCase();
-
-        if (word.isEmpty()) {
-            editText.setBackgroundResource(R.drawable.edit_text_background);
-            return;
-        }
-
-        if (MnemonicUtils.isValidWord(word)) {
-            editText.setBackgroundResource(R.drawable.edit_text_background_valid);
-        } else {
-            editText.setBackgroundResource(R.drawable.edit_text_background_error);
-        }
-    }
-
-    private void moveToNext(int currentIndex) {
-        String text = wordEditTexts[currentIndex].getText().toString();
-        if (text.length() >= 1 && currentIndex < 11) {
-            wordEditTexts[currentIndex + 1].requestFocus();
-        }
     }
 
     private void setupClickListeners() {
@@ -105,35 +46,38 @@ public class ImportWalletFragment extends Fragment {
     }
 
     private void importWallet() {
-        StringBuilder mnemonicBuilder = new StringBuilder();
-        boolean allFilled = true;
-        boolean allValid = true;
+        String input = etMnemonic.getText().toString().trim();
+        
+        if (input.isEmpty()) {
+            showValidationMessage("Please enter your mnemonic phrase");
+            return;
+        }
 
-        for (int i = 0; i < 12; i++) {
-            String word = wordEditTexts[i].getText().toString().trim().toLowerCase();
-            if (word.isEmpty()) {
-                allFilled = false;
-                wordEditTexts[i].setBackgroundResource(R.drawable.edit_text_background_error);
-            } else if (!MnemonicUtils.isValidWord(word)) {
-                allValid = false;
-                wordEditTexts[i].setBackgroundResource(R.drawable.edit_text_background_error);
-            } else {
-                mnemonicBuilder.append(word).append(" ");
+        String normalizedInput = input.toLowerCase();
+        String[] words = normalizedInput.split("\\s+");
+
+        if (words.length != 12) {
+            showValidationMessage("Invalid word count: " + words.length + " words (must be exactly 12)");
+            return;
+        }
+
+        StringBuilder errorWords = new StringBuilder();
+        for (int i = 0; i < words.length; i++) {
+            if (!MnemonicUtils.isValidWord(words[i])) {
+                if (errorWords.length() > 0) {
+                    errorWords.append(", ");
+                }
+                errorWords.append("word").append(i + 1);
             }
         }
 
-        if (!allFilled) {
-            showValidationMessage("Please fill in all 12 words");
+        if (errorWords.length() > 0) {
+            showValidationMessage("Invalid words at positions: " + errorWords.toString());
             return;
         }
 
-        if (!allValid) {
-            showValidationMessage("Invalid mnemonic words found");
-            return;
-        }
-
-        String mnemonic = mnemonicBuilder.toString().trim();
-        showValidationMessage("Import wallet functionality coming soon");
+        String mnemonic = String.join(" ", words);
+        showValidationMessage("Valid mnemonic! Import functionality coming soon.");
     }
 
     private void showValidationMessage(String message) {
