@@ -51,4 +51,18 @@
         <item name="android:textColorPrimary">@color/dark_primary_text</item>
         <item name="android:textColorSecondary">@color/dark_secondary_text</item>
     </style>
+    
+    <!-- 助记词块样式 -->
+    <style name="MnemonicBlockStyle">
+        <item name="android:layout_width">80dp</item>
+        <item name="android:layout_height">80dp</item>
+        <item name="android:background">@color/white</item>
+        <item name="android:textColor">@color/primary_text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_margin">4dp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:elevation">2dp</item>
+    </style>
+    
 </resources>

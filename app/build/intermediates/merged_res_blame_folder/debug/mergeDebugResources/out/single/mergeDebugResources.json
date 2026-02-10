@@ -28,10 +28,6 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/mipmap-hdpi/ic_launcher_round.xml"
     },
     {
-        "merged": "com.aixwallet.app-debug-46:/layout_fragment_wallet.xml.flat",
-        "source": "com.aixwallet.app-main-48:/layout/fragment_wallet.xml"
-    },
-    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/mipmap-anydpi-v26_ic_launcher.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/mipmap-anydpi-v26/ic_launcher.xml"
     },
@@ -54,6 +50,10 @@
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_edit_text_background.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/edit_text_background.xml"
+    },
+    {
+        "merged": "com.aixwallet.app-debug-46:/layout_dialog_backup_wallet.xml.flat",
+        "source": "com.aixwallet.app-main-48:/layout/dialog_backup_wallet.xml"
     },
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_dialog_dapps.xml.flat",
@@ -200,6 +200,10 @@
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/button_state_selector.xml"
     },
     {
+        "merged": "com.aixwallet.app-debug-46:/layout_fragment_create_wallet.xml.flat",
+        "source": "com.aixwallet.app-main-48:/layout/fragment_create_wallet.xml"
+    },
+    {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_ic_discovery.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/ic_discovery.xml"
     },
@@ -234,6 +238,10 @@
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/layout_fragment_privacy_policy.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/layout/fragment_privacy_policy.xml"
+    },
+    {
+        "merged": "com.aixwallet.app-debug-46:/layout_fragment_verify_mnemonic.xml.flat",
+        "source": "com.aixwallet.app-main-48:/layout/fragment_verify_mnemonic.xml"
     },
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/xml_preferences.xml.flat",

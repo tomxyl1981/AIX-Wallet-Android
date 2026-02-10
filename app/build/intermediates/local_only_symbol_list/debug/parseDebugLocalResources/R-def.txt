@@ -83,7 +83,9 @@ id back_button
 id bottom_navigation
 id btn_about_aix
 id btn_back
+id btn_backup
 id btn_backup_reminder
+id btn_confirm
 id btn_continue
 id btn_copy_address
 id btn_copy_private_key
@@ -97,6 +99,7 @@ id btn_network_status
 id btn_recover
 id btn_save_wallet
 id btn_show_seed
+id btn_verify
 id btn_verify_mnemonic
 id contact_support_button
 id dapps_recycler_view
@@ -104,6 +107,8 @@ id et_address
 id et_mnemonic
 id et_mnemonic_input
 id et_password
+id et_password_1
+id et_password_2
 id et_wallet_name
 id fab_add_wallet
 id fragment_container
@@ -132,8 +137,22 @@ id toolbar_discovery
 id tv_address
 id tv_empty_message
 id tv_info_content
+id tv_instruction
 id tv_mnemonic
+id tv_mnemonic_1
+id tv_mnemonic_10
+id tv_mnemonic_11
+id tv_mnemonic_12
+id tv_mnemonic_2
+id tv_mnemonic_3
+id tv_mnemonic_4
+id tv_mnemonic_5
+id tv_mnemonic_6
+id tv_mnemonic_7
+id tv_mnemonic_8
+id tv_mnemonic_9
 id tv_mnemonic_revealed
+id tv_password_error
 id tv_private_key
 id tv_public_key
 id tv_refresh_interval
@@ -180,9 +199,11 @@ layout activity_terms_of_service
 layout activity_test_mnemonic
 layout activity_verify_mnemonic
 layout activity_wallet_detail
+layout dialog_backup_wallet
 layout dialog_dapps
 layout dialog_transaction_detail
 layout fragment_about_us
+layout fragment_create_wallet
 layout fragment_dex
 layout fragment_discovery
 layout fragment_help_support
@@ -191,6 +212,7 @@ layout fragment_more
 layout fragment_privacy_policy
 layout fragment_terms_of_service
 layout fragment_transaction_detail
+layout fragment_verify_mnemonic
 layout fragment_wallet
 layout item_transaction
 layout item_transaction_io
@@ -344,6 +366,7 @@ style ButtonStyle.Outlined
 style ButtonTextWhite
 style DarkTheme
 style EditTextStyle
+style MnemonicBlockStyle
 style ThemeOverlay.AIXWallet.Toolbar.Primary
 style Theme.AIXWallet
 xml backup_rules
