@@ -444,4 +444,23 @@ public class MnemonicUtils {
             return new ValidationResult(false, "Error validating mnemonic: " + e.getMessage());
         }
     }
+
+    /**
+     * Checks if a single word is in the BIP-39 wordlist
+     *
+     * @param word The word to check
+     * @return True if the word is in the wordlist, false otherwise
+     */
+    public static boolean isValidWord(String word) {
+        if (word == null || word.trim().isEmpty()) {
+            return false;
+        }
+        String normalizedWord = word.trim().toLowerCase();
+        for (String listWord : WORDLIST) {
+            if (listWord.equals(normalizedWord)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
