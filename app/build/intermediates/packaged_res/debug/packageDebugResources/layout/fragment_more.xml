@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/background"
+    android:background="#f5f7fa"
     android:padding="16dp">
 
     <!-- 标题 -->
@@ -13,7 +13,7 @@
         android:text="More Options"
         android:textSize="24sp"
         android:textStyle="bold"
-        android:textColor="@color/text_primary"
+        android:textColor="#212121"
         android:gravity="center"
         android:layout_marginBottom="32dp" />
 
@@ -24,10 +24,9 @@
         android:layout_height="60dp"
         android:text="About AIX"
         android:textSize="18sp"
-        android:textColor="@color/white"
-        android:background="@drawable/button_primary_background"
-        android:layout_marginBottom="16dp"
-        android:elevation="2dp" />
+        android:textColor="#ffffff"
+        android:background="#0072ff"
+        android:layout_marginBottom="16dp" />
 
     <!-- Network Status 按钮 -->
     <Button
@@ -36,10 +35,9 @@
         android:layout_height="60dp"
         android:text="Network Status"
         android:textSize="18sp"
-        android:textColor="@color/white"
-        android:background="@drawable/button_primary_background"
-        android:layout_marginBottom="16dp"
-        android:elevation="2dp" />
+        android:textColor="#ffffff"
+        android:background="#0072ff"
+        android:layout_marginBottom="16dp" />
 
     <!-- 信息显示区域 -->
     <ScrollView
@@ -53,10 +51,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="16dp"
-            android:background="@drawable/card_background"
+            android:background="#ffffff"
             android:text="Click a button above to view information"
             android:textSize="16sp"
-            android:textColor="@color/text_primary"
+            android:textColor="#212121"
             android:lineSpacingExtra="4dp" />
 
     </ScrollView>
