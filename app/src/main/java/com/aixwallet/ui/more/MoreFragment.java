@@ -61,24 +61,18 @@ public class MoreFragment extends Fragment {
     }
     
     private String formatNetworkStatusInfo(ServerStats stats) {
-        Log.d(TAG, "Formatting network status info with stats: " + 
-              stats.getAixStatus() + ", " + stats.getNetworkStatus() + ", " + 
-              stats.getBlockHeight() + ", " + stats.getTotalSupply());
+        Log.d(TAG, "Formatting network status info with actual API data");
               
+        // 只显示API实际返回的真实数据
         return "Network Status\n\n" +
-                "Current Network: Mainnet\n" +
-                "Connection Status: Connected ✓\n" +
-                "AIX Status: " + stats.getAixStatus() + "\n" +
-                "Network Status: " + stats.getNetworkStatus() + "\n" +
-                "Block Height: " + stats.getBlockHeight() + "\n" +
-                "Total Supply: " + stats.getTotalSupply() + " AIX\n" +
-                "Network Peers: 42 active nodes\n" +
-                "Transaction Pool: 156 pending\n" +
-                "Average Block Time: 10 seconds";
+                "Token Name: " + stats.getAixStatus() + "\n" +
+                "Network Info: " + stats.getNetworkStatus() + "\n" +
+                "Interface Port: " + stats.getBlockHeight() + "\n" +
+                "Language Names: " + stats.getTotalSupply();
     }
     
     private void showInfoFragment(String infoText) {
-        Log.d(TAG, "Showing info fragment with text: " + infoText.substring(0, Math.min(50, infoText.length())) + "...");
+        Log.d(TAG, "Showing info fragment with actual data");
         InfoFragment infoFragment = InfoFragment.newInstance(infoText);
         FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
         transaction.replace(R.id.fragment_container, infoFragment);
