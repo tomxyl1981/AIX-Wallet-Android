@@ -52,10 +52,13 @@ public class WalletListFragment extends Fragment {
     }
 
     private void loadWallets() {
-        walletAddresses = walletManager.getWalletAddresses();
+        walletAddresses = new ArrayList<>();
+        List<String> savedAddresses = walletManager.getWalletAddresses();
         
-        if (walletAddresses.isEmpty()) {
+        if (savedAddresses.isEmpty()) {
             walletAddresses.add("No wallets yet. Tap + to create or import.");
+        } else {
+            walletAddresses.addAll(savedAddresses);
         }
 
         ArrayAdapter<String> adapter = new ArrayAdapter<String>(requireContext(), android.R.layout.simple_list_item_1, walletAddresses) {
