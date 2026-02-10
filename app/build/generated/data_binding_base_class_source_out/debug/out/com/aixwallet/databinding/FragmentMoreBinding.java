@@ -6,7 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.viewbinding.ViewBinding;
@@ -26,15 +25,11 @@ public final class FragmentMoreBinding implements ViewBinding {
   @NonNull
   public final Button btnNetworkStatus;
 
-  @NonNull
-  public final TextView tvInfoDisplay;
-
   private FragmentMoreBinding(@NonNull LinearLayout rootView, @NonNull Button btnAboutAix,
-      @NonNull Button btnNetworkStatus, @NonNull TextView tvInfoDisplay) {
+      @NonNull Button btnNetworkStatus) {
     this.rootView = rootView;
     this.btnAboutAix = btnAboutAix;
     this.btnNetworkStatus = btnNetworkStatus;
-    this.tvInfoDisplay = tvInfoDisplay;
   }
 
   @Override
@@ -76,14 +71,7 @@ public final class FragmentMoreBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.tv_info_display;
-      TextView tvInfoDisplay = ViewBindings.findChildViewById(rootView, id);
-      if (tvInfoDisplay == null) {
-        break missingId;
-      }
-
-      return new FragmentMoreBinding((LinearLayout) rootView, btnAboutAix, btnNetworkStatus,
-          tvInfoDisplay);
+      return new FragmentMoreBinding((LinearLayout) rootView, btnAboutAix, btnNetworkStatus);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

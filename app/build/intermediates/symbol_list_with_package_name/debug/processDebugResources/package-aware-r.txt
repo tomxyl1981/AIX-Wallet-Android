@@ -3768,7 +3768,7 @@ id transition_transform
 id triangle
 id tv_address
 id tv_empty_message
-id tv_info_display
+id tv_info_content
 id tv_mnemonic
 id tv_mnemonic_revealed
 id tv_private_key
@@ -3980,6 +3980,7 @@ layout fragment_about_us
 layout fragment_dex
 layout fragment_discovery
 layout fragment_help_support
+layout fragment_info
 layout fragment_more
 layout fragment_privacy_policy
 layout fragment_terms_of_service

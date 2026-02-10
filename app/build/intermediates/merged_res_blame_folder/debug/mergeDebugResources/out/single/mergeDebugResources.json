@@ -334,5 +334,9 @@
     {
         "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-debug-46:/drawable_ic_add.xml.flat",
         "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-48:/drawable/ic_add.xml"
+    },
+    {
+        "merged": "com.aixwallet.app-debug-46:/layout_fragment_info.xml.flat",
+        "source": "com.aixwallet.app-main-48:/layout/fragment_info.xml"
     }
 ]
