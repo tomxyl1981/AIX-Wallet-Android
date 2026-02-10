@@ -20,10 +20,9 @@ import com.aixwallet.crypto.MnemonicUtils;
 public class ImportWalletFragment extends Fragment {
 
     private EditText[] wordEditTexts = new EditText[12];
-    private Button btnImport, btnBack;
+    private Button btnImport;
     private TextView tvValidationMessage;
     private ProgressBar progressBar;
-    private GridLayout gridMnemonic;
 
     private static final String BIP39_WORDLIST_URL = "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt";
 
@@ -51,10 +50,8 @@ public class ImportWalletFragment extends Fragment {
         }
 
         btnImport = view.findViewById(R.id.btn_import);
-        btnBack = view.findViewById(R.id.btn_back);
         tvValidationMessage = view.findViewById(R.id.tv_validation_message);
         progressBar = view.findViewById(R.id.progress_bar);
-        gridMnemonic = view.findViewById(R.id.grid_mnemonic);
     }
 
     private void setupWordInputs() {
@@ -103,12 +100,6 @@ public class ImportWalletFragment extends Fragment {
     }
 
     private void setupClickListeners() {
-        btnBack.setOnClickListener(v -> {
-            if (getParentFragmentManager().getBackStackEntryCount() > 0) {
-                getParentFragmentManager().popBackStack();
-            }
-        });
-
         btnImport.setOnClickListener(v -> {
             importWallet();
         });
