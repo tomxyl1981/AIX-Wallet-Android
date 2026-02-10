@@ -15,7 +15,7 @@ import okhttp3.Response;
 public class BalanceChecker {
     private static final String TAG = "BalanceChecker";
     
-    private static final String BALANCE_API_URL = "http://www.aixexplorer.tech/app/address/%s/1";
+    private static final String BALANCE_API_URL = "http://www.aixexplorer.tech/api/balance?addrs=%s";
     
     private static OkHttpClient httpClient = new OkHttpClient.Builder()
             .connectTimeout(10, TimeUnit.SECONDS)
@@ -82,8 +82,14 @@ public class BalanceChecker {
 
             try {
                 org.json.JSONObject json = new org.json.JSONObject(result);
-                double balance = json.optDouble("balance", 0.0);
-                callback.onBalanceReceived(balance);
+                org.json.JSONObject confirmed = json.optJSONObject("confirmed");
+                if (confirmed != null) {
+                    long coins = confirmed.optLong("coins", 0);
+                    double balance = coins / 1000000.0;  // 转换为主单位
+                    callback.onBalanceReceived(balance);
+                } else {
+                    callback.onError("Invalid response format");
+                }
             } catch (JSONException e) {
                 Log.e(TAG, "Error parsing balance response: " + result);
                 callback.onError("Error parsing balance response");
