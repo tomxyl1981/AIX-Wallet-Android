@@ -8,6 +8,9 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+
 public class SkycoinWallet {
     private String address;
     private String publicKey;
@@ -20,25 +23,33 @@ public class SkycoinWallet {
     private static final ECPoint G = PARAMS.getG();
     private static final BigInteger ORDER = PARAMS.getN();
 
+    private static final int PBKDF2_ITERATIONS = 2048;
+    private static final int SEED_LENGTH = 64;
+
     public static SkycoinWallet fromMnemonic(String mnemonic) {
-        byte[] seedBytes = mnemonic.getBytes(StandardCharsets.UTF_8);
+        byte[] seedBytes = mnemonicToSeed(mnemonic, "");
         return new SkycoinWallet(seedBytes, mnemonic);
     }
 
     public static SkycoinWallet fromMnemonic(String mnemonic, String passphrase) {
-        return fromMnemonic(mnemonic);
+        byte[] seedBytes = mnemonicToSeed(mnemonic, passphrase);
+        return new SkycoinWallet(seedBytes, mnemonic);
     }
 
-    /**
-     * Creates a wallet from a seed string and label
-     *
-     * @param seed The seed string
-     * @param label A label for the wallet
-     * @return A new SkycoinWallet instance
-     */
-    public static SkycoinWallet fromSeed(String seed, String label) {
-        byte[] seedBytes = seed.getBytes(StandardCharsets.UTF_8);
-        return new SkycoinWallet(seedBytes, label);
+    private static byte[] mnemonicToSeed(String mnemonic, String passphrase) {
+        try {
+            String salt = "mnemonic" + passphrase;
+            PBEKeySpec spec = new PBEKeySpec(
+                mnemonic.toCharArray(),
+                salt.getBytes(StandardCharsets.UTF_8),
+                PBKDF2_ITERATIONS,
+                SEED_LENGTH * 8
+            );
+            SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512");
+            return factory.generateSecret(spec).getEncoded();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to derive seed from mnemonic", e);
+        }
     }
 
     /**
