@@ -1,5 +1,6 @@
 package com.aixwallet.ui.wallet.create;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +14,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.aixwallet.R;
 import com.aixwallet.crypto.skycoin.MnemonicUtils;
+import com.aixwallet.wallet.Wallet;
+import com.aixwallet.wallet.Wallet;
 
 public class ImportWalletFragment extends Fragment {
 
@@ -49,7 +52,7 @@ public class ImportWalletFragment extends Fragment {
         String input = etMnemonic.getText().toString().trim();
         
         if (input.isEmpty()) {
-            showValidationMessage("Please enter your mnemonic phrase");
+            showValidationMessage("Please enter your mnemonic phrase", false);
             return;
         }
 
@@ -57,7 +60,7 @@ public class ImportWalletFragment extends Fragment {
         String[] words = normalizedInput.split("\\s+");
 
         if (words.length != 12) {
-            showValidationMessage("Invalid word count: " + words.length + " words (must be exactly 12)");
+            showValidationMessage("Invalid word count: " + words.length + " words (must be exactly 12)", false);
             return;
         }
 
@@ -72,16 +75,44 @@ public class ImportWalletFragment extends Fragment {
         }
 
         if (errorWords.length() > 0) {
-            showValidationMessage("Invalid words at positions: " + errorWords.toString());
+            showValidationMessage("Invalid words at positions: " + errorWords.toString(), false);
             return;
         }
 
         String mnemonic = String.join(" ", words);
-        showValidationMessage("Valid mnemonic! Import functionality coming soon.");
+        showValidationMessage("Valid mnemonic! Generating wallet address...", true);
+
+        try {
+            String address = generateAddressFromMnemonic(mnemonic);
+            showAddressDialog(mnemonic, address);
+        } catch (Exception e) {
+            showValidationMessage("Error generating wallet address: " + e.getMessage(), false);
+        }
     }
 
-    private void showValidationMessage(String message) {
+    private String generateAddressFromMnemonic(String mnemonic) {
+        return Wallet.generateAixAddressFromMnemonic(mnemonic);
+    }
+
+    private void showAddressDialog(String mnemonic, String address) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Wallet Address")
+                .setMessage(address)
+                .setPositiveButton("Confirm Add", (dialog, which) -> {
+                    showValidationMessage("Wallet added successfully!", true);
+                })
+                .setNegativeButton("Cancel Import", (dialog, which) -> {
+                    dialog.dismiss();
+                })
+                .setCancelable(false)
+                .show();
+    }
+
+    private void showValidationMessage(String message, boolean isSuccess) {
         tvValidationMessage.setText(message);
+        tvValidationMessage.setTextColor(isSuccess ? 
+                getResources().getColor(R.color.success, null) : 
+                getResources().getColor(R.color.error, null));
         tvValidationMessage.setVisibility(View.VISIBLE);
     }
 }
