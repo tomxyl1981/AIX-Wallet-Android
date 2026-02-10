@@ -15,7 +15,8 @@ import androidx.fragment.app.Fragment;
 import com.aixwallet.R;
 import com.aixwallet.crypto.skycoin.MnemonicUtils;
 import com.aixwallet.wallet.Wallet;
-import com.aixwallet.wallet.Wallet;
+import com.aixwallet.wallet.WalletManager;
+import com.aixwallet.ui.wallet.WalletListFragment;
 
 public class ImportWalletFragment extends Fragment {
 
@@ -23,6 +24,7 @@ public class ImportWalletFragment extends Fragment {
     private Button btnImport;
     private TextView tvValidationMessage;
     private ProgressBar progressBar;
+    private WalletManager walletManager;
 
     @Nullable
     @Override
@@ -40,6 +42,7 @@ public class ImportWalletFragment extends Fragment {
         btnImport = view.findViewById(R.id.btn_import);
         tvValidationMessage = view.findViewById(R.id.tv_validation_message);
         progressBar = view.findViewById(R.id.progress_bar);
+        walletManager = new WalletManager(requireContext());
     }
 
     private void setupClickListeners() {
@@ -110,7 +113,8 @@ public class ImportWalletFragment extends Fragment {
         
         btnConfirm.setOnClickListener(v -> {
             dialog.dismiss();
-            showValidationMessage("Wallet added successfully!", true);
+            saveWallet(mnemonic, address);
+            navigateToWalletList();
         });
         
         btnCancel.setOnClickListener(v -> {
@@ -118,6 +122,24 @@ public class ImportWalletFragment extends Fragment {
         });
         
         dialog.show();
+    }
+
+    private void saveWallet(String mnemonic, String address) {
+        Wallet wallet = Wallet.importFromMnemonic(mnemonic, "");
+        walletManager.addWallet(wallet);
+    }
+
+    private void navigateToWalletList() {
+        WalletListFragment walletListFragment = new WalletListFragment();
+        
+        getParentFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, walletListFragment)
+                .commit();
+        
+        if (getActivity() != null) {
+            getActivity().setTitle("Wallet");
+        }
     }
 
     private void showValidationMessage(String message, boolean isSuccess) {
