@@ -1,8 +1,6 @@
 package com.aixwallet.ui.wallet.create;
 
 import android.Manifest;
-import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -23,7 +21,8 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import com.aixwallet.R;
-import com.aixwallet.ui.more.InfoFragment;
+import com.aixwallet.ui.wallet.WalletListFragment;
+import com.aixwallet.widget.ConfirmDialog;
 import com.aixwallet.wallet.Wallet;
 import com.aixwallet.wallet.WalletManager;
 import java.io.File;
@@ -279,8 +278,7 @@ public class SetWalletPasswordFragment extends Fragment {
             // 保存钱包
             Log.d(TAG, "Saving wallet to manager...");
             WalletManager walletManager = new WalletManager(requireContext());
-            walletManager.setHasWallet(true);
-            walletManager.setCurrentWallet(wallet);
+            walletManager.addWallet(wallet);
             Log.d(TAG, "Wallet saved to manager");
             
             // 标记钱包已创建（用于控制InfoFragment的显示逻辑）
@@ -311,58 +309,48 @@ public class SetWalletPasswordFragment extends Fragment {
     private void showSuccessDialog(Wallet wallet) {
         Log.d(TAG, "showSuccessDialog called");
         try {
-            AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-            builder.setTitle("Wallet Created Successfully!")
-                  .setMessage("Your wallet has been created successfully!\n\n" +
-                             "Wallet Address: " + wallet.getAddress() + "\n\n" +
-                             "⚠️ IMPORTANT: Please backup your encrypted wallet file to a secure device.\n" +
-                             "You need BOTH the backup file AND your password to restore your wallet.")
-                  .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                      @Override
-                      public void onClick(DialogInterface dialog, int which) {
-                          Log.d(TAG, "User dismissed success dialog");
-                          // 跳转到InfoFragment显示钱包信息
-                          navigateToInfoFragment(wallet);
-                          dialog.dismiss();
-                      }
-                  })
-                  .setCancelable(true); // 允许通过返回键关闭
-        
-        AlertDialog dialog = builder.create();
-        dialog.show();
-        
-        Log.d(TAG, "Success dialog displayed");
-    } catch (Exception e) {
-        Log.e(TAG, "Failed to show success dialog", e);
-        // 如果对话框失败，回退到Toast
-        Toast.makeText(getContext(), "Wallet created successfully! Please backup your wallet.", Toast.LENGTH_LONG).show();
-        navigateToInfoFragment(wallet);
+            String message = "Your wallet has been created successfully!\n\n" +
+                     "Wallet Address: " + wallet.getAddress() + "\n\n" +
+                     "IMPORTANT: Please backup your encrypted wallet file to a secure device.\n" +
+                     "You need BOTH the backup file AND your password to restore your wallet.";
+
+            new ConfirmDialog(requireContext())
+                    .setTitle("Wallet Created Successfully!")
+                    .setMessage(message)
+                    .setConfirmText("OK")
+                    .setCancelText("Cancel")
+                    .setConfirmListener(() -> {
+                        Log.d(TAG, "User confirmed");
+                        navigateToWalletListFragment(wallet);
+                    })
+                    .setCancelListener(() -> {
+                        Log.d(TAG, "User cancelled");
+                        navigateToWalletListFragment(wallet);
+                    })
+                    .showDialog();
+
+            Log.d(TAG, "Success dialog displayed");
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to show success dialog", e);
+            Toast.makeText(getContext(), "Wallet created successfully! Please backup your wallet.", Toast.LENGTH_LONG).show();
+            navigateToWalletListFragment(wallet);
+        }
     }
-}
     
-    private void navigateToInfoFragment(Wallet wallet) {
+    private void navigateToWalletListFragment(Wallet wallet) {
         try {
-            Log.d(TAG, "Creating InfoFragment with wallet data");
-            InfoFragment infoFragment = new InfoFragment();
-            
-            // 传递钱包信息到InfoFragment
-            Bundle args = new Bundle();
-            args.putString("wallet_address", wallet.getAddress());
-            args.putString("wallet_public_key", wallet.getPublicKey());
-            args.putString("wallet_created_at", wallet.getCreatedAt());
-            args.putBoolean("show_backup_notice", true); // 标记需要显示备份提醒
-            infoFragment.setArguments(args);
-            
-            // 替换当前Fragment
+            Log.d(TAG, "Navigating to WalletListFragment");
+            WalletListFragment walletListFragment = new WalletListFragment();
+
             FragmentTransaction transaction = getParentFragmentManager().beginTransaction();
-            transaction.replace(R.id.fragment_container, infoFragment);
+            transaction.replace(R.id.fragment_container, walletListFragment);
             transaction.addToBackStack(null);
             transaction.commit();
-            
-            Log.d(TAG, "Navigation to InfoFragment completed");
+
+            Log.d(TAG, "Navigation to WalletListFragment completed");
         } catch (Exception e) {
-            Log.e(TAG, "Failed to navigate to InfoFragment", e);
-            Toast.makeText(getContext(), "Failed to navigate to wallet info: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Log.e(TAG, "Failed to navigate to WalletListFragment", e);
+            Toast.makeText(getContext(), "Failed to navigate to wallet list: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
     

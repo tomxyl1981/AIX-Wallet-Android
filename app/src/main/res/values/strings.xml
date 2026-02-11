@@ -13,7 +13,7 @@
     <string name="title_more">More</string>
     
     <!-- Fragment Titles -->
-    <string name="title_wallet">Wallet</string>
+    <string name="title_wallet">AIX Super Wallet</string>
     <string name="title_dex">DEX</string>
     <string name="title_store">AIX Store</string>
     <string name="title_more_fragment">More</string>
