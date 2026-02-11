@@ -204,7 +204,7 @@ public class WalletListFragment extends Fragment {
             TextView tvDate = txView.findViewById(R.id.tx_date);
             TextView tvStatus = txView.findViewById(R.id.tx_status);
             
-            String txid = tx.getString("txid");
+            final String txid = tx.getString("txid");
             tvTxid.setText("TX: " + txid.substring(0, Math.min(12, txid.length())) + "...");
             
             long timestamp = tx.getLong("timestamp");
@@ -236,6 +236,15 @@ public class WalletListFragment extends Fragment {
                 tvAmount.setText(String.format("Fee: %.2f", fee / 1000000.0));
                 tvAmount.setTextColor(getResources().getColor(R.color.error, null));
             }
+            
+            txView.setOnClickListener(v -> {
+                TransactionDetailFragment detailFragment = TransactionDetailFragment.newInstance(txid);
+                getParentFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container, detailFragment)
+                        .addToBackStack(null)
+                        .commit();
+            });
             
         } catch (Exception e) {
             e.printStackTrace();
