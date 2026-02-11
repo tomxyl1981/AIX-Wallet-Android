@@ -65,27 +65,39 @@ public class SkycoinApiService {
 
         private static long parseCoins(String coinsStr) {
             try {
-                return (long) (Double.parseDouble(coinsStr) * 1000000);
+                double coinsDouble = Double.parseDouble(coinsStr);
+                long coins = (long) (coinsDouble * 1000000);
+                if (coins < 0) {
+                    Log.w(TAG, "Negative coins value: " + coinsStr);
+                    return 0;
+                }
+                return coins;
             } catch (Exception e) {
+                Log.e(TAG, "Failed to parse coins: " + coinsStr + ", error: " + e.getMessage());
                 return 0;
             }
         }
 
         public byte[] hashBytes() {
             byte[] addrBytes = SkycoinTransaction.decodeBase58Address(address);
-            if (addrBytes.length != 25) {
-                Log.w(TAG, "Address bytes length: " + addrBytes.length + ", expected 25");
+            // Address is 1 byte Version + 20 bytes Key = 21 bytes (no checksum for hash)
+            byte[] addr21 = new byte[21];
+            if (addrBytes.length >= 21) {
+                System.arraycopy(addrBytes, 0, addr21, 0, 21);
+            } else {
+                System.arraycopy(addrBytes, 0, addr21, 0, Math.min(21, addrBytes.length));
             }
+
             byte[] srcTxBytes = SkycoinTransaction.hexToBytes(srcTransaction);
             byte[] coinsBytes = SkycoinTransaction.longToBytesLE(coins);
             byte[] hoursBytes = SkycoinTransaction.longToBytesLE(hours);
 
-            byte[] bodyBytes = new byte[32 + 25 + 8 + 8];
+            byte[] bodyBytes = new byte[32 + 21 + 8 + 8];
             int pos = 0;
             System.arraycopy(srcTxBytes, 0, bodyBytes, pos, 32);
             pos += 32;
-            System.arraycopy(addrBytes, 0, bodyBytes, pos, Math.min(25, addrBytes.length));
-            pos += 25;
+            System.arraycopy(addr21, 0, bodyBytes, pos, 21);
+            pos += 21;
             System.arraycopy(coinsBytes, 0, bodyBytes, pos, 8);
             pos += 8;
             System.arraycopy(hoursBytes, 0, bodyBytes, pos, 8);

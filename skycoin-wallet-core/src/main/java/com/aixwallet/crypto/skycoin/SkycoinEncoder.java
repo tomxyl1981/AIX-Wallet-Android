@@ -106,7 +106,16 @@ public class SkycoinEncoder {
 
         try {
             byte[] addrBytes = decodeBase58Address(output.address);
-            baos.write(addrBytes);
+            // Address in Go is: 1 byte Version + 20 bytes Key = 21 bytes total
+            // Base58.decode returns 25 bytes (20 key + 1 version + 4 checksum)
+            // We need only first 21 bytes (version + key, no checksum)
+            if (addrBytes.length >= 21) {
+                byte[] addr21 = new byte[21];
+                System.arraycopy(addrBytes, 0, addr21, 0, 21);
+                baos.write(addr21);
+            } else {
+                baos.write(addrBytes);
+            }
 
             writeUint64LE(output.coins, baos);
             writeUint64LE(output.hours, baos);

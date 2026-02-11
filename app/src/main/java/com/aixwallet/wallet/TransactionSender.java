@@ -100,12 +100,19 @@ public class TransactionSender {
                     byte[] serialized = tx.serialize();
                     String rawtx = SkycoinTransaction.bytesToHex(serialized);
 
-                    Log.d(TAG, "Raw transaction hex (" + rawtx.length() + " chars):");
-                    Log.d(TAG, rawtx);
-                    Log.d(TAG, "Transaction inputs: " + tx.inputs.size());
-                    for (String input : tx.inputs) {
-                        Log.d(TAG, "  " + input);
+                    Log.d(TAG, "=== Transaction Debug ===");
+                    Log.d(TAG, "Raw tx hex length: " + rawtx.length());
+                    Log.d(TAG, "Inputs: " + tx.inputs.size());
+                    for (int i = 0; i < tx.inputs.size(); i++) {
+                        Log.d(TAG, "  Input[" + i + "]: " + tx.inputs.get(i));
                     }
+                    Log.d(TAG, "Outputs: " + tx.outputs.size());
+                    for (int i = 0; i < tx.outputs.size(); i++) {
+                        SkycoinTransaction.TransactionOutput out = tx.outputs.get(i);
+                        Log.d(TAG, "  Output[" + i + "]: addr=" + out.address + ", coins=" + out.coins + ", hours=" + out.hours);
+                    }
+                    Log.d(TAG, "InnerHash: " + tx.innerHash);
+                    Log.d(TAG, "Sigs: " + tx.sigs.size());
 
                     callback.onProgress("Broadcasting transaction...");
 
