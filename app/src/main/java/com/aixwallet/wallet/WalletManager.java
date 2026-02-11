@@ -91,6 +91,16 @@ public class WalletManager {
         prefs.edit().putString(KEY_WALLET, walletJson).apply();
     }
 
+    public void clearWallets() {
+        walletAddresses.clear();
+        currentWallet = null;
+        prefs.edit()
+                .remove(KEY_WALLET)
+                .remove(KEY_HAS_WALLET)
+                .remove(KEY_WALLET_ADDRESSES)
+                .apply();
+    }
+
     public Wallet createWallet(String password) {
         String mnemonic = com.aixwallet.crypto.skycoin.SkycoinWallet.generateMnemonic();
         Wallet wallet = Wallet.createFromMnemonic(mnemonic, password);
