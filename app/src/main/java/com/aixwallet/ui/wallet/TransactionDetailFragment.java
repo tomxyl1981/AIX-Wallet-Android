@@ -196,17 +196,19 @@ public class TransactionDetailFragment extends Fragment {
         layoutDetails.addView(labelView);
 
         TextView txidView = new TextView(requireContext());
+        txidView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         txidView.setText(formatWithBreaks(txid));
         txidView.setTextSize(11);
         txidView.setTypeface(Typeface.MONOSPACE);
         txidView.setBackgroundColor(getResources().getColor(R.color.light_surface, null));
         txidView.setPadding(12, 8, 12, 8);
+        txidView.setSingleLine(false);
 
         txidView.setOnClickListener(v -> {
             ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
             ClipData clip = ClipData.newPlainText("Transaction ID", txid);
             clipboard.setPrimaryClip(clip);
-            Toast.makeText(requireContext(), "Copied to clipboard", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getActivity(), "Copied to clipboard", Toast.LENGTH_SHORT).show();
         });
 
         layoutDetails.addView(txidView);
