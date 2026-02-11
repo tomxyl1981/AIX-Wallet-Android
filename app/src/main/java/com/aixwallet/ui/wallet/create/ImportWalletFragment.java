@@ -116,11 +116,17 @@ public class ImportWalletFragment extends Fragment {
             saveWallet(mnemonic, address);
             navigateToWalletList();
         });
-        
+
         btnCancel.setOnClickListener(v -> {
             dialog.dismiss();
         });
-        
+
+        btnCancel.setBackgroundColor(0xFFF44336);
+        btnCancel.setTextColor(0xFFFFFFFF);
+
+        btnConfirm.setBackgroundColor(0xFF4CAF50);
+        btnConfirm.setTextColor(0xFFFFFFFF);
+
         dialog.show();
     }
 

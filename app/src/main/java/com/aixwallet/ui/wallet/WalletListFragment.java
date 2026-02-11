@@ -1,7 +1,7 @@
 package com.aixwallet.ui.wallet;
 
 import android.os.AsyncTask;
-import android.app.AlertDialog;
+import com.aixwallet.widget.ConfirmDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -88,16 +88,14 @@ public class WalletListFragment extends Fragment {
     }
 
     private void showDeleteConfirmationDialog(String address) {
-        new AlertDialog.Builder(requireContext())
+        new ConfirmDialog(requireContext())
                 .setTitle("Delete Wallet")
                 .setMessage("Are you sure you want to delete this wallet?\n\n" + address)
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    deleteWallet();
-                })
-                .setNegativeButton("Cancel", (dialog, which) -> {
-                    dialog.dismiss();
-                })
-                .show();
+                .setConfirmText("Delete")
+                .setCancelText("Cancel")
+                .setConfirmListener(this::deleteWallet)
+                .setCancelListener(() -> {})
+                .showDialog();
     }
 
     private void deleteWallet() {
