@@ -1,5 +1,6 @@
 package com.aixwallet.ui.wallet;
 
+import android.graphics.Typeface;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -188,9 +189,10 @@ public class TransactionDetailFragment extends Fragment {
         card.setBackgroundColor(getResources().getColor(R.color.light_surface, null));
 
         TextView addressView = new TextView(requireContext());
+        addressView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         addressView.setText(address);
         addressView.setTextSize(12);
-        addressView.setFontFamily("monospace");
+        addressView.setTypeface(Typeface.MONOSPACE);
 
         TextView amountView = new TextView(requireContext());
         double amount = Double.parseDouble(coins.replace(",", ""));
