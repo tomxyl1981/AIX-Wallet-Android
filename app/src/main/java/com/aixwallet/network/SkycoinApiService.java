@@ -8,6 +8,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -76,16 +78,19 @@ public class SkycoinApiService {
 
         public byte[] hashBytes() {
             byte[] addrBytes = SkycoinTransaction.decodeBase58Address(address);
+            if (addrBytes.length != 25) {
+                Log.w(TAG, "Address bytes length: " + addrBytes.length + ", expected 25");
+            }
             byte[] srcTxBytes = SkycoinTransaction.hexToBytes(srcTransaction);
             byte[] coinsBytes = SkycoinTransaction.longToBytesLE(coins);
             byte[] hoursBytes = SkycoinTransaction.longToBytesLE(hours);
 
-            byte[] bodyBytes = new byte[32 + 21 + 8 + 8];
+            byte[] bodyBytes = new byte[32 + 25 + 8 + 8];
             int pos = 0;
             System.arraycopy(srcTxBytes, 0, bodyBytes, pos, 32);
             pos += 32;
-            System.arraycopy(addrBytes, 0, bodyBytes, pos, 21);
-            pos += 21;
+            System.arraycopy(addrBytes, 0, bodyBytes, pos, Math.min(25, addrBytes.length));
+            pos += 25;
             System.arraycopy(coinsBytes, 0, bodyBytes, pos, 8);
             pos += 8;
             System.arraycopy(hoursBytes, 0, bodyBytes, pos, 8);
@@ -168,7 +173,13 @@ public class SkycoinApiService {
     }
 
     public void injectTransaction(String rawtx, TransactionCallback callback) {
-        String formBody = "rawtx=" + rawtx;
+        String encodedRawtx;
+        try {
+            encodedRawtx = URLEncoder.encode(rawtx, StandardCharsets.UTF_8.toString());
+        } catch (Exception e) {
+            encodedRawtx = rawtx;
+        }
+        String formBody = "rawtx=" + encodedRawtx;
 
         RequestBody body = RequestBody.create(formBody, FORM_CONTENT_TYPE);
 
@@ -222,7 +233,13 @@ public class SkycoinApiService {
     }
 
     public void injectTransactionSync(String rawtx, TransactionCallback callback) {
-        String formBody = "rawtx=" + rawtx;
+        String encodedRawtx;
+        try {
+            encodedRawtx = URLEncoder.encode(rawtx, StandardCharsets.UTF_8.toString());
+        } catch (Exception e) {
+            encodedRawtx = rawtx;
+        }
+        String formBody = "rawtx=" + encodedRawtx;
 
         RequestBody body = RequestBody.create(formBody, FORM_CONTENT_TYPE);
 

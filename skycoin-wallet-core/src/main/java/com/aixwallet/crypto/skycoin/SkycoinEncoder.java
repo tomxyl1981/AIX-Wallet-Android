@@ -11,51 +11,114 @@ public class SkycoinEncoder {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
         try {
-            // Write Length (uint32) - will update later
-            baos.write(0x00);
-            baos.write(0x00);
-            baos.write(0x00);
-            baos.write(0x00);
+            writeUint32LE(0, baos);
 
-            // Write Type (uint8)
-            baos.write(0x00);
+            writeUint8(0, baos);
 
-            // Write InnerHash (32 bytes)
             byte[] innerHashBytes = hexToBytes(tx.innerHash);
             baos.write(innerHashBytes);
 
-            // Write Sigs ([]cipher.Sig - 65 bytes each)
-            writeUint32LE(tx.sigs.size(), baos);
-            for (String sigHex : tx.sigs) {
-                byte[] sigBytes = hexToBytes(sigHex);
-                baos.write(sigBytes);
-            }
+            byte[] sigsBytes = serializeSliceOfSigs(tx.sigs);
+            baos.write(sigsBytes);
 
-            // Write In ([]cipher.SHA256 - 32 bytes each)
-            writeUint32LE(tx.inputs.size(), baos);
-            for (String inputHex : tx.inputs) {
-                byte[] inputBytes = hexToBytes(inputHex);
-                baos.write(inputBytes);
-            }
+            byte[] inputsBytes = serializeSliceOfSHA256(tx.inputs);
+            baos.write(inputsBytes);
 
-            // Write Out ([]TransactionOutput)
-            writeUint32LE(tx.outputs.size(), baos);
-            for (SkycoinTransaction.TransactionOutput output : tx.outputs) {
-                byte[] addrBytes = decodeBase58Address(output.address);
-                baos.write(addrBytes);
-                writeUint64LE(output.coins, baos);
-                writeUint64LE(output.hours, baos);
-            }
+            byte[] outputsBytes = serializeOutputs(tx.outputs);
+            baos.write(outputsBytes);
 
             byte[] result = baos.toByteArray();
 
-            // Update Length (first 4 bytes)
             writeUint32LE(result.length, result, 0);
 
             return result;
         } catch (IOException e) {
             throw new RuntimeException("Serialization failed", e);
         }
+    }
+
+    public static byte[] serializeUxBody(SkycoinTransaction.UxBody ux) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        try {
+            byte[] srcTxBytes = hexToBytes(ux.srcTransaction);
+            baos.write(srcTxBytes);
+
+            byte[] addrBytes = decodeBase58Address(ux.address);
+            baos.write(addrBytes);
+
+            writeUint64LE(ux.coins, baos);
+            writeUint64LE(ux.hours, baos);
+
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("UxBody serialization failed", e);
+        }
+    }
+
+    public static byte[] serializeSliceOfSigs(List<String> sigs) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        try {
+            writeUint32LE(sigs.size(), baos);
+            for (String sigHex : sigs) {
+                byte[] sigBytes = hexToBytes(sigHex);
+                baos.write(sigBytes);
+            }
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Sigs serialization failed", e);
+        }
+    }
+
+    public static byte[] serializeSliceOfSHA256(List<String> inputs) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        try {
+            writeUint32LE(inputs.size(), baos);
+            for (String inputHex : inputs) {
+                byte[] inputBytes = hexToBytes(inputHex);
+                baos.write(inputBytes);
+            }
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Inputs serialization failed", e);
+        }
+    }
+
+    public static byte[] serializeOutputs(List<SkycoinTransaction.TransactionOutput> outputs) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        try {
+            writeUint32LE(outputs.size(), baos);
+            for (SkycoinTransaction.TransactionOutput output : outputs) {
+                byte[] outputBytes = serializeOutput(output);
+                baos.write(outputBytes);
+            }
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Outputs serialization failed", e);
+        }
+    }
+
+    public static byte[] serializeOutput(SkycoinTransaction.TransactionOutput output) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+        try {
+            byte[] addrBytes = decodeBase58Address(output.address);
+            baos.write(addrBytes);
+
+            writeUint64LE(output.coins, baos);
+            writeUint64LE(output.hours, baos);
+
+            return baos.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Output serialization failed", e);
+        }
+    }
+
+    private static void writeUint8(int value, ByteArrayOutputStream baos) throws IOException {
+        baos.write((byte) (value & 0xFF));
     }
 
     private static void writeUint32LE(int value, ByteArrayOutputStream baos) throws IOException {

@@ -9,7 +9,6 @@ import org.bouncycastle.math.ec.ECPoint;
 import org.bouncycastle.util.encoders.Hex;
 
 import java.math.BigInteger;
-import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,6 +23,10 @@ public class SkycoinTransaction {
             this.address = address;
             this.coins = coins;
             this.hours = hours;
+        }
+
+        public byte[] serialize() {
+            return SkycoinEncoder.serializeOutput(this);
         }
     }
 
@@ -41,29 +44,12 @@ public class SkycoinTransaction {
         }
 
         public byte[] hashBytes() {
-            byte[] bodyBytes = serializeBody();
-            return sha256(sha256(bodyBytes));
+            byte[] serialized = SkycoinEncoder.serializeUxBody(this);
+            return sha256(sha256(serialized));
         }
 
         public String hashHex() {
             return bytesToHex(hashBytes());
-        }
-
-        private byte[] serializeBody() {
-            byte[] addrBytes = decodeBase58Address(address);
-            byte[] srcTxBytes = hexToBytes(srcTransaction);
-
-            // src_tx: 32 bytes (64 hex chars)
-            // address: 25 bytes (1 ver + 20 hash + 4 checksum)
-            // coins: 8 bytes
-            // hours: 8 bytes
-            // Total: 32 + 25 + 8 + 8 = 73 bytes
-            ByteBuffer bb = ByteBuffer.allocate(73);
-            bb.put(srcTxBytes);
-            bb.put(addrBytes);
-            bb.put(longToBytesLE(coins));
-            bb.put(longToBytesLE(hours));
-            return bb.array();
         }
     }
 
@@ -83,8 +69,8 @@ public class SkycoinTransaction {
         }
 
         public byte[] hashInner() {
-            byte[] inBytes = serializeInputs();
-            byte[] outBytes = serializeOutputs();
+            byte[] inBytes = SkycoinEncoder.serializeSliceOfSHA256(inputs);
+            byte[] outBytes = SkycoinEncoder.serializeOutputs(outputs);
             byte[] combined = new byte[inBytes.length + outBytes.length];
             System.arraycopy(inBytes, 0, combined, 0, inBytes.length);
             System.arraycopy(outBytes, 0, combined, inBytes.length, outBytes.length);
@@ -98,26 +84,6 @@ public class SkycoinTransaction {
         public byte[] serialize() {
             return SkycoinEncoder.serializeTransaction(this);
         }
-
-        public byte[] serializeInputs() {
-            ByteBuffer bb = ByteBuffer.allocate(inputs.size() * 32);
-            for (String input : inputs) {
-                bb.put(hexToBytes(input));
-            }
-            return bb.array();
-        }
-
-        public byte[] serializeOutputs() {
-            int outputSize = outputs.size() * (21 + 8 + 8);
-            ByteBuffer bb = ByteBuffer.allocate(outputSize);
-            for (TransactionOutput output : outputs) {
-                byte[] addrBytes = decodeBase58Address(output.address);
-                bb.put(addrBytes);
-                bb.put(longToBytesLE(output.coins));
-                bb.put(longToBytesLE(output.hours));
-            }
-            return bb.array();
-        }
     }
 
     public static Transaction createTransaction(
@@ -130,34 +96,29 @@ public class SkycoinTransaction {
 
         Transaction tx = new Transaction();
 
-        // Add outputs
         tx.outputs.add(new TransactionOutput(toAddress, coinsToSend, 0));
 
         long totalCoins = 0;
         for (UxBody ux : uxouts) {
             totalCoins += ux.coins;
-            tx.inputs.add(bytesToHex(ux.hashBytes()));
+            tx.inputs.add(ux.hashHex());
         }
 
-        // Add change output if needed
         long changeCoins = totalCoins - coinsToSend;
         if (changeCoins > 0) {
             tx.outputs.add(new TransactionOutput(changeAddress, changeCoins, changeHours));
         }
 
-        // Calculate inner hash
         byte[] innerHashBytes = tx.hashInner();
         tx.innerHash = bytesToHex(innerHashBytes);
 
-        // Sign each input
         for (int i = 0; i < uxouts.size(); i++) {
             byte[] uxHashBytes = uxouts.get(i).hashBytes();
-            byte[] hashToSign = xorHashes(innerHashBytes, uxHashBytes);
+            byte[] hashToSign = addSHA256(innerHashBytes, uxHashBytes);
             String signature = signHash(hashToSign, privateKey);
             tx.sigs.add(signature);
         }
 
-        // Update length
         byte[] serialized = tx.serialize();
         tx.length = serialized.length;
 
@@ -180,20 +141,17 @@ public class SkycoinTransaction {
 
             BigInteger[] sig = secp256k1Sign(hash, privateKeyBytes);
 
-            // Format: r (32 bytes) + s (32 bytes) + recovery byte (1 byte)
             byte[] rBytes = trimLeadingZeros(sig[0].toByteArray());
             byte[] sBytes = trimLeadingZeros(sig[1].toByteArray());
 
-            ByteBuffer bb = ByteBuffer.allocate(64 + 1);
-            for (int i = 0; i < 32; i++) {
-                bb.put(i < rBytes.length ? rBytes[rBytes.length - 1 - i] : 0);
-            }
-            for (int i = 0; i < 32; i++) {
-                bb.put(i < sBytes.length ? sBytes[sBytes.length - 1 - i] : 0);
-            }
-            bb.put((byte) 0); // Recovery byte (simplified)
+            byte[] sigBytes = new byte[65];
+            int rOffset = rBytes.length < 32 ? 32 - rBytes.length : 0;
+            int sOffset = sBytes.length < 32 ? 32 - sBytes.length : 0;
+            System.arraycopy(rBytes, Math.max(0, rBytes.length - 32), sigBytes, rOffset, Math.min(32, rBytes.length));
+            System.arraycopy(sBytes, Math.max(0, sBytes.length - 32), sigBytes, 32 + sOffset, Math.min(32, sBytes.length));
+            sigBytes[64] = 0;
 
-            return bytesToHex(bb.array());
+            return bytesToHex(sigBytes);
         } catch (Exception e) {
             throw new RuntimeException("Signing failed", e);
         }
@@ -227,44 +185,17 @@ public class SkycoinTransaction {
         return new BigInteger[]{r, s};
     }
 
-    private static byte[] xorHashes(String hash1Hex, String hash2Hex) {
-        byte[] h1 = hexToBytes(hash1Hex);
-        byte[] h2 = hexToBytes(hash2Hex);
-        byte[] result = new byte[32];
-        for (int i = 0; i < 32; i++) {
-            result[i] = (byte) (h1[i] ^ h2[i]);
-        }
-        return result;
-    }
-
-    private static byte[] xorHashes(byte[] hash1, byte[] hash2) {
-        byte[] result = new byte[32];
-        for (int i = 0; i < 32; i++) {
-            result[i] = (byte) (hash1[i] ^ hash2[i]);
-        }
-        return result;
+    private static byte[] addSHA256(byte[] a, byte[] b) {
+        byte[] result = new byte[a.length + b.length];
+        System.arraycopy(a, 0, result, 0, a.length);
+        System.arraycopy(b, 0, result, a.length, b.length);
+        return sha256(result);
     }
 
     public static byte[] sha256(byte[] input) {
         SHA256Digest digest = new SHA256Digest();
         digest.update(input, 0, input.length);
         byte[] result = new byte[32];
-        digest.doFinal(result, 0);
-        return result;
-    }
-
-    public static String sha256Hex(String input) {
-        return bytesToHex(sha256(input.getBytes()));
-    }
-
-    public static String sha256Hex(byte[] input) {
-        return bytesToHex(sha256(input));
-    }
-
-    public static byte[] ripemd160(byte[] input) {
-        RIPEMD160Digest digest = new RIPEMD160Digest();
-        digest.update(input, 0, input.length);
-        byte[] result = new byte[20];
         digest.doFinal(result, 0);
         return result;
     }
@@ -286,10 +217,16 @@ public class SkycoinTransaction {
     }
 
     public static byte[] longToBytesLE(long value) {
-        ByteBuffer bb = ByteBuffer.allocate(8);
-        bb.order(java.nio.ByteOrder.LITTLE_ENDIAN);
-        bb.putLong(value);
-        return bb.array();
+        byte[] result = new byte[8];
+        result[0] = (byte) (value & 0xFF);
+        result[1] = (byte) ((value >> 8) & 0xFF);
+        result[2] = (byte) ((value >> 16) & 0xFF);
+        result[3] = (byte) ((value >> 24) & 0xFF);
+        result[4] = (byte) ((value >> 32) & 0xFF);
+        result[5] = (byte) ((value >> 40) & 0xFF);
+        result[6] = (byte) ((value >> 48) & 0xFF);
+        result[7] = (byte) ((value >> 56) & 0xFF);
+        return result;
     }
 
     public static byte[] decodeBase58Address(String address) {
