@@ -87,6 +87,7 @@ public class SkycoinTransaction {
     }
 
     public static Transaction createTransaction(
+            List<String> inputHashes,
             List<UxBody> uxouts,
             String toAddress,
             long coinsToSend,
@@ -99,9 +100,11 @@ public class SkycoinTransaction {
         tx.outputs.add(new TransactionOutput(toAddress, coinsToSend, 0));
 
         long totalCoins = 0;
+        for (String inputHash : inputHashes) {
+            tx.inputs.add(inputHash);
+        }
         for (UxBody ux : uxouts) {
             totalCoins += ux.coins;
-            tx.inputs.add(ux.hashHex());
         }
 
         long changeCoins = totalCoins - coinsToSend;

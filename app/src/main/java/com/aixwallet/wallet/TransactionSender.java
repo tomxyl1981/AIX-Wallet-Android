@@ -26,7 +26,7 @@ public class TransactionSender {
         this.apiService = new SkycoinApiService();
     }
 
-    public void sendAix(String toAddress, double amount, SendCallback callback) {
+    public void sendAix(String toAddress, double amount, String password, SendCallback callback) {
         Log.d(TAG, "Starting send: " + amount + " AIX to " + toAddress);
 
         Wallet wallet = walletManager.getCurrentWallet();
@@ -35,8 +35,20 @@ public class TransactionSender {
             return;
         }
 
-        String privateKey = wallet.getPrivateKeyRevealed();
+        String privateKey = wallet.getPrivateKeyRevealed(password);
         String fromAddress = wallet.getAddress();
+
+        if (privateKey.startsWith("Error:")) {
+            callback.onError("Failed to decrypt wallet: " + privateKey);
+            return;
+        }
+
+        // Validate private key format (should be 64 hex characters)
+        if (privateKey == null || privateKey.length() != 64) {
+            callback.onError("Invalid private key format. Length: " + (privateKey != null ? privateKey.length() : 0));
+            return;
+        }
+
         long amountInDroplets = (long) (amount * 1000000);
 
         callback.onProgress("Fetching unspent outputs...");
@@ -53,9 +65,12 @@ public class TransactionSender {
 
                 try {
                     long totalCoins = 0;
+                    List<String> inputHashes = new java.util.ArrayList<>();
                     List<SkycoinTransaction.UxBody> uxBodies = new java.util.ArrayList<>();
+
                     for (UxOut ux : uxouts) {
                         totalCoins += ux.coins;
+                        inputHashes.add(ux.getApiHash());
                         uxBodies.add(new SkycoinTransaction.UxBody(
                                 ux.srcTransaction,
                                 ux.address,
@@ -73,6 +88,7 @@ public class TransactionSender {
                     long changeHours = calculateChangeHours(uxBodies);
 
                     SkycoinTransaction.Transaction tx = SkycoinTransaction.createTransaction(
+                            inputHashes,
                             uxBodies,
                             toAddress,
                             amountInDroplets,
@@ -83,6 +99,13 @@ public class TransactionSender {
 
                     byte[] serialized = tx.serialize();
                     String rawtx = SkycoinTransaction.bytesToHex(serialized);
+
+                    Log.d(TAG, "Raw transaction hex (" + rawtx.length() + " chars):");
+                    Log.d(TAG, rawtx);
+                    Log.d(TAG, "Transaction inputs: " + tx.inputs.size());
+                    for (String input : tx.inputs) {
+                        Log.d(TAG, "  " + input);
+                    }
 
                     callback.onProgress("Broadcasting transaction...");
 

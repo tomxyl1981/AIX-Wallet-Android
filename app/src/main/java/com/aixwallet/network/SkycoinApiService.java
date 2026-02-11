@@ -95,7 +95,19 @@ public class SkycoinApiService {
             pos += 8;
             System.arraycopy(hoursBytes, 0, bodyBytes, pos, 8);
 
-            return SkycoinTransaction.sha256(SkycoinTransaction.sha256(bodyBytes));
+            byte[] calculatedHash = SkycoinTransaction.sha256(SkycoinTransaction.sha256(bodyBytes));
+            String calculatedHex = SkycoinTransaction.bytesToHex(calculatedHash);
+
+            Log.d(TAG, "UxOut hash comparison:");
+            Log.d(TAG, "  API returned hash: " + hash);
+            Log.d(TAG, "  Calculated hash:  " + calculatedHex);
+            Log.d(TAG, "  Match: " + hash.equalsIgnoreCase(calculatedHex));
+
+            return calculatedHash;
+        }
+
+        public String getApiHash() {
+            return hash;
         }
 
         public String hashHex() {
