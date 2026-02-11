@@ -8,8 +8,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -27,9 +25,6 @@ public class SkycoinApiService {
     private static final String TAG = "SkycoinApiService";
 
     private static final String INJECT_TRANSACTION_URL = "http://104.129.182.5:6789/AIX/injectTransaction";
-
-    private static final MediaType FORM_CONTENT_TYPE =
-            MediaType.parse("application/x-www-form-urlencoded");
 
     private OkHttpClient httpClient;
 
@@ -108,45 +103,55 @@ public class SkycoinApiService {
     }
 
     public void getUxOuts(String address, UxOutsCallback callback) {
-        String url = "http://104.129.182.5:6789/AIX/getOutputs?addrs=" + address;
+        try {
+            JSONObject jsonBody = new JSONObject();
+            jsonBody.put("addrs", new String[]{address});
 
-        Request request = new Request.Builder()
-                .url(url)
-                .get()
-                .build();
+            RequestBody body = RequestBody.create(jsonBody.toString(), MediaType.parse("application/json"));
 
-        httpClient.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                Log.e(TAG, "Failed to get outputs", e);
-                if (callback != null) {
-                    callback.onError("Failed to get outputs: " + e.getMessage());
-                }
-            }
+            Request request = new Request.Builder()
+                    .url("http://104.129.182.5:6789/AIX/getOutputs")
+                    .post(body)
+                    .build();
 
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                try {
-                    String body = response.body().string();
-                    if (response.isSuccessful()) {
-                        List<UxOut> uxouts = parseUxOuts(body);
-                        if (callback != null) {
-                            callback.onSuccess(uxouts);
-                        }
-                    } else {
-                        Log.e(TAG, "API error: " + body);
-                        if (callback != null) {
-                            callback.onError("API error: " + body);
-                        }
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to parse outputs", e);
+            httpClient.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    Log.e(TAG, "Failed to get outputs", e);
                     if (callback != null) {
-                        callback.onError("Failed to parse response: " + e.getMessage());
+                        callback.onError("Failed to get outputs: " + e.getMessage());
                     }
                 }
+
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    try {
+                        String body = response.body().string();
+                        if (response.isSuccessful()) {
+                            List<UxOut> uxouts = parseUxOuts(body);
+                            if (callback != null) {
+                                callback.onSuccess(uxouts);
+                            }
+                        } else {
+                            Log.e(TAG, "API error: " + body);
+                            if (callback != null) {
+                                callback.onError("API error: " + body);
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to parse outputs", e);
+                        if (callback != null) {
+                            callback.onError("Failed to parse response: " + e.getMessage());
+                        }
+                    }
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to create request", e);
+            if (callback != null) {
+                callback.onError("Failed to create request: " + e.getMessage());
             }
-        });
+        }
     }
 
     private List<UxOut> parseUxOuts(String responseBody) {
@@ -175,54 +180,56 @@ public class SkycoinApiService {
     }
 
     public void injectTransaction(String rawtx, TransactionCallback callback) {
-        String encodedRawtx;
         try {
-            encodedRawtx = URLEncoder.encode(rawtx, StandardCharsets.UTF_8.toString());
-        } catch (Exception e) {
-            encodedRawtx = rawtx;
-        }
-        String formBody = "rawtx=" + encodedRawtx;
+            JSONObject jsonBody = new JSONObject();
+            jsonBody.put("rawtx", rawtx);
 
-        RequestBody body = RequestBody.create(formBody, FORM_CONTENT_TYPE);
+            RequestBody body = RequestBody.create(jsonBody.toString(), MediaType.parse("application/json"));
 
-        Request request = new Request.Builder()
-                .url(INJECT_TRANSACTION_URL)
-                .post(body)
-                .build();
+            Request request = new Request.Builder()
+                    .url(INJECT_TRANSACTION_URL)
+                    .post(body)
+                    .build();
 
-        httpClient.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                Log.e(TAG, "Failed to inject transaction", e);
-                if (callback != null) {
-                    callback.onError("Failed to send transaction: " + e.getMessage());
-                }
-            }
-
-            @Override
-            public void onResponse(Call call, Response response) throws IOException {
-                try {
-                    String respBody = response.body().string();
-                    if (response.isSuccessful()) {
-                        Log.d(TAG, "Transaction sent successfully: " + respBody);
-                        String txid = extractTxid(respBody);
-                        if (callback != null) {
-                            callback.onSuccess(txid);
-                        }
-                    } else {
-                        Log.e(TAG, "Transaction failed: " + respBody);
-                        if (callback != null) {
-                            callback.onError("Transaction failed: " + respBody);
-                        }
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "Failed to parse response", e);
+            httpClient.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    Log.e(TAG, "Failed to inject transaction", e);
                     if (callback != null) {
-                        callback.onError("Failed to parse response: " + e.getMessage());
+                        callback.onError("Failed to send transaction: " + e.getMessage());
                     }
                 }
+
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    try {
+                        String respBody = response.body().string();
+                        if (response.isSuccessful()) {
+                            Log.d(TAG, "Transaction sent successfully: " + respBody);
+                            String txid = extractTxid(respBody);
+                            if (callback != null) {
+                                callback.onSuccess(txid);
+                            }
+                        } else {
+                            Log.e(TAG, "Transaction failed: " + respBody);
+                            if (callback != null) {
+                                callback.onError("Transaction failed: " + respBody);
+                            }
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Failed to parse response", e);
+                        if (callback != null) {
+                            callback.onError("Failed to parse response: " + e.getMessage());
+                        }
+                    }
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to create request", e);
+            if (callback != null) {
+                callback.onError("Failed to create request: " + e.getMessage());
             }
-        });
+        }
     }
 
     private String extractTxid(String response) {
@@ -235,33 +242,30 @@ public class SkycoinApiService {
     }
 
     public void injectTransactionSync(String rawtx, TransactionCallback callback) {
-        String encodedRawtx;
         try {
-            encodedRawtx = URLEncoder.encode(rawtx, StandardCharsets.UTF_8.toString());
-        } catch (Exception e) {
-            encodedRawtx = rawtx;
-        }
-        String formBody = "rawtx=" + encodedRawtx;
+            JSONObject jsonBody = new JSONObject();
+            jsonBody.put("rawtx", rawtx);
 
-        RequestBody body = RequestBody.create(formBody, FORM_CONTENT_TYPE);
+            RequestBody body = RequestBody.create(jsonBody.toString(), MediaType.parse("application/json"));
 
-        Request request = new Request.Builder()
-                .url(INJECT_TRANSACTION_URL)
-                .post(body)
-                .build();
+            Request request = new Request.Builder()
+                    .url(INJECT_TRANSACTION_URL)
+                    .post(body)
+                    .build();
 
-        try (Response response = httpClient.newCall(request).execute()) {
-            String respBody = response.body().string();
-            if (response.isSuccessful()) {
-                Log.d(TAG, "Transaction sent successfully: " + respBody);
-                String txid = extractTxid(respBody);
-                if (callback != null) {
-                    callback.onSuccess(txid);
-                }
-            } else {
-                Log.e(TAG, "Transaction failed: " + respBody);
-                if (callback != null) {
-                    callback.onError("Transaction failed: " + respBody);
+            try (Response response = httpClient.newCall(request).execute()) {
+                String respBody = response.body().string();
+                if (response.isSuccessful()) {
+                    Log.d(TAG, "Transaction sent successfully: " + respBody);
+                    String txid = extractTxid(respBody);
+                    if (callback != null) {
+                        callback.onSuccess(txid);
+                    }
+                } else {
+                    Log.e(TAG, "Transaction failed: " + respBody);
+                    if (callback != null) {
+                        callback.onError("Transaction failed: " + respBody);
+                    }
                 }
             }
         } catch (Exception e) {
