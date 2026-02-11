@@ -169,7 +169,11 @@ public class WalletListFragment extends Fragment {
 
         @Override
         protected void onPostExecute(String result) {
-            if (getActivity() == null || !currentAddress.equals(result)) return;
+            if (getActivity() == null || currentAddress == null) return;
+            
+            if (result.startsWith("Error")) {
+                return;
+            }
             
             try {
                 JSONArray transactions = new JSONArray(result);
@@ -185,7 +189,7 @@ public class WalletListFragment extends Fragment {
                     layoutTransactions.setVisibility(View.VISIBLE);
                 }
             } catch (Exception e) {
-                // 交易列表加载失败，不显示
+                e.printStackTrace();
             }
         }
     }
