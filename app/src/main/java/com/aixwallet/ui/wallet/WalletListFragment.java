@@ -277,10 +277,17 @@ public class WalletListFragment extends Fragment {
                     String dst = output.optString("dst", "");
                     if (dst.equals(currentAddress)) {
                         String coins = output.optString("coins", "0");
-                        totalAmount += Double.parseDouble(coins.replace(",", ""));
+                        coins = coins.replace(",", "");
+                        totalAmount += Double.parseDouble(coins);
                     }
                 }
-                tvAmount.setText(String.format("%.2f AIX", totalAmount));
+                
+                if (totalAmount > 0) {
+                    tvAmount.setText(String.format("%.2f AIX", totalAmount));
+                } else {
+                    long fee = tx.optLong("fee", 0);
+                    tvAmount.setText(String.format("Fee: %.2f", fee / 1000000.0));
+                }
                 
             } catch (Exception e) {
                 e.printStackTrace();
