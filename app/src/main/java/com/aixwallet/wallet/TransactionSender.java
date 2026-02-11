@@ -1,0 +1,124 @@
+package com.aixwallet.wallet;
+
+import android.util.Log;
+
+import com.aixwallet.crypto.skycoin.SkycoinTransaction;
+import com.aixwallet.network.SkycoinApiService;
+import com.aixwallet.network.SkycoinApiService.UxOut;
+
+import java.util.List;
+
+public class TransactionSender {
+
+    private static final String TAG = "TransactionSender";
+
+    private SkycoinApiService apiService;
+    private WalletManager walletManager;
+
+    public interface SendCallback {
+        void onSuccess(String txid);
+        void onError(String error);
+        void onProgress(String status);
+    }
+
+    public TransactionSender(WalletManager walletManager) {
+        this.walletManager = walletManager;
+        this.apiService = new SkycoinApiService();
+    }
+
+    public void sendAix(String toAddress, double amount, SendCallback callback) {
+        Log.d(TAG, "Starting send: " + amount + " AIX to " + toAddress);
+
+        Wallet wallet = walletManager.getCurrentWallet();
+        if (wallet == null) {
+            callback.onError("No wallet loaded");
+            return;
+        }
+
+        String privateKey = wallet.getPrivateKeyRevealed();
+        String fromAddress = wallet.getAddress();
+        long amountInDroplets = (long) (amount * 1000000);
+
+        callback.onProgress("Fetching unspent outputs...");
+
+        apiService.getUxOuts(fromAddress, new SkycoinApiService.UxOutsCallback() {
+            @Override
+            public void onSuccess(List<UxOut> uxouts) {
+                if (uxouts.isEmpty()) {
+                    callback.onError("No unspent outputs found");
+                    return;
+                }
+
+                callback.onProgress("Building transaction...");
+
+                try {
+                    long totalCoins = 0;
+                    List<SkycoinTransaction.UxBody> uxBodies = new java.util.ArrayList<>();
+                    for (UxOut ux : uxouts) {
+                        totalCoins += ux.coins;
+                        uxBodies.add(new SkycoinTransaction.UxBody(
+                                ux.srcTransaction,
+                                ux.address,
+                                ux.coins,
+                                ux.hours
+                        ));
+                    }
+
+                    if (totalCoins < amountInDroplets) {
+                        callback.onError("Insufficient balance. Have: " + (totalCoins / 1000000.0) + " AIX, Need: " + amount + " AIX");
+                        return;
+                    }
+
+                    long changeCoins = totalCoins - amountInDroplets;
+                    long changeHours = calculateChangeHours(uxBodies);
+
+                    SkycoinTransaction.Transaction tx = SkycoinTransaction.createTransaction(
+                            uxBodies,
+                            toAddress,
+                            amountInDroplets,
+                            fromAddress,
+                            changeHours,
+                            privateKey
+                    );
+
+                    byte[] serialized = tx.serialize();
+                    String rawtx = SkycoinTransaction.bytesToHex(serialized);
+
+                    callback.onProgress("Broadcasting transaction...");
+
+                    apiService.injectTransaction(rawtx, new SkycoinApiService.TransactionCallback() {
+                        @Override
+                        public void onSuccess(String txid) {
+                            Log.d(TAG, "Transaction sent successfully: " + txid);
+                            callback.onSuccess(txid);
+                        }
+
+                        @Override
+                        public void onError(String error) {
+                            Log.e(TAG, "Transaction failed: " + error);
+                            callback.onError(error);
+                        }
+                    });
+
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to create transaction", e);
+                    callback.onError("Failed to create transaction: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void onError(String error) {
+                Log.e(TAG, "Failed to get uxouts: " + error);
+                callback.onError("Failed to get unspent outputs: " + error);
+            }
+        });
+    }
+
+    private long calculateChangeHours(List<SkycoinTransaction.UxBody> uxBodies) {
+        long totalHours = 0;
+        for (SkycoinTransaction.UxBody ux : uxBodies) {
+            totalHours += ux.hours;
+        }
+        return totalHours;
+    }
+}
