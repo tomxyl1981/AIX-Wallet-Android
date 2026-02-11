@@ -1,5 +1,8 @@
 package com.aixwallet.ui.wallet;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.os.AsyncTask;
 import android.os.Bundle;
@@ -9,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -121,6 +125,7 @@ public class TransactionDetailFragment extends Fragment {
 
             addDetailRow("Status:", confirmed ? "Confirmed" : "Unconfirmed");
             addDetailRow("Block Height:", String.valueOf(height));
+            addTxidRow("Transaction ID:", txid);
             addDetailRow("Timestamp:", formatTimestamp(timestamp));
             addDetailRow("Fee:", String.format("%.6f AIX", fee / 1000000.0));
 
@@ -180,6 +185,41 @@ public class TransactionDetailFragment extends Fragment {
         row.addView(labelView);
         row.addView(valueView);
         layoutDetails.addView(row);
+    }
+
+    private void addTxidRow(String label, String txid) {
+        TextView labelView = new TextView(requireContext());
+        labelView.setText(label);
+        labelView.setTextSize(14);
+        labelView.setTextColor(getResources().getColor(R.color.secondary_text, null));
+        labelView.setPadding(0, 16, 0, 4);
+        layoutDetails.addView(labelView);
+
+        TextView txidView = new TextView(requireContext());
+        txidView.setText(formatWithBreaks(txid));
+        txidView.setTextSize(11);
+        txidView.setTypeface(Typeface.MONOSPACE);
+        txidView.setBackgroundColor(getResources().getColor(R.color.light_surface, null));
+        txidView.setPadding(12, 8, 12, 8);
+
+        txidView.setOnClickListener(v -> {
+            ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipData clip = ClipData.newPlainText("Transaction ID", txid);
+            clipboard.setPrimaryClip(clip);
+            Toast.makeText(requireContext(), "Copied to clipboard", Toast.LENGTH_SHORT).show();
+        });
+
+        layoutDetails.addView(txidView);
+    }
+
+    private String formatWithBreaks(String text) {
+        if (text.length() <= 24) return text;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < text.length(); i += 24) {
+            if (i > 0) sb.append("\n");
+            sb.append(text.substring(i, Math.min(i + 24, text.length())));
+        }
+        return sb.toString();
     }
 
     private void addInputOutputRow(String address, String coins, boolean isInput) {
