@@ -215,7 +215,7 @@ public class TransactionDetailFragment extends Fragment {
         TextView titleView = new TextView(requireContext());
         titleView.setText(title);
         titleView.setTextSize(16);
-        titleView.setTextStyle(android.graphics.Typeface.BOLD);
+        titleView.setTypeface(null, Typeface.BOLD);
         titleView.setPadding(0, 16, 0, 8);
         layoutDetails.addView(titleView);
     }
