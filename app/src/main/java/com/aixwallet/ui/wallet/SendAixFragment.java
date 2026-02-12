@@ -143,17 +143,21 @@ public class SendAixFragment extends Fragment {
             public void onSuccess(java.util.List<SkycoinApiService.UxOut> uxouts) {
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
+                        Log.d(TAG, "queryOutputs: " + uxouts.size() + " outputs");
                         BigDecimal totalDroplets = BigDecimal.ZERO;
                         for (SkycoinApiService.UxOut ux : uxouts) {
+                            Log.d(TAG, "  ux.coins=" + ux.coins);
                             totalDroplets = totalDroplets.add(BigDecimal.valueOf(ux.coins));
                         }
 
                         BigDecimal totalAix = totalDroplets.divide(DROPLETS_PER_COIN, 6, RoundingMode.HALF_UP);
                         Log.d(TAG, "Total from UxOuts: " + totalAix + " AIX");
 
-                        // 直接用UxOuts的结果更新余额
-                        availableBalance = totalAix;
-                        updateBalanceDisplay();
+                        // 只在首次加载时更新
+                        if (availableBalance.compareTo(BigDecimal.ZERO) == 0) {
+                            availableBalance = totalAix;
+                            updateBalanceDisplay();
+                        }
                     });
                 }
             }
