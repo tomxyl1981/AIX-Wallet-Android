@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -36,6 +37,7 @@ public class SendAixFragment extends Fragment {
     private Wallet currentWallet;
     private TransactionSender transactionSender;
     private BigDecimal availableBalance = BigDecimal.ZERO;
+    private static final String TAG = "SendAixFragment";
     private static final BigDecimal DROPLETS_PER_COIN = new BigDecimal("1000000");
     private boolean isSending = false;
     private static final int REQUEST_QR_SCAN = 1001;
@@ -160,15 +162,20 @@ public class SendAixFragment extends Fragment {
                         }
 
                         BigDecimal totalAix = totalDroplets.divide(DROPLETS_PER_COIN, 6, RoundingMode.HALF_UP);
-                        debug.append("Total: ").append(totalDroplets).append(" droplets = ").append(totalAix).append(" AIX\n");
-                        debug.append("Current available: ").append(availableBalance).append(" AIX");
+                        debug.append("Total from UxOuts: ").append(totalDroplets).append(" droplets = ").append(totalAix).append(" AIX\n");
+                        debug.append("Current availableBalance: ").append(availableBalance).append(" AIX\n");
+                        debug.append("availableBalance * 1M: ").append(availableBalance.multiply(DROPLETS_PER_COIN)).append(" droplets\n");
 
                         tvDebugInfo.setText(debug.toString());
                         tvDebugInfo.setVisibility(View.VISIBLE);
 
+                        // Only update if total from UxOuts is greater than current balance
                         if (totalDroplets.compareTo(availableBalance.multiply(DROPLETS_PER_COIN)) > 0) {
+                            Log.d(TAG, "Updating balance from UxOuts: " + totalAix + " AIX");
                             availableBalance = totalAix;
                             updateBalanceDisplay();
+                        } else {
+                            Log.d(TAG, "Keeping current balance: " + availableBalance + " AIX");
                         }
                     });
                 }
@@ -245,7 +252,7 @@ public class SendAixFragment extends Fragment {
         btnSendTx.setEnabled(false);
         btnSendTx.setText("Sending...");
 
-        transactionSender.sendAix(toAddress, amount.doubleValue(), new TransactionSender.SendCallback() {
+        transactionSender.sendAix(toAddress, amount.doubleValue(), "", new TransactionSender.SendCallback() {
             @Override
             public void onSuccess(String txid) {
                 if (getActivity() != null) {

@@ -85,12 +85,26 @@ public class BalanceChecker {
                 org.json.JSONObject confirmed = json.optJSONObject("confirmed");
                 if (confirmed != null) {
                     long coinsDroplets = confirmed.optLong("coins", 0);
-                    Log.d(TAG, "API coins (droplets): " + coinsDroplets);
+                    Log.d(TAG, "API raw coins (droplets): " + coinsDroplets);
                     double balance = coinsDroplets / 1000000.0;
                     Log.d(TAG, "Calculated balance (AIX): " + balance);
                     callback.onBalanceReceived(balance);
                 } else {
-                    Log.e(TAG, "No 'confirmed' field in response");
+                    Log.e(TAG, "No 'confirmed' field, checking addresses");
+                    org.json.JSONObject addresses = json.optJSONObject("addresses");
+                    if (addresses != null) {
+                        String addr = addresses.keys().next();
+                        org.json.JSONObject addrData = addresses.optJSONObject(addr);
+                        if (addrData != null) {
+                            org.json.JSONObject addrConfirmed = addrData.optJSONObject("confirmed");
+                            if (addrConfirmed != null) {
+                                long coins = addrConfirmed.optLong("coins", 0);
+                                double balance = coins / 1000000.0;
+                                callback.onBalanceReceived(balance);
+                                return;
+                            }
+                        }
+                    }
                     callback.onError("Invalid response format");
                 }
             } catch (JSONException e) {
