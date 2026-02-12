@@ -55,7 +55,7 @@ public class SkycoinApiService {
 
         public static UxOut fromJson(JSONObject json) {
             UxOut ux = new UxOut();
-            ux.hash = json.optString("hash", "");
+            ux.hash = json.optString("uxid", "");
             ux.address = json.optString("owner_address", json.optString("address", ""));
             ux.coins = parseCoins(json.optString("coins", "0"));
             ux.hours = json.optLong("calculated_hours", json.optLong("hours", 0));
