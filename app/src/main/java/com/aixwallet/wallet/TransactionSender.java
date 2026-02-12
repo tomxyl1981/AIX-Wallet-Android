@@ -33,6 +33,7 @@ public class TransactionSender {
     public interface SendCallback {
         void onSuccess(String txid);
         void onError(String error);
+        void onErrorDetailed(String error, String debugInfo);
         void onProgress(String status);
     }
 
@@ -48,13 +49,13 @@ public class TransactionSender {
         Log.d(TAG, "Starting send: " + amount + " AIX to " + toAddress);
 
         if (toAddress == null || toAddress.isEmpty()) {
-            callback.onError("Empty toAddress");
+            callback.onErrorDetailed("Empty toAddress", "Validation error: toAddress is null or empty");
             return;
         }
 
         Wallet wallet = walletManager.getCurrentWallet();
         if (wallet == null) {
-            callback.onError("No wallet loaded");
+            callback.onErrorDetailed("No wallet loaded", "WalletManager returned null for current wallet");
             return;
         }
 
@@ -62,12 +63,13 @@ public class TransactionSender {
         String fromAddress = wallet.getAddress();
 
         if (privateKey.startsWith("Error:")) {
-            callback.onError("Failed to decrypt wallet: " + privateKey);
+            callback.onErrorDetailed("Failed to decrypt wallet", privateKey);
             return;
         }
 
         if (privateKey == null || privateKey.length() != 64) {
-            callback.onError("Invalid private key format. Length: " + (privateKey != null ? privateKey.length() : 0));
+            String debugInfo = "Private key validation failed\nLength: " + (privateKey != null ? privateKey.length() : 0) + "\nExpected: 64";
+            callback.onErrorDetailed("Invalid private key format", debugInfo);
             return;
         }
 
@@ -84,7 +86,7 @@ public class TransactionSender {
             @Override
             public void onSuccess(List<UxOut> uxouts) {
                 if (uxouts.isEmpty()) {
-                    callback.onError("No unspent outputs found");
+                    callback.onErrorDetailed("No unspent outputs found", "Address: " + fromAddress + "\nAPI returned empty list");
                     return;
                 }
 
@@ -99,7 +101,10 @@ public class TransactionSender {
                     Log.d(TAG, "Total coins: " + totalCoins);
 
                     if (totalCoins < amountInDroplets) {
-                        callback.onError("Insufficient balance. Have: " + (totalCoins / 1000000.0) + " AIX, Need: " + amount + " AIX");
+                        String debugInfo = "Balance check failed\nTotal coins: " + totalCoins + " droplets (" + (totalCoins / 1000000.0) + " AIX)\n" +
+                                "Required: " + amountInDroplets + " droplets (" + amount + " AIX)\n" +
+                                "Address: " + fromAddress;
+                        callback.onErrorDetailed("Insufficient balance", debugInfo);
                         return;
                     }
 
@@ -171,7 +176,9 @@ public class TransactionSender {
                         @Override
                         public void onFailure(Call call, IOException e) {
                             Log.e(TAG, "Broadcast failed", e);
-                            callback.onError("Broadcast failed: " + e.getMessage());
+                            String errorMsg = "Broadcast failed: " + e.getMessage();
+                            String debugInfo = "URL: " + INJECT_URL + "\nError: " + e.toString();
+                            callback.onErrorDetailed(errorMsg, debugInfo);
                         }
 
                         @Override
@@ -184,25 +191,32 @@ public class TransactionSender {
                                     String txid = json.optString("txid", "");
                                     callback.onSuccess(txid);
                                 } else {
-                                    callback.onError("Transaction failed: " + resp);
+                                    String errorMsg = "Transaction failed (HTTP " + response.code() + ")";
+                                    String debugInfo = "URL: " + INJECT_URL + "\nHTTP Code: " + response.code() + "\nResponse: " + resp;
+                                    callback.onErrorDetailed(errorMsg, debugInfo);
                                 }
                             } catch (Exception e) {
                                 Log.e(TAG, "Parse response failed", e);
-                                callback.onError("Parse failed: " + e.getMessage());
+                                callback.onErrorDetailed("Parse failed", e.toString());
                             }
                         }
                     });
 
                 } catch (Exception e) {
                     Log.e(TAG, "Failed to create transaction", e);
-                    callback.onError("Failed to create transaction: " + e.getMessage());
+                    String debugInfo = "Transaction creation failed\n" + e.toString() + "\n";
+                    for (StackTraceElement element : e.getStackTrace()) {
+                        debugInfo += "  at " + element.toString() + "\n";
+                    }
+                    callback.onErrorDetailed("Failed to create transaction: " + e.getMessage(), debugInfo);
                 }
             }
 
             @Override
             public void onError(String error) {
                 Log.e(TAG, "Failed to get uxouts: " + error);
-                callback.onError("Failed to get unspent outputs: " + error);
+                String debugInfo = "URL: http://104.129.182.5:6789/AIX/getOutputs\nError: " + error;
+                callback.onErrorDetailed("Failed to get unspent outputs", debugInfo);
             }
         });
     }

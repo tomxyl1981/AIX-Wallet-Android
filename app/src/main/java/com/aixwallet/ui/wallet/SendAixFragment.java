@@ -266,6 +266,29 @@ public class SendAixFragment extends Fragment {
             }
 
             @Override
+            public void onErrorDetailed(String error, String debugInfo) {
+                if (getActivity() != null) {
+                    getActivity().runOnUiThread(() -> {
+                        isSending = false;
+                        btnSendTx.setEnabled(true);
+                        btnSendTx.setText("Send");
+                        // Show detailed error below the button
+                        android.util.Log.e("SendAix", "Error: " + error);
+                        android.util.Log.e("SendAix", "Debug: " + debugInfo);
+                        
+                        // Update error text view if exists
+                        android.widget.TextView tvError = getView().findViewById(R.id.tv_error);
+                        if (tvError != null) {
+                            tvError.setText("Error: " + error + "\n\nDebug Info:\n" + debugInfo);
+                            tvError.setVisibility(android.view.View.VISIBLE);
+                        }
+                        
+                        Toast.makeText(getContext(), "Failed: " + error + "\n(See details below)", Toast.LENGTH_LONG).show();
+                    });
+                }
+            }
+
+            @Override
             public void onProgress(String status) {
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> btnSendTx.setText(status));
