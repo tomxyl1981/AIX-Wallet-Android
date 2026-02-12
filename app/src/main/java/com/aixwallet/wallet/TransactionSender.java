@@ -50,6 +50,11 @@ public class TransactionSender {
     public void sendAix(String toAddress, double amount, String password, SendCallback callback) {
         Log.d(TAG, "Starting send: " + amount + " AIX to " + toAddress);
 
+        if (toAddress == null || toAddress.isEmpty()) {
+            callback.onError("Empty toAddress");
+            return;
+        }
+
         Wallet wallet = walletManager.getCurrentWallet();
         if (wallet == null) {
             callback.onError("No wallet loaded");
