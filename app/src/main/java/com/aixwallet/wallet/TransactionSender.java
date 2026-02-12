@@ -118,10 +118,12 @@ public class TransactionSender {
             // 准备调用服务器API创建交易
             JSONObject requestBody = new JSONObject();
             
-            // 设置小时选择参数
+            // 添加忽略未确认交易的选项
+            requestBody.put("ignore_unconfirmed", false);
+            
+            // 设置小时选择参数 - 根据测试用例使用manual类型
             JSONObject hoursSelection = new JSONObject();
-            hoursSelection.put("type", "auto");
-            hoursSelection.put("mode", "share");
+            hoursSelection.put("type", "manual");
             requestBody.put("hours_selection", hoursSelection);
             
             // 设置钱包参数
@@ -143,6 +145,7 @@ public class TransactionSender {
             JSONObject receiver = new JSONObject();
             receiver.put("address", toAddress);
             receiver.put("coins", String.valueOf(amountToSend)); // 以最小单位发送
+            receiver.put("hours", "1"); // 设置最少1个小时
             toArray.put(receiver);
             requestBody.put("to", toArray);
             
@@ -176,7 +179,7 @@ public class TransactionSender {
                         
                         if (!response.isSuccessful()) {
                             Log.e(TAG, "Server returned error: " + response.code() + " - " + responseBody);
-                            mainHandler.post(() -> callback.onError("Server error: " + response.code()));
+                            mainHandler.post(() -> callback.onError("Server error: " + response.code() + " - " + responseBody));
                             return;
                         }
                         
@@ -204,56 +207,88 @@ public class TransactionSender {
     
     private void injectTransaction(String encodedTransaction, TransactionCallback callback) {
         try {
-            Log.d(TAG, "Injecting transaction via server API");
+            Log.d(TAG, "Injecting transaction: " + encodedTransaction);
             
+            // 先尝试表单格式
+            String formBody = "rawtx=" + encodedTransaction;
+            
+            Request formRequest = new Request.Builder()
+                .url("http://104.129.182.5:6789/AIX/injectTransaction")
+                .post(RequestBody.create(
+                    formBody, 
+                    MediaType.parse("application/x-www-form-urlencoded")
+                ))
+                .build();
+                
+            httpClient.newCall(formRequest).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    Log.e(TAG, "Form format failed, trying JSON format", e);
+                    // 表单格式失败，尝试JSON格式
+                    tryJsonFormat(encodedTransaction, callback);
+                }
+                
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    handleInjectionResponse(response, callback);
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to prepare injection request", e);
+            callback.onError("Failed to prepare injection: " + e.getMessage());
+        }
+    }
+    
+    private void tryJsonFormat(String encodedTransaction, TransactionCallback callback) {
+        try {
             JSONObject requestBody = new JSONObject();
             requestBody.put("rawtx", encodedTransaction);
             
-            Request request = new Request.Builder()
+            Request jsonRequest = new Request.Builder()
                 .url("http://104.129.182.5:6789/AIX/injectTransaction")
                 .post(RequestBody.create(
-                    requestBody.toString(),
+                    requestBody.toString(), 
                     MediaType.parse("application/json")
                 ))
                 .build();
-            
-            httpClient.newCall(request).enqueue(new Callback() {
+                
+            httpClient.newCall(jsonRequest).enqueue(new Callback() {
                 @Override
                 public void onFailure(Call call, IOException e) {
-                    Log.e(TAG, "Failed to inject transaction", e);
+                    Log.e(TAG, "Both formats failed", e);
                     mainHandler.post(() -> callback.onError("Failed to inject transaction: " + e.getMessage()));
                 }
                 
                 @Override
                 public void onResponse(Call call, Response response) throws IOException {
-                    try {
-                        String responseBody = response.body().string();
-                        Log.d(TAG, "Injection response: " + responseBody);
-                        
-                        if (!response.isSuccessful()) {
-                            Log.e(TAG, "Injection failed: " + response.code() + " - " + responseBody);
-                            mainHandler.post(() -> callback.onError("Injection failed: " + response.code() + " - " + responseBody));
-                            return;
-                        }
-                        
-                        JSONObject responseJson = new JSONObject(responseBody);
-                        String txid = responseJson.getString("txid");
-                        
-                        // 成功注入
-                        mainHandler.post(() -> {
-                            callback.onSuccess("Transaction injected successfully!");
-                        });
-                        
-                    } catch (Exception e) {
-                        Log.e(TAG, "Error processing injection response", e);
-                        mainHandler.post(() -> callback.onError("Error processing injection: " + e.getMessage()));
-                    }
+                    handleInjectionResponse(response, callback);
                 }
             });
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to prepare JSON injection request", e);
+            mainHandler.post(() -> callback.onError("Failed to prepare injection: " + e.getMessage()));
+        }
+    }
+    
+    private void handleInjectionResponse(Response response, TransactionCallback callback) {
+        try {
+            String responseBody = response.body().string();
+            Log.d(TAG, "Injection response: " + responseBody);
+            
+            if (!response.isSuccessful()) {
+                Log.e(TAG, "Injection failed: " + response.code() + " - " + responseBody);
+                mainHandler.post(() -> callback.onError("Injection failed: " + response.code() + " - " + responseBody));
+                return;
+            }
+            
+            // 解析交易ID - 直接使用响应体作为txid
+            String txid = responseBody.replace("\"", "").trim(); // 移除可能的引号
+            Log.d(TAG, "Transaction injected successfully: " + txid);
+            mainHandler.post(() -> callback.onSuccess(txid));
             
         } catch (Exception e) {
-            Log.e(TAG, "Failed to prepare injection request", e);
-            callback.onError("Failed to prepare injection: " + e.getMessage());
+            Log.e(TAG, "Error processing injection response", e);
+            mainHandler.post(() -> callback.onError("Error processing response: " + e.getMessage()));
         }
     }
 }
