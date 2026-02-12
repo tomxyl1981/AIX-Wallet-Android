@@ -224,6 +224,11 @@ public class SendAixFragment extends Fragment {
             return;
         }
 
+        if (walletManager.getCurrentWallet() == null) {
+            Toast.makeText(getContext(), "No wallet loaded", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         BigDecimal amount = new BigDecimal(amountStr);
         if (amount.compareTo(BigDecimal.ZERO) <= 0 || amount.compareTo(availableBalance) > 0) {
             Toast.makeText(getContext(), "Invalid amount", Toast.LENGTH_SHORT).show();
