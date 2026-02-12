@@ -21,6 +21,12 @@ extern const char *_GoStringPtr(_GoString_ s);
 /* Start of preamble from import "C" comments.  */
 
 
+#line 3 "skycoin_jni.go"
+
+#include <stdlib.h>
+#include <string.h>
+
+#line 1 "cgo-generated-wrapper"
 
 
 /* End of preamble from import "C" comments.  */
@@ -82,10 +88,10 @@ typedef struct { void *data; GoInt len; GoInt cap; } GoSlice;
 extern "C" {
 #endif
 
-extern char* SerializeTransaction(char* innerHashHex, char* sigsData, char* inputsData, char* outputsData);
-extern char* SignHash(char* hashHex, char* seckeyHex);
-extern char* AddSHA256(char* aHex, char* bHex);
-extern char* SHA256(char* dataHex);
+extern char* serializeTransaction(char* innerHashHex, char* sigsData, char* inputsData, char* outputsData);
+extern char* signHash(char* hashHex, char* seckeyHex);
+extern char* addSHA256(char* aHex, char* bHex);
+extern char* sha256(char* dataHex);
 
 #ifdef __cplusplus
 }

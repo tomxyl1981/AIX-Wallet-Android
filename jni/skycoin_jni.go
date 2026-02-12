@@ -1,50 +1,48 @@
 package main
 
+/*
+#include <stdlib.h>
+#include <string.h>
+*/
 import "C"
 import (
 	"encoding/hex"
 	"strconv"
 	"strings"
+	"unsafe"
 
 	"github.com/skycoin/skycoin/cipher"
 	"github.com/skycoin/skycoin/cipher/encoder"
 	"github.com/skycoin/skycoin/coin"
 )
 
-//export SerializeTransaction
-func SerializeTransaction(
-	innerHashHex *C.char,
-	sigsData *C.char,
-	inputsData *C.char,
-	outputsData *C.char,
-) *C.char {
-	// Parse inner hash
-	innerHashBytes, err := hex.DecodeString(C.GoString(innerHashHex))
-	if err != nil {
-		return C.CString("")
-	}
-	var innerHash cipher.SHA256
-	copy(innerHash[:], innerHashBytes[:32])
+//export serializeTransaction
+func serializeTransaction(innerHashHex, sigsData, inputsData, outputsData *C.char) *C.char {
+	innerHash := C.GoString(innerHashHex)
+	sigs := C.GoString(sigsData)
+	inputs := C.GoString(inputsData)
+	outputs := C.GoString(outputsData)
 
-	// Parse signatures (comma-separated hex strings)
-	sigsHex := strings.Split(C.GoString(sigsData), ",")
-	sigs := make([]cipher.Sig, len(sigsHex))
+	innerHashBytes, _ := hex.DecodeString(innerHash)
+	var innerHashArr cipher.SHA256
+	copy(innerHashArr[:], innerHashBytes[:32])
+
+	sigsHex := strings.Split(sigs, ",")
+	sigsArr := make([]cipher.Sig, len(sigsHex))
 	for i, sigHex := range sigsHex {
 		sigBytes, _ := hex.DecodeString(sigHex)
-		copy(sigs[i][:], sigBytes[:65])
+		copy(sigsArr[i][:], sigBytes[:65])
 	}
 
-	// Parse inputs (comma-separated hex strings)
-	inputsHex := strings.Split(C.GoString(inputsData), ",")
-	inputs := make([]cipher.SHA256, len(inputsHex))
+	inputsHex := strings.Split(inputs, ",")
+	inputsArr := make([]cipher.SHA256, len(inputsHex))
 	for i, inputHex := range inputsHex {
 		inputBytes, _ := hex.DecodeString(inputHex)
-		copy(inputs[i][:], inputBytes[:32])
+		copy(inputsArr[i][:], inputBytes[:32])
 	}
 
-	// Parse outputs (format: addrHex,coins,hours;...)
-	outputsRaw := strings.Split(C.GoString(outputsData), ";")
-	outputs := make([]coin.TransactionOutput, len(outputsRaw))
+	outputsRaw := strings.Split(outputs, ";")
+	outputsArr := make([]coin.TransactionOutput, len(outputsRaw))
 	for i, outputRaw := range outputsRaw {
 		parts := strings.Split(outputRaw, ",")
 		if len(parts) != 3 {
@@ -60,54 +58,51 @@ func SerializeTransaction(
 			copy(addr.Key[:], addrBytes[1:21])
 		}
 
-		outputs[i] = coin.TransactionOutput{
+		outputsArr[i] = coin.TransactionOutput{
 			Address: addr,
 			Coins:   coins,
 			Hours:   hours,
 		}
 	}
 
-	// Create transaction
 	txn := coin.Transaction{
 		Length:    0,
 		Type:      0,
-		InnerHash: innerHash,
-		Sigs:      sigs,
-		In:        inputs,
-		Out:       outputs,
+		InnerHash: innerHashArr,
+		Sigs:      sigsArr,
+		In:        inputsArr,
+		Out:       outputsArr,
 	}
 
-	// Serialize using Go's encoder
 	serialized := encoder.Serialize(txn)
 	return C.CString(hex.EncodeToString(serialized))
 }
 
-//export SignHash
-func SignHash(hashHex *C.char, seckeyHex *C.char) *C.char {
-	hashBytes, err := hex.DecodeString(C.GoString(hashHex))
-	if err != nil {
-		return C.CString("")
-	}
+//export signHash
+func signHash(hashHex, seckeyHex *C.char) *C.char {
+	hash := C.GoString(hashHex)
+	seckey := C.GoString(seckeyHex)
 
-	seckeyBytes, err := hex.DecodeString(C.GoString(seckeyHex))
-	if err != nil {
-		return C.CString("")
-	}
+	hashBytes, _ := hex.DecodeString(hash)
+	seckeyBytes, _ := hex.DecodeString(seckey)
 
 	var sk cipher.SecKey
 	copy(sk[:], seckeyBytes[:32])
 
-	var hash cipher.SHA256
-	copy(hash[:], hashBytes[:32])
+	var h cipher.SHA256
+	copy(h[:], hashBytes[:32])
 
-	sig := cipher.SignHash(hash, sk)
+	sig := cipher.SignHash(h, sk)
 	return C.CString(hex.EncodeToString(sig[:]))
 }
 
-//export AddSHA256
-func AddSHA256(aHex *C.char, bHex *C.char) *C.char {
-	aBytes, _ := hex.DecodeString(C.GoString(aHex))
-	bBytes, _ := hex.DecodeString(C.GoString(bHex))
+//export addSHA256
+func addSHA256(aHex, bHex *C.char) *C.char {
+	a := C.GoString(aHex)
+	b := C.GoString(bHex)
+
+	aBytes, _ := hex.DecodeString(a)
+	bBytes, _ := hex.DecodeString(b)
 
 	var result [32]byte
 	for i := 0; i < 32; i++ {
@@ -117,11 +112,15 @@ func AddSHA256(aHex *C.char, bHex *C.char) *C.char {
 	return C.CString(hex.EncodeToString(result[:]))
 }
 
-//export SHA256
-func SHA256(dataHex *C.char) *C.char {
-	dataBytes, _ := hex.DecodeString(C.GoString(dataHex))
+//export sha256
+func sha256(dataHex *C.char) *C.char {
+	data := C.GoString(dataHex)
+	dataBytes, _ := hex.DecodeString(data)
+
 	result := cipher.SumSHA256(dataBytes)
 	return C.CString(hex.EncodeToString(result[:]))
 }
 
-func main() {}
+func main() {
+	_ = unsafe.Pointer(nil)
+}
