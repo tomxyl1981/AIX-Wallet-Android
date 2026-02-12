@@ -88,10 +88,10 @@ typedef struct { void *data; GoInt len; GoInt cap; } GoSlice;
 extern "C" {
 #endif
 
-extern char* serializeTransaction(char* innerHashHex, char* sigsData, char* inputsData, char* outputsData);
-extern char* signHash(char* hashHex, char* seckeyHex);
-extern char* addSHA256(char* aHex, char* bHex);
-extern char* sha256(char* dataHex);
+extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(void* env, void* thiz, void* innerHash, void* sigs, void* inputs, void* outputs);
+extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(void* env, void* thiz, void* hash, void* seckey);
+extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(void* env, void* thiz, void* a, void* b);
+extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256(void* env, void* thiz, void* data);
 
 #ifdef __cplusplus
 }

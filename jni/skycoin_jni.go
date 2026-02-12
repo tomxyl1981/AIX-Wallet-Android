@@ -16,32 +16,33 @@ import (
 	"github.com/skycoin/skycoin/coin"
 )
 
-//export serializeTransaction
-func serializeTransaction(innerHashHex, sigsData, inputsData, outputsData *C.char) *C.char {
-	innerHash := C.GoString(innerHashHex)
-	sigs := C.GoString(sigsData)
-	inputs := C.GoString(inputsData)
-	outputs := C.GoString(outputsData)
+//export Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(env unsafe.Pointer, thiz unsafe.Pointer, innerHash unsafe.Pointer, sigs unsafe.Pointer, inputs unsafe.Pointer, outputs unsafe.Pointer) unsafe.Pointer {
+	// Convert to Go strings
+	innerHashStr := C.GoString((*C.char)(innerHash))
+	sigsStr := C.GoString((*C.char)(sigs))
+	inputsStr := C.GoString((*C.char)(inputs))
+	outputsStr := C.GoString((*C.char)(outputs))
 
-	innerHashBytes, _ := hex.DecodeString(innerHash)
+	innerHashBytes, _ := hex.DecodeString(innerHashStr)
 	var innerHashArr cipher.SHA256
 	copy(innerHashArr[:], innerHashBytes[:32])
 
-	sigsHex := strings.Split(sigs, ",")
+	sigsHex := strings.Split(sigsStr, ",")
 	sigsArr := make([]cipher.Sig, len(sigsHex))
 	for i, sigHex := range sigsHex {
 		sigBytes, _ := hex.DecodeString(sigHex)
 		copy(sigsArr[i][:], sigBytes[:65])
 	}
 
-	inputsHex := strings.Split(inputs, ",")
+	inputsHex := strings.Split(inputsStr, ",")
 	inputsArr := make([]cipher.SHA256, len(inputsHex))
 	for i, inputHex := range inputsHex {
 		inputBytes, _ := hex.DecodeString(inputHex)
 		copy(inputsArr[i][:], inputBytes[:32])
 	}
 
-	outputsRaw := strings.Split(outputs, ";")
+	outputsRaw := strings.Split(outputsStr, ";")
 	outputsArr := make([]coin.TransactionOutput, len(outputsRaw))
 	for i, outputRaw := range outputsRaw {
 		parts := strings.Split(outputRaw, ",")
@@ -75,16 +76,16 @@ func serializeTransaction(innerHashHex, sigsData, inputsData, outputsData *C.cha
 	}
 
 	serialized := encoder.Serialize(txn)
-	return C.CString(hex.EncodeToString(serialized))
+	return unsafe.Pointer(C.CString(hex.EncodeToString(serialized)))
 }
 
-//export signHash
-func signHash(hashHex, seckeyHex *C.char) *C.char {
-	hash := C.GoString(hashHex)
-	seckey := C.GoString(seckeyHex)
+//export Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(env unsafe.Pointer, thiz unsafe.Pointer, hash unsafe.Pointer, seckey unsafe.Pointer) unsafe.Pointer {
+	hashStr := C.GoString((*C.char)(hash))
+	seckeyStr := C.GoString((*C.char)(seckey))
 
-	hashBytes, _ := hex.DecodeString(hash)
-	seckeyBytes, _ := hex.DecodeString(seckey)
+	hashBytes, _ := hex.DecodeString(hashStr)
+	seckeyBytes, _ := hex.DecodeString(seckeyStr)
 
 	var sk cipher.SecKey
 	copy(sk[:], seckeyBytes[:32])
@@ -93,34 +94,32 @@ func signHash(hashHex, seckeyHex *C.char) *C.char {
 	copy(h[:], hashBytes[:32])
 
 	sig := cipher.SignHash(h, sk)
-	return C.CString(hex.EncodeToString(sig[:]))
+	return unsafe.Pointer(C.CString(hex.EncodeToString(sig[:])))
 }
 
-//export addSHA256
-func addSHA256(aHex, bHex *C.char) *C.char {
-	a := C.GoString(aHex)
-	b := C.GoString(bHex)
+//export Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(env unsafe.Pointer, thiz unsafe.Pointer, a unsafe.Pointer, b unsafe.Pointer) unsafe.Pointer {
+	aStr := C.GoString((*C.char)(a))
+	bStr := C.GoString((*C.char)(b))
 
-	aBytes, _ := hex.DecodeString(a)
-	bBytes, _ := hex.DecodeString(b)
+	aBytes, _ := hex.DecodeString(aStr)
+	bBytes, _ := hex.DecodeString(bStr)
 
 	var result [32]byte
 	for i := 0; i < 32; i++ {
 		result[i] = aBytes[i] + bBytes[i]
 	}
 
-	return C.CString(hex.EncodeToString(result[:]))
+	return unsafe.Pointer(C.CString(hex.EncodeToString(result[:])))
 }
 
-//export sha256
-func sha256(dataHex *C.char) *C.char {
-	data := C.GoString(dataHex)
-	dataBytes, _ := hex.DecodeString(data)
+//export Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256(env unsafe.Pointer, thiz unsafe.Pointer, data unsafe.Pointer) unsafe.Pointer {
+	dataStr := C.GoString((*C.char)(data))
 
+	dataBytes, _ := hex.DecodeString(dataStr)
 	result := cipher.SumSHA256(dataBytes)
-	return C.CString(hex.EncodeToString(result[:]))
+	return unsafe.Pointer(C.CString(hex.EncodeToString(result[:])))
 }
 
-func main() {
-	_ = unsafe.Pointer(nil)
-}
+func main() {}
