@@ -84,14 +84,20 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 	toAddr, _ := cipher.DecodeBase58Address(toAddrStr)
 	changeAddr, _ := cipher.DecodeBase58Address(changeAddrStr)
 
-	// Parse private key
+	// Parse private key and get address
 	privKeyBytes, _ := hex.DecodeString(privKeyStr)
 	var seckey cipher.SecKey
 	copy(seckey[:], privKeyBytes[:32])
+	pubkey := cipher.PubKeyFromSecKey(seckey)
+	walletAddr := cipher.AddressFromPubKey(pubkey)
 
-	// Calculate total coins
+	// Calculate total coins and verify UXOut addresses match
 	var totalCoins uint64
-	for _, ux := range uxouts {
+	for i, ux := range uxouts {
+		if ux.Body.Address != walletAddr {
+			// Return error if UXOut address doesn't match
+			return C.NewStringUTF(env, C.CString("ERROR: UXOut["+strconv.Itoa(i)+"] address "+ux.Body.Address.String()+" doesn't match wallet address "+walletAddr.String()))
+		}
 		totalCoins += ux.Body.Coins
 	}
 	changeCoins := totalCoins - amountVal

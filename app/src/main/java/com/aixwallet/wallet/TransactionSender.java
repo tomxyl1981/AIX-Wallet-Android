@@ -116,12 +116,27 @@ public class TransactionSender {
 
                     for (UxOut ux : uxouts) {
                         if (sumCoins >= amountInDroplets) break;
+                        
+                        // Verify UXOut address matches fromAddress (critical!)
+                        if (!ux.address.equals(fromAddress)) {
+                            Log.w(TAG, "Skipping UXOut with mismatched address: " + ux.address + " != " + fromAddress);
+                            continue;
+                        }
+                        
                         uxoutsUsed.add(ux);
                         sumCoins += ux.coins;
                     }
 
                     Log.d(TAG, "Using " + uxoutsUsed.size() + " UxOuts for transaction");
                     Log.d(TAG, "Sum of selected UxOuts: " + sumCoins + " droplets");
+                    
+                    if (uxoutsUsed.isEmpty()) {
+                        callback.onErrorDetailed("No valid UXOuts found", 
+                            "All UXOuts from API have mismatched addresses.\n" +
+                            "Expected: " + fromAddress + "\n" +
+                            "API returned: " + uxouts.size() + " UXOuts");
+                        return;
+                    }
 
                     long changeCoins = sumCoins - amountInDroplets;
                     long changeHours = 0;
