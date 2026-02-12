@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.aixwallet.app-mergeDebugResources-44:/values-night-v8/values-night-v8.xml",
+            "outputFile": "com.aixwallet.app-mergeDebugResources-50:/values-night-v8/values-night-v8.xml",
             "map": [
                 {
                     "source": "/Users/xiaoyao/.gradle/caches/8.11.1/transforms/08424d0b6a7ff7a50d5a00a9429c6e80/transformed/material-1.10.0/res/values-night-v8/values-night-v8.xml",

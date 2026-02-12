@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- White background -->
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M0,0h108v108H0z" />
+    
+    <!-- AIX Text in modern sans-serif style -->
+    <group
+        android:translateX="54"
+        android:translateY="60">
+        <!-- Letter A -->
+        <path
+            android:fillColor="#6b7280"
+            android:pathData="M-22,10 L-17,-15 L-7,-15 L-2,10 L-7,10 L-9,0 L-15,0 L-17,10 Z M-14,-5 L-10,-5 L-12,-12 Z"/>
+        <!-- Letter I -->
+        <path
+            android:fillColor="#6b7280"
+            android:pathData="M2,-15 L7,-15 L7,10 L2,10 L2,-15 Z"/>
+        <!-- Letter X -->
+        <path
+            android:fillColor="#6b7280"
+            android:pathData="M12,-15 L17,-10 L22,-15 L27,-15 L19,-5 L27,5 L22,5 L17,0 L12,5 L7,5 L15,-5 L7,-15 L12,-15 Z"/>
+    </group>
+</vector>

@@ -689,6 +689,7 @@ attr imagePanX
 attr imagePanY
 attr imageRotate
 attr imageZoom
+attr implementationMode
 attr indeterminateAnimationType
 attr indeterminateProgressStyle
 attr indicatorColor
@@ -1087,6 +1088,7 @@ attr roundPercent
 attr route
 attr saturation
 attr scaleFromTextSize
+attr scaleType
 attr scrimAnimationDuration
 attr scrimBackground
 attr scrimVisibleHeightTrigger
@@ -1423,6 +1425,16 @@ attr windowNoTitle
 attr yearSelectedStyle
 attr yearStyle
 attr yearTodayStyle
+attr zxing_framing_rect_height
+attr zxing_framing_rect_width
+attr zxing_possible_result_points
+attr zxing_preview_scaling_strategy
+attr zxing_result_view
+attr zxing_scanner_layout
+attr zxing_use_texture_view
+attr zxing_viewfinder_laser
+attr zxing_viewfinder_laser_visibility
+attr zxing_viewfinder_mask
 bool abc_action_bar_embed_tabs
 bool abc_config_actionMenuItemAllCaps
 bool config_materialPreferenceIconSpaceReserved
@@ -2205,6 +2217,16 @@ color tooltip_background_dark
 color tooltip_background_light
 color warning
 color white
+color zxing_custom_possible_result_points
+color zxing_custom_result_view
+color zxing_custom_viewfinder_laser
+color zxing_custom_viewfinder_mask
+color zxing_possible_result_points
+color zxing_result_view
+color zxing_status_text
+color zxing_transparent
+color zxing_viewfinder_laser
+color zxing_viewfinder_mask
 dimen abc_action_bar_content_inset_material
 dimen abc_action_bar_content_inset_with_nav
 dimen abc_action_bar_default_height_material
@@ -3109,7 +3131,9 @@ drawable btn_radio_off_mtrl
 drawable btn_radio_off_to_on_mtrl_animation
 drawable btn_radio_on_mtrl
 drawable btn_radio_on_to_off_mtrl_animation
+drawable button_background
 drawable button_circular_border
+drawable button_outlined_background
 drawable button_outlined_border
 drawable button_primary_background
 drawable button_state_selector
@@ -3120,7 +3144,12 @@ drawable design_ic_visibility
 drawable design_ic_visibility_off
 drawable design_password_eye
 drawable design_snackbar_background
+drawable dialog_background
+drawable dialog_button_cancel_bg
+drawable dialog_button_confirm_bg
 drawable edit_text_background
+drawable edit_text_background_error
+drawable edit_text_background_valid
 drawable green_bordered_button
 drawable ic_add
 drawable ic_arrow_back_black_24
@@ -3279,6 +3308,7 @@ id accessibility_custom_action_9
 id actionDown
 id actionDownUp
 id actionUp
+id action_add
 id action_bar
 id action_bar_activity_content
 id action_bar_container
@@ -3288,15 +3318,15 @@ id action_bar_subtitle
 id action_bar_title
 id action_container
 id action_context_bar
+id action_create_wallet
 id action_divider
 id action_image
+id action_import_wallet
 id action_menu_divider
 id action_menu_presenter
 id action_mode_bar
 id action_mode_bar_stub
 id action_mode_close_button
-id action_refresh
-id action_settings
 id action_text
 id actions
 id activity_chooser_view_content
@@ -3332,22 +3362,26 @@ id bounceBoth
 id bounceEnd
 id bounceStart
 id btn_about_aix
-id btn_back
 id btn_backup
 id btn_backup_reminder
+id btn_cancel_import
+id btn_close
 id btn_confirm
+id btn_confirm_add
 id btn_continue
 id btn_copy_address
 id btn_copy_private_key
 id btn_copy_public_key
-id btn_create_wallet
 id btn_generate
 id btn_generate_random
 id btn_import
-id btn_import_wallet
 id btn_network_status
+id btn_receive
 id btn_recover
 id btn_save_wallet
+id btn_scan_qr
+id btn_send
+id btn_send_tx
 id btn_show_seed
 id btn_verify
 id btn_verify_mnemonic
@@ -3355,7 +3389,11 @@ id buttonPanel
 id cache_measures
 id callMeasure
 id cancel_button
+id card_about_aix
+id card_network_status
 id card_security_notice
+id card_single_wallet
+id card_wallet_detail
 id card_wallet_info
 id carryVelocity
 id center
@@ -3376,6 +3414,7 @@ id clip_vertical
 id clockwise
 id closest
 id collapseActionView
+id compatible
 id compress
 id confirm_button
 id constraint
@@ -3407,6 +3446,11 @@ id design_menu_item_action_area_stub
 id design_menu_item_text
 id design_navigation_view
 id dialog_button
+id dialog_cancel
+id dialog_confirm
+id dialog_content
+id dialog_message
+id dialog_title
 id dimensions
 id direct
 id disableHome
@@ -3436,11 +3480,13 @@ id endToStart
 id enterAlways
 id enterAlwaysCollapsed
 id et_address
+id et_amount
 id et_mnemonic
 id et_mnemonic_input
 id et_password
 id et_password_1
 id et_password_2
+id et_send_to
 id et_wallet_name
 id exitUntilCollapsed
 id expand_activities_button
@@ -3448,6 +3494,9 @@ id expanded_menu
 id fab_add_wallet
 id fade
 id fill
+id fillCenter
+id fillEnd
+id fillStart
 id fill_horizontal
 id fill_vertical
 id filled
@@ -3496,11 +3545,16 @@ id io_address
 id io_coins
 id italic
 id item_touch_helper_previous_elevation
+id iv_qr_code
 id iv_wallet_selected
 id jumpToEnd
 id jumpToStart
 id labeled
 id layout
+id layout_details
+id layout_send_receive
+id layout_transactions
+id layout_wallets
 id left
 id leftToRight
 id legacy
@@ -3627,6 +3681,7 @@ id path
 id pathRelative
 id peekHeight
 id percent
+id performance
 id pin
 id position
 id postLayout
@@ -3634,6 +3689,7 @@ id preferences_detail
 id preferences_header
 id preferences_sliding_pane_layout
 id pressed
+id preview_view
 id progress_bar
 id progress_circular
 id progress_horizontal
@@ -3775,9 +3831,12 @@ id transition_position
 id transition_scene_layoutid_cache
 id transition_transform
 id triangle
+id tv_about_aix
 id tv_address
+id tv_balance
 id tv_build_time
 id tv_created_at
+id tv_debug_info
 id tv_empty_message
 id tv_instruction
 id tv_mnemonic
@@ -3793,16 +3852,22 @@ id tv_mnemonic_6
 id tv_mnemonic_7
 id tv_mnemonic_8
 id tv_mnemonic_9
-id tv_mnemonic_revealed
+id tv_network_status
+id tv_no_wallet
 id tv_password_error
 id tv_private_key
 id tv_public_key
 id tv_refresh_interval
 id tv_result
 id tv_security_message
+id tv_send_from
+id tv_status
+id tv_title
+id tv_transactions_header
 id tv_validation_message
 id tv_version
 id tv_wallet_address
+id tv_wallet_address_detail
 id tv_wallet_balance
 id tv_wallet_hours
 id tv_wallet_name
@@ -3846,6 +3911,19 @@ id wrap_content
 id wrap_content_constrained
 id x_left
 id x_right
+id zxing_back_button
+id zxing_barcode_scanner
+id zxing_barcode_surface
+id zxing_camera_closed
+id zxing_camera_error
+id zxing_decode
+id zxing_decode_failed
+id zxing_decode_succeeded
+id zxing_possible_result_points
+id zxing_preview_failed
+id zxing_prewiew_size_ready
+id zxing_status_view
+id zxing_viewfinder_view
 integer abc_config_activityDefaultDur
 integer abc_config_activityShortDur
 integer api_connect_timeout
@@ -3999,8 +4077,10 @@ layout design_navigation_menu
 layout design_navigation_menu_item
 layout design_text_input_end_icon
 layout design_text_input_start_icon
+layout dialog_confirm
 layout dialog_dapps
 layout dialog_transaction_detail
+layout dialog_wallet_address
 layout expand_button
 layout fragment_about_us
 layout fragment_create_wallet
@@ -4010,11 +4090,15 @@ layout fragment_help_support
 layout fragment_info
 layout fragment_more
 layout fragment_privacy_policy
+layout fragment_qr_scanner
+layout fragment_receive_aix
+layout fragment_send_aix
 layout fragment_set_wallet_password
 layout fragment_terms_of_service
 layout fragment_transaction_detail
 layout fragment_verify_mnemonic
 layout fragment_wallet
+layout fragment_wallet_list
 layout image_frame
 layout item_transaction
 layout item_transaction_io
@@ -4096,12 +4180,15 @@ layout select_dialog_item_material
 layout select_dialog_multichoice_material
 layout select_dialog_singlechoice_material
 layout support_simple_spinner_dropdown_item
+layout zxing_barcode_scanner
+layout zxing_capture
 menu bottom_navigation_menu
 menu menu_wallet_main
 mipmap ic_launcher
 mipmap ic_launcher_foreground
 mipmap ic_launcher_round
 plurals mtrl_badge_content_description
+raw zxing_beep
 string abc_action_bar_home_description
 string abc_action_bar_up_description
 string abc_action_menu_overflow_description
@@ -4142,6 +4229,7 @@ string api_address_endpoint
 string api_balance_endpoint
 string api_base_url
 string app_name
+string app_version
 string appbar_scrolling_view_behavior
 string appearance
 string back_btn
@@ -4181,6 +4269,7 @@ string current_block_height
 string dai
 string dark_theme
 string data
+string define_zxingandroidembedded
 string dest_title
 string destination_address
 string english
@@ -4209,6 +4298,7 @@ string icon_content_description
 string import_wallet_btn
 string import_wallet_description
 string import_wallet_title
+string inject_transaction_url
 string invalid_mnemonic_format
 string item_view_role_description
 string keep_secret
@@ -4216,6 +4306,15 @@ string language_saved
 string language_settings
 string language_settings_title
 string language_title
+string library_zxingandroidembedded_author
+string library_zxingandroidembedded_authorWebsite
+string library_zxingandroidembedded_isOpenSource
+string library_zxingandroidembedded_libraryDescription
+string library_zxingandroidembedded_libraryName
+string library_zxingandroidembedded_libraryVersion
+string library_zxingandroidembedded_libraryWebsite
+string library_zxingandroidembedded_licenseId
+string library_zxingandroidembedded_repositoryLink
 string light_theme
 string logout
 string m3_exceed_max_badge_text_suffix
@@ -4411,9 +4510,14 @@ string you_pay
 string you_receive
 string your_address
 string your_seed_will_be_shown
+string zxing_app_name
+string zxing_button_ok
+string zxing_msg_camera_framework_bug
+string zxing_msg_default_status
 style AIXTheme
 style AlertDialog_AppCompat
 style AlertDialog_AppCompat_Light
+style AlertDialogStyle
 style Animation_AppCompat_Dialog
 style Animation_AppCompat_DropDownUp
 style Animation_AppCompat_Tooltip
@@ -4708,6 +4812,7 @@ style ButtonTextWhite
 style CardView
 style CardView_Dark
 style CardView_Light
+style ConfirmDialogStyle
 style DarkTheme
 style EditTextStyle
 style MaterialAlertDialog_Material3
@@ -5569,6 +5674,7 @@ style Widget_MaterialComponents_Toolbar_PrimarySurface
 style Widget_MaterialComponents_Toolbar_Surface
 style Widget_MaterialComponents_Tooltip
 style Widget_Support_CoordinatorLayout
+style zxing_CaptureTheme
 styleable ActionBar background backgroundSplit backgroundStacked contentInsetEnd contentInsetEndWithActions contentInsetLeft contentInsetRight contentInsetStart contentInsetStartWithNavigation customNavigationLayout displayOptions divider elevation height hideOnContentScroll homeAsUpIndicator homeLayout icon indeterminateProgressStyle itemPadding logo navigationMode popupTheme progressBarPadding progressBarStyle subtitle subtitleTextStyle title titleTextStyle
 styleable ActionBarLayout android_layout_gravity
 styleable ActionMenuItemView android_minWidth
@@ -5707,6 +5813,7 @@ styleable PreferenceFragmentCompat android_layout android_divider android_divide
 styleable PreferenceGroup android_orderingFromXml initialExpandedChildrenCount orderingFromXml
 styleable PreferenceImageView android_maxWidth android_maxHeight maxHeight maxWidth
 styleable PreferenceTheme checkBoxPreferenceStyle dialogPreferenceStyle dropdownPreferenceStyle editTextPreferenceStyle preferenceCategoryStyle preferenceCategoryTitleTextAppearance preferenceCategoryTitleTextColor preferenceFragmentCompatStyle preferenceFragmentListStyle preferenceFragmentStyle preferenceInformationStyle preferenceScreenStyle preferenceStyle preferenceTheme seekBarPreferenceStyle switchPreferenceCompatStyle switchPreferenceStyle
+styleable PreviewView implementationMode scaleType
 styleable PropertySet android_visibility android_alpha layout_constraintTag motionProgress visibilityMode
 styleable RadialViewGroup materialCircleRadius
 styleable RangeSlider minSeparation values
@@ -5754,6 +5861,9 @@ styleable ViewPager2 android_orientation
 styleable ViewStubCompat android_id android_layout android_inflatedId
 styleable ViewTransition android_id SharedValue SharedValueId clearsTag duration ifTagNotSet ifTagSet motionInterpolator motionTarget onStateTransition pathMotionArc setsTag transitionDisable upDuration viewTransitionMode
 styleable include constraintSet
+styleable zxing_camera_preview zxing_framing_rect_height zxing_framing_rect_width zxing_preview_scaling_strategy zxing_use_texture_view
+styleable zxing_finder zxing_possible_result_points zxing_result_view zxing_viewfinder_laser zxing_viewfinder_laser_visibility zxing_viewfinder_mask
+styleable zxing_view zxing_scanner_layout
 xml backup_rules
 xml data_extraction_rules
 xml network_security_config

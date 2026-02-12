@@ -1,0 +1,247 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.aixwallet"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="26"
+9        android:targetSdkVersion="34" />
+10
+11    <uses-permission android:name="android.permission.INTERNET" />
+11-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:5:5-67
+11-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:5:22-64
+12    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+12-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:6:5-79
+12-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:6:22-76
+13    <uses-permission android:name="android.permission.CAMERA" />
+13-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:7:5-65
+13-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:7:22-62
+14    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+14-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:8:5-81
+14-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:8:22-78
+15    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+15-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:9:5-80
+15-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:9:22-77
+16
+17    <permission
+17-->[androidx.core:core:1.9.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/531a95774b29046aeed5389b706b1311/transformed/core-1.9.0/AndroidManifest.xml:22:5-24:47
+18        android:name="com.aixwallet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+18-->[androidx.core:core:1.9.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/531a95774b29046aeed5389b706b1311/transformed/core-1.9.0/AndroidManifest.xml:23:9-81
+19        android:protectionLevel="signature" />
+19-->[androidx.core:core:1.9.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/531a95774b29046aeed5389b706b1311/transformed/core-1.9.0/AndroidManifest.xml:24:9-44
+20
+21    <uses-permission android:name="com.aixwallet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" /> <!-- Don't require camera, as this requires a rear camera. This allows it to work on the Nexus 7 -->
+21-->[androidx.core:core:1.9.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/531a95774b29046aeed5389b706b1311/transformed/core-1.9.0/AndroidManifest.xml:26:5-97
+21-->[androidx.core:core:1.9.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/531a95774b29046aeed5389b706b1311/transformed/core-1.9.0/AndroidManifest.xml:26:22-94
+22    <uses-feature
+22-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:25:5-27:36
+23        android:name="android.hardware.camera"
+23-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:26:9-47
+24        android:required="false" />
+24-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:27:9-33
+25    <uses-feature
+25-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:28:5-30:36
+26        android:name="android.hardware.camera.front"
+26-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:29:9-53
+27        android:required="false" /> <!-- TODO replace above two with next line after Android 4.2 -->
+27-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:30:9-33
+28    <!-- <uses-feature android:name="android.hardware.camera.any"/> -->
+29    <uses-feature
+29-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:33:5-35:36
+30        android:name="android.hardware.camera.autofocus"
+30-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:34:9-57
+31        android:required="false" />
+31-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:35:9-33
+32    <uses-feature
+32-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:36:5-38:36
+33        android:name="android.hardware.camera.flash"
+33-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:37:9-53
+34        android:required="false" />
+34-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:38:9-33
+35    <uses-feature
+35-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:39:5-41:36
+36        android:name="android.hardware.screen.landscape"
+36-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:40:9-57
+37        android:required="false" />
+37-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:41:9-33
+38    <uses-feature
+38-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:42:5-44:36
+39        android:name="android.hardware.wifi"
+39-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:43:9-45
+40        android:required="false" />
+40-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:44:9-33
+41
+42    <application
+42-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:11:5-40:19
+43        android:name="com.aixwallet.AIXWalletApplication"
+43-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:12:9-45
+44        android:allowBackup="true"
+44-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:13:9-35
+45        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+45-->[androidx.core:core:1.9.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/531a95774b29046aeed5389b706b1311/transformed/core-1.9.0/AndroidManifest.xml:28:18-86
+46        android:dataExtractionRules="@xml/data_extraction_rules"
+46-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:14:9-65
+47        android:extractNativeLibs="false"
+48        android:fullBackupContent="@xml/backup_rules"
+48-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:15:9-54
+49        android:icon="@mipmap/ic_launcher"
+49-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:16:9-43
+50        android:label="@string/app_name"
+50-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:17:9-41
+51        android:networkSecurityConfig="@xml/network_security_config"
+51-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:21:9-69
+52        android:roundIcon="@mipmap/ic_launcher_round"
+52-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:18:9-54
+53        android:supportsRtl="true"
+53-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:19:9-35
+54        android:theme="@style/Theme.AIXWallet" >
+54-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:20:9-47
+55        <activity
+55-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:23:9-31:20
+56            android:name="com.aixwallet.ui.splash.SplashActivity"
+56-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:24:13-66
+57            android:exported="true"
+57-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:25:13-36
+58            android:theme="@style/Theme.AIXWallet" >
+58-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:26:13-51
+59            <intent-filter>
+59-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:27:13-30:29
+60                <action android:name="android.intent.action.MAIN" />
+60-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:28:17-69
+60-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:28:25-66
+61
+62                <category android:name="android.intent.category.LAUNCHER" />
+62-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:29:17-77
+62-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:29:27-74
+63            </intent-filter>
+64        </activity>
+65        <activity
+65-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:32:9-35:54
+66            android:name="com.aixwallet.MainActivity"
+66-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:33:13-41
+67            android:exported="true"
+67-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:34:13-36
+68            android:theme="@style/Theme.AIXWallet" />
+68-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:35:13-51
+69        <activity
+69-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:36:9-39:54
+70            android:name="com.aixwallet.ui.wallet.QrScannerActivity"
+70-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:37:13-56
+71            android:exported="true"
+71-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:38:13-36
+72            android:theme="@style/Theme.AIXWallet" />
+72-->/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:39:13-51
+73
+74        <service
+74-->[androidx.camera:camera-camera2:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/4ab0d132d3db6078c9ceff72eb25b04a/transformed/jetified-camera-camera2-1.3.0/AndroidManifest.xml:24:9-33:19
+75            android:name="androidx.camera.core.impl.MetadataHolderService"
+75-->[androidx.camera:camera-camera2:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/4ab0d132d3db6078c9ceff72eb25b04a/transformed/jetified-camera-camera2-1.3.0/AndroidManifest.xml:25:13-75
+76            android:enabled="false"
+76-->[androidx.camera:camera-camera2:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/4ab0d132d3db6078c9ceff72eb25b04a/transformed/jetified-camera-camera2-1.3.0/AndroidManifest.xml:26:13-36
+77            android:exported="false" >
+77-->[androidx.camera:camera-camera2:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/4ab0d132d3db6078c9ceff72eb25b04a/transformed/jetified-camera-camera2-1.3.0/AndroidManifest.xml:27:13-37
+78            <meta-data
+78-->[androidx.camera:camera-camera2:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/4ab0d132d3db6078c9ceff72eb25b04a/transformed/jetified-camera-camera2-1.3.0/AndroidManifest.xml:30:13-32:89
+79                android:name="androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER"
+79-->[androidx.camera:camera-camera2:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/4ab0d132d3db6078c9ceff72eb25b04a/transformed/jetified-camera-camera2-1.3.0/AndroidManifest.xml:31:17-103
+80                android:value="androidx.camera.camera2.Camera2Config$DefaultProvider" />
+80-->[androidx.camera:camera-camera2:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/4ab0d132d3db6078c9ceff72eb25b04a/transformed/jetified-camera-camera2-1.3.0/AndroidManifest.xml:32:17-86
+81        </service>
+82
+83        <provider
+83-->[androidx.emoji2:emoji2:1.2.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8503265eba156f8d4a18fe4e6a03036e/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:24:9-32:20
+84            android:name="androidx.startup.InitializationProvider"
+84-->[androidx.emoji2:emoji2:1.2.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8503265eba156f8d4a18fe4e6a03036e/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:25:13-67
+85            android:authorities="com.aixwallet.androidx-startup"
+85-->[androidx.emoji2:emoji2:1.2.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8503265eba156f8d4a18fe4e6a03036e/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:26:13-68
+86            android:exported="false" >
+86-->[androidx.emoji2:emoji2:1.2.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8503265eba156f8d4a18fe4e6a03036e/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:27:13-37
+87            <meta-data
+87-->[androidx.emoji2:emoji2:1.2.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8503265eba156f8d4a18fe4e6a03036e/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:29:13-31:52
+88                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+88-->[androidx.emoji2:emoji2:1.2.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8503265eba156f8d4a18fe4e6a03036e/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:30:17-75
+89                android:value="androidx.startup" />
+89-->[androidx.emoji2:emoji2:1.2.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8503265eba156f8d4a18fe4e6a03036e/transformed/jetified-emoji2-1.2.0/AndroidManifest.xml:31:17-49
+90            <meta-data
+90-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/96aa705481ec4d9f7cef0eca0dfd361b/transformed/jetified-lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+91                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+91-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/96aa705481ec4d9f7cef0eca0dfd361b/transformed/jetified-lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+92                android:value="androidx.startup" />
+92-->[androidx.lifecycle:lifecycle-process:2.6.2] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/96aa705481ec4d9f7cef0eca0dfd361b/transformed/jetified-lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+93            <meta-data
+93-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:29:13-31:52
+94                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+94-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:30:17-85
+95                android:value="androidx.startup" />
+95-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:31:17-49
+96        </provider>
+97
+98        <uses-library
+98-->[androidx.window:window:1.0.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/9445d38baf5afb979853542df9ce5077/transformed/jetified-window-1.0.0/AndroidManifest.xml:25:9-27:40
+99            android:name="androidx.window.extensions"
+99-->[androidx.window:window:1.0.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/9445d38baf5afb979853542df9ce5077/transformed/jetified-window-1.0.0/AndroidManifest.xml:26:13-54
+100            android:required="false" />
+100-->[androidx.window:window:1.0.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/9445d38baf5afb979853542df9ce5077/transformed/jetified-window-1.0.0/AndroidManifest.xml:27:13-37
+101        <uses-library
+101-->[androidx.window:window:1.0.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/9445d38baf5afb979853542df9ce5077/transformed/jetified-window-1.0.0/AndroidManifest.xml:28:9-30:40
+102            android:name="androidx.window.sidecar"
+102-->[androidx.window:window:1.0.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/9445d38baf5afb979853542df9ce5077/transformed/jetified-window-1.0.0/AndroidManifest.xml:29:13-51
+103            android:required="false" />
+103-->[androidx.window:window:1.0.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/9445d38baf5afb979853542df9ce5077/transformed/jetified-window-1.0.0/AndroidManifest.xml:30:13-37
+104
+105        <activity
+105-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:47:9-53:63
+106            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+106-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:48:13-74
+107            android:clearTaskOnLaunch="true"
+107-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:49:13-45
+108            android:screenOrientation="sensorLandscape"
+108-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:50:13-56
+109            android:stateNotNeeded="true"
+109-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:51:13-42
+110            android:theme="@style/zxing_CaptureTheme"
+110-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:52:13-54
+111            android:windowSoftInputMode="stateAlwaysHidden" />
+111-->[com.journeyapps:zxing-android-embedded:4.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/AndroidManifest.xml:53:13-60
+112
+113        <receiver
+113-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:34:9-52:20
+114            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+114-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:35:13-76
+115            android:directBootAware="false"
+115-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:36:13-44
+116            android:enabled="true"
+116-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:37:13-35
+117            android:exported="true"
+117-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:38:13-36
+118            android:permission="android.permission.DUMP" >
+118-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:39:13-57
+119            <intent-filter>
+119-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:40:13-42:29
+120                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+120-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:41:17-91
+120-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:41:25-88
+121            </intent-filter>
+122            <intent-filter>
+122-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:43:13-45:29
+123                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+123-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:44:17-85
+123-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:44:25-82
+124            </intent-filter>
+125            <intent-filter>
+125-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:46:13-48:29
+126                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+126-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:47:17-88
+126-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:47:25-85
+127            </intent-filter>
+128            <intent-filter>
+128-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:49:13-51:29
+129                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+129-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:50:17-95
+129-->[androidx.profileinstaller:profileinstaller:1.3.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/535eba2e405931daff8105f2226cb6ec/transformed/jetified-profileinstaller-1.3.0/AndroidManifest.xml:50:25-92
+130            </intent-filter>
+131        </receiver>
+132    </application>
+133
+134</manifest>

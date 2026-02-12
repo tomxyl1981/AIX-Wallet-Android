@@ -6,12 +6,14 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.cardview.widget.CardView;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import com.aixwallet.R;
 import com.aixwallet.wallet.Wallet;
 import com.aixwallet.wallet.WalletManager;
@@ -35,6 +37,9 @@ public class WalletListFragment extends Fragment {
     private TextView tvWalletAddressDetail, tvBalance, tvStatus, tvCreatedAt;
     private TextView tvTransactionsHeader;
     private LinearLayout layoutTransactions;
+    private LinearLayout layoutSendReceive;
+    private Button btnSend;
+    private Button btnReceive;
     private WalletManager walletManager;
     private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault());
     private String currentAddress;
@@ -64,7 +69,13 @@ public class WalletListFragment extends Fragment {
         tvCreatedAt = view.findViewById(R.id.tv_created_at);
         tvTransactionsHeader = view.findViewById(R.id.tv_transactions_header);
         layoutTransactions = view.findViewById(R.id.layout_transactions);
+        layoutSendReceive = view.findViewById(R.id.layout_send_receive);
+        btnSend = view.findViewById(R.id.btn_send);
+        btnReceive = view.findViewById(R.id.btn_receive);
         walletManager = new WalletManager(requireContext());
+
+        btnSend.setOnClickListener(v -> navigateToSend());
+        btnReceive.setOnClickListener(v -> navigateToReceive());
     }
 
     private void loadWallets() {
@@ -73,11 +84,13 @@ public class WalletListFragment extends Fragment {
         if (addresses.isEmpty()) {
             tvNoWallet.setVisibility(View.VISIBLE);
             cardSingleWallet.setVisibility(View.GONE);
+            layoutSendReceive.setVisibility(View.GONE);
             hideWalletDetail();
         } else {
             String address = addresses.get(0);
             tvNoWallet.setVisibility(View.GONE);
             cardSingleWallet.setVisibility(View.VISIBLE);
+            layoutSendReceive.setVisibility(View.VISIBLE);
             tvWalletAddress.setText(address);
             cardSingleWallet.setOnClickListener(v -> showWalletDetail(address));
             cardSingleWallet.setOnLongClickListener(v -> {
@@ -279,5 +292,23 @@ public class WalletListFragment extends Fragment {
         if (getActivity() != null) {
             getActivity().runOnUiThread(this::loadWallets);
         }
+    }
+
+    private void navigateToSend() {
+        SendAixFragment sendFragment = SendAixFragment.newInstance();
+        getParentFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, sendFragment)
+                .addToBackStack(null)
+                .commit();
+    }
+
+    private void navigateToReceive() {
+        ReceiveAixFragment receiveFragment = ReceiveAixFragment.newInstance();
+        getParentFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, receiveFragment)
+                .addToBackStack(null)
+                .commit();
     }
 }

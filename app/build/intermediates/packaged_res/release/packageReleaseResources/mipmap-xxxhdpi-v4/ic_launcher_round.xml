@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="192dp"
+    android:viewportWidth="192"
+    android:viewportHeight="192">
+    
+    <!-- White background circle -->
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M96,96m-96,0a96,96 0,1 1,0 192,0a96,96 0,1 1,0 -192,0"/>
+    
+    <!-- AIX Text - Big and Centered -->
+    <group
+        android:translateX="96"
+        android:translateY="96">
+        <!-- Letter A - Sans-serif style -->
+        <path
+            android:fillColor="#374151"
+            android:pathData="M-35,26 L-27,-26 L-8,-26 L0,26 L-8,26 L-13,0 L-22,0 L-28,26 Z M-15,-4 L-10,-4 L-12.5,-20 Z"/>
+        <!-- Letter I - Sans-serif style -->
+        <path
+            android:fillColor="#374151"
+            android:pathData="M5,-26 L13,-26 L13,26 L5,26 L5,-26 Z"/>
+        <!-- Letter X - Sans-serif style -->
+        <path
+            android:fillColor="#374151"
+            android:pathData="M18,-26 L25,-19 L32,-26 L40,-26 L30,-8 L40,10 L32,10 L25,-4 L18,10 L10,10 L20,-8 L10,-26 L18,-26 Z"/>
+    </group>
+</vector>

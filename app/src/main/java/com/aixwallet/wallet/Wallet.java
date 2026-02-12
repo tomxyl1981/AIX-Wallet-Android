@@ -1,6 +1,6 @@
 package com.aixwallet.wallet;
 
-
+import android.util.Log;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,15 +24,18 @@ public class Wallet implements Serializable {
         Wallet wallet = new Wallet();
         wallet.mnemonic = mnemonic;
         try {
-            // Generate IV and encrypt mnemonic
-            byte[] iv = CryptoUtils.generateIv();
-            String encryptedSeed = CryptoUtils.encrypt(mnemonic, password, iv);
-            wallet.privateKey = encryptedSeed;
+            // Get SkycoinWallet from mnemonic
+            com.aixwallet.crypto.skycoin.SkycoinWallet skyWallet = 
+                com.aixwallet.crypto.skycoin.SkycoinWallet.fromMnemonic(mnemonic);
             
-            // Generate address using the new Skycoin implementation
-            wallet.address = generateAixAddressFromMnemonic(mnemonic);
-            // Generate public key from mnemonic
-            wallet.publicKey = generatePublicKeyFromMnemonic(mnemonic);
+            // Store encrypted private key (hex format)
+            byte[] iv = CryptoUtils.generateIv();
+            String encryptedPrivateKey = CryptoUtils.encrypt(skyWallet.getPrivateKey(), password, iv);
+            wallet.privateKey = encryptedPrivateKey;
+            
+            // Generate address and public key
+            wallet.address = skyWallet.getAddress();
+            wallet.publicKey = skyWallet.getPublicKey();
         } catch (Exception e) {
             throw new RuntimeException("Failed to create wallet", e);
         }
@@ -47,15 +50,18 @@ public class Wallet implements Serializable {
         Wallet wallet = new Wallet();
         wallet.mnemonic = mnemonic;
         try {
-            // Generate IV and encrypt mnemonic
-            byte[] iv = CryptoUtils.generateIv();
-            String encryptedSeed = CryptoUtils.encrypt(mnemonic, password, iv);
-            wallet.privateKey = encryptedSeed;
+            // Get SkycoinWallet from mnemonic
+            com.aixwallet.crypto.skycoin.SkycoinWallet skyWallet = 
+                com.aixwallet.crypto.skycoin.SkycoinWallet.fromMnemonic(mnemonic);
             
-            // Generate address using the new Skycoin implementation
-            wallet.address = generateAixAddressFromMnemonic(mnemonic);
-            // Generate public key from mnemonic
-            wallet.publicKey = generatePublicKeyFromMnemonic(mnemonic);
+            // Store encrypted private key (hex format)
+            byte[] iv = CryptoUtils.generateIv();
+            String encryptedPrivateKey = CryptoUtils.encrypt(skyWallet.getPrivateKey(), password, iv);
+            wallet.privateKey = encryptedPrivateKey;
+            
+            // Generate address and public key
+            wallet.address = skyWallet.getAddress();
+            wallet.publicKey = skyWallet.getPublicKey();
         } catch (Exception e) {
             throw new RuntimeException("Failed to import wallet", e);
         }
@@ -165,13 +171,16 @@ public class Wallet implements Serializable {
         return mnemonic;
     }
 
-    public String getPrivateKeyRevealed() {
+    public String getPrivateKeyRevealed(String password) {
         try {
-            String password = "default_password";
-            String decrypted = CryptoUtils.decrypt(privateKey, password);
-            return decrypted;
+            String decryptedMnemonic = CryptoUtils.decrypt(privateKey, password);
+            
+            // Derive private key from mnemonic
+            com.aixwallet.crypto.skycoin.SkycoinWallet skyWallet = 
+                com.aixwallet.crypto.skycoin.SkycoinWallet.fromMnemonic(decryptedMnemonic);
+            return skyWallet.getPrivateKey();
         } catch (Exception e) {
-            return "Error decrypting private key";
+            return "Error: " + e.getMessage();
         }
     }
 

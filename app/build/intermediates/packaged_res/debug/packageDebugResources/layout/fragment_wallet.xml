@@ -5,32 +5,23 @@
     android:orientation="vertical"
     android:background="@color/background"
     android:padding="24dp">
-    
-    <!-- 创建钱包按钮 -->
-    <Button
-        android:id="@+id/btn_create_wallet"
+
+    <!-- 钱包列表区域 -->
+    <TextView
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Create Wallet"
-        android:textSize="16sp"
-        android:textColor="@color/error"
-        android:background="@color/white"
-        android:layout_marginBottom="16dp"
-        android:layout_marginTop="24dp"
-        android:elevation="0dp"
-        android:stateListAnimator="@null" />
-    
-    <!-- 导入钱包按钮 -->
-    <Button
-        android:id="@+id/btn_import_wallet"
+        android:layout_height="wrap_content"
+        android:text="Your Wallets"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:textColor="@color/primary_text"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:text="Import Wallet"
-        android:textSize="16sp"
-        android:textColor="@color/success"
-        android:background="@color/white"
-        android:layout_marginBottom="16dp"
-        android:elevation="0dp"
-        android:stateListAnimator="@null" />
-    
+        android:layout_height="wrap_content"
+        android:text="Tap + to create or import a wallet"
+        android:textSize="14sp"
+        android:textColor="@color/secondary_text"
+        android:layout_marginBottom="24dp" />
+
 </LinearLayout>

@@ -23,41 +23,24 @@ public final class ActivityImportWalletBinding implements ViewBinding {
   private final ScrollView rootView;
 
   @NonNull
-  public final Button btnBack;
-
-  @NonNull
   public final Button btnImport;
-
-  @NonNull
-  public final Button btnShowSeed;
 
   @NonNull
   public final EditText etMnemonic;
 
   @NonNull
-  public final EditText etPassword;
-
-  @NonNull
   public final ProgressBar progressBar;
-
-  @NonNull
-  public final TextView tvMnemonicRevealed;
 
   @NonNull
   public final TextView tvValidationMessage;
 
-  private ActivityImportWalletBinding(@NonNull ScrollView rootView, @NonNull Button btnBack,
-      @NonNull Button btnImport, @NonNull Button btnShowSeed, @NonNull EditText etMnemonic,
-      @NonNull EditText etPassword, @NonNull ProgressBar progressBar,
-      @NonNull TextView tvMnemonicRevealed, @NonNull TextView tvValidationMessage) {
+  private ActivityImportWalletBinding(@NonNull ScrollView rootView, @NonNull Button btnImport,
+      @NonNull EditText etMnemonic, @NonNull ProgressBar progressBar,
+      @NonNull TextView tvValidationMessage) {
     this.rootView = rootView;
-    this.btnBack = btnBack;
     this.btnImport = btnImport;
-    this.btnShowSeed = btnShowSeed;
     this.etMnemonic = etMnemonic;
-    this.etPassword = etPassword;
     this.progressBar = progressBar;
-    this.tvMnemonicRevealed = tvMnemonicRevealed;
     this.tvValidationMessage = tvValidationMessage;
   }
 
@@ -88,21 +71,9 @@ public final class ActivityImportWalletBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
-      id = R.id.btn_back;
-      Button btnBack = ViewBindings.findChildViewById(rootView, id);
-      if (btnBack == null) {
-        break missingId;
-      }
-
       id = R.id.btn_import;
       Button btnImport = ViewBindings.findChildViewById(rootView, id);
       if (btnImport == null) {
-        break missingId;
-      }
-
-      id = R.id.btn_show_seed;
-      Button btnShowSeed = ViewBindings.findChildViewById(rootView, id);
-      if (btnShowSeed == null) {
         break missingId;
       }
 
@@ -112,21 +83,9 @@ public final class ActivityImportWalletBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.et_password;
-      EditText etPassword = ViewBindings.findChildViewById(rootView, id);
-      if (etPassword == null) {
-        break missingId;
-      }
-
       id = R.id.progress_bar;
       ProgressBar progressBar = ViewBindings.findChildViewById(rootView, id);
       if (progressBar == null) {
-        break missingId;
-      }
-
-      id = R.id.tv_mnemonic_revealed;
-      TextView tvMnemonicRevealed = ViewBindings.findChildViewById(rootView, id);
-      if (tvMnemonicRevealed == null) {
         break missingId;
       }
 
@@ -136,8 +95,8 @@ public final class ActivityImportWalletBinding implements ViewBinding {
         break missingId;
       }
 
-      return new ActivityImportWalletBinding((ScrollView) rootView, btnBack, btnImport, btnShowSeed,
-          etMnemonic, etPassword, progressBar, tvMnemonicRevealed, tvValidationMessage);
+      return new ActivityImportWalletBinding((ScrollView) rootView, btnImport, etMnemonic,
+          progressBar, tvValidationMessage);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

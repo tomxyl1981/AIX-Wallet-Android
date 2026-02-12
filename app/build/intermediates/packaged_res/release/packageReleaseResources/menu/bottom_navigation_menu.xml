@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/navigation_wallet"
+        android:icon="@drawable/ic_wallet"
+        android:title="Wallet"/>
+
+    <item
+        android:id="@+id/navigation_dex"
+        android:icon="@drawable/ic_dex"
+        android:title="Dex"/>
+
+    <item
+        android:id="@+id/navigation_store"
+        android:icon="@drawable/ic_discovery"
+        android:title="Store"/>
+
+    <item
+        android:id="@+id/navigation_more"
+        android:icon="@drawable/ic_more"
+        android:title="More"/>
+
+</menu>

@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.aixwallet.app-mergeDebugResources-44:/values-zh-rCN/values-zh-rCN.xml",
+            "outputFile": "com.aixwallet.app-mergeDebugResources-50:/values-zh-rCN/values-zh-rCN.xml",
             "map": [
                 {
                     "source": "/Users/xiaoyao/.gradle/caches/8.11.1/transforms/5cecf1123265ddd02dc92cd0d07d494c/transformed/appcompat-1.6.1/res/values-zh-rCN/values-zh-rCN.xml",
@@ -52,6 +52,23 @@
                         "startOffsets": "3467,3595,7891,8030,8330,8498,8578",
                         "endColumns": "65,80,69,119,167,79,76",
                         "endOffsets": "3528,3671,7956,8145,8493,8573,8650"
+                    }
+                },
+                {
+                    "source": "/Users/xiaoyao/.gradle/caches/8.11.1/transforms/ff1b0e05b3a7de4cca1dd91d5b6cd4a3/transformed/jetified-zxing-android-embedded-4.3.0/res/values-zh-rCN/values-zh-rCN.xml",
+                    "from": {
+                        "startLines": "2,3,4,5",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "55,104,151,238",
+                        "endColumns": "48,46,86,68",
+                        "endOffsets": "99,146,233,302"
+                    },
+                    "to": {
+                        "startLines": "112,113,114,115",
+                        "startColumns": "4,4,4,4",
+                        "startOffsets": "8655,8704,8751,8838",
+                        "endColumns": "48,46,86,68",
+                        "endOffsets": "8699,8746,8833,8902"
                     }
                 },
                 {

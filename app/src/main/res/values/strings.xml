@@ -5,6 +5,7 @@
     <string name="api_base_url">https://api.aixwallet.com</string>
     <string name="api_balance_endpoint">/api/v1/wallet/balance</string>
     <string name="api_address_endpoint">/api/address/%s</string>
+    <string name="inject_transaction_url">http://104.129.182.5:6789/AIX/injectTransaction</string>
 
     <!-- Navigation Menu -->
     <string name="title_home">Wallet</string>

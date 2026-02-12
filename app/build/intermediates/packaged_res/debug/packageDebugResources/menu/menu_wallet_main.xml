@@ -3,14 +3,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_refresh"
-        android:icon="@drawable/ic_refresh"
-        android:title="刷新"
-        app:showAsAction="ifRoom"/>
-
-    <item
-        android:id="@+id/action_settings"
-        android:title="设置"
-        app:showAsAction="never"/>
+        android:id="@+id/action_add"
+        android:icon="@drawable/ic_add"
+        android:title="Add"
+        app:showAsAction="ifRoom">
+        <menu>
+            <item
+                android:id="@+id/action_create_wallet"
+                android:title="Create Wallet" />
+            <item
+                android:id="@+id/action_import_wallet"
+                android:title="Import Wallet" />
+        </menu>
+    </item>
 
 </menu>

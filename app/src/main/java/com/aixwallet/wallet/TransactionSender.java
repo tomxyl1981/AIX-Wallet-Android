@@ -2,10 +2,10 @@ package com.aixwallet.wallet;
 
 import android.util.Log;
 
+import com.aixwallet.crypto.skycoin.SkycoinTransaction;
 import com.aixwallet.network.SkycoinApiService;
 import com.aixwallet.network.SkycoinApiService.UxOut;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.List;
@@ -24,11 +24,8 @@ import java.util.concurrent.TimeUnit;
 public class TransactionSender {
 
     private static final String TAG = "TransactionSender";
-    private static final String GO_SIGN_URL = "http://192.168.1.72:6788/sign";
     private static final String INJECT_URL = "http://104.129.182.5:6789/AIX/injectTransaction";
 
-    private SkycoinApiService apiService;
-    private WalletManager walletManager;
     private OkHttpClient httpClient;
 
     public interface SendCallback {
@@ -37,9 +34,7 @@ public class TransactionSender {
         void onProgress(String status);
     }
 
-    public TransactionSender(WalletManager walletManager) {
-        this.walletManager = walletManager;
-        this.apiService = new SkycoinApiService();
+    public TransactionSender() {
         this.httpClient = new OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
@@ -47,7 +42,7 @@ public class TransactionSender {
                 .build();
     }
 
-    public void sendAix(String toAddress, double amount, String password, SendCallback callback) {
+    public void sendAix(String toAddress, double amount, String password, WalletManager walletManager, SendCallback callback) {
         Log.d(TAG, "Starting send: " + amount + " AIX to " + toAddress);
 
         if (toAddress == null || toAddress.isEmpty()) {
@@ -75,9 +70,14 @@ public class TransactionSender {
         }
 
         long amountInDroplets = (long) (amount * 1000000);
+        Log.d(TAG, "Amount in droplets: " + amountInDroplets);
+        Log.d(TAG, "From address: " + fromAddress);
+        Log.d(TAG, "To address: " + toAddress);
+        Log.d(TAG, "Private key length: " + privateKey.length());
 
         callback.onProgress("Fetching unspent outputs...");
 
+        SkycoinApiService apiService = new SkycoinApiService();
         apiService.getUxOuts(fromAddress, new SkycoinApiService.UxOutsCallback() {
             @Override
             public void onSuccess(List<UxOut> uxouts) {
@@ -86,122 +86,109 @@ public class TransactionSender {
                     return;
                 }
 
-                callback.onProgress("Signing transaction with Go service...");
+                Log.d(TAG, "Found " + uxouts.size() + " UxOuts");
 
                 try {
                     long totalCoins = 0;
                     for (UxOut ux : uxouts) {
+                        Log.d(TAG, "  UxOut: coins=" + ux.coins + ", hash=" + ux.hash.substring(0, 16) + "...");
                         totalCoins += ux.coins;
                     }
+                    Log.d(TAG, "Total coins: " + totalCoins);
 
                     if (totalCoins < amountInDroplets) {
                         callback.onError("Insufficient balance. Have: " + (totalCoins / 1000000.0) + " AIX, Need: " + amount + " AIX");
                         return;
                     }
 
-                    JSONObject signRequest = new JSONObject();
-                    signRequest.put("private_key", privateKey);
-                    Log.d(TAG, "Private key length: " + privateKey.length());
-                    Log.d(TAG, "Private key first 8 chars: " + privateKey.substring(0, Math.min(8, privateKey.length())));
+                    callback.onProgress("Building transaction...");
 
-                    // 只选择足够的UxOut来支付金额
-                    long neededCoins = amountInDroplets;
-                    JSONArray uxArray = new JSONArray();
+                    // Build transaction using Java signing
+                    List<SkycoinTransaction.UxBody> uxBodies = new java.util.ArrayList<>();
+                    List<String> inputHashes = new java.util.ArrayList<>();
+                    long sumCoins = 0;
+
                     for (UxOut ux : uxouts) {
-                        if (neededCoins <= 0) break;
-                        JSONObject uxObj = new JSONObject();
-                        uxObj.put("hash", ux.hash);
-                        uxObj.put("src_tx", ux.srcTransaction);
-                        uxObj.put("address", ux.address);
-                        uxObj.put("coins", String.valueOf(ux.coins));
-                        uxObj.put("hours", ux.hours);
-                        uxArray.put(uxObj);
-                        neededCoins -= ux.coins;
+                        if (sumCoins >= amountInDroplets) break;
+
+                        inputHashes.add(ux.getApiHash());
+                        uxBodies.add(new SkycoinTransaction.UxBody(
+                                ux.srcTransaction,
+                                ux.address,
+                                ux.coins,
+                                ux.hours
+                        ));
+                        sumCoins += ux.coins;
                     }
-                    signRequest.put("uxouts", uxArray);
-                    Log.d(TAG, "Sending " + uxArray.length() + " UxOuts to Go service");
+
+                    Log.d(TAG, "Using " + inputHashes.size() + " UxOuts for transaction");
+                    Log.d(TAG, "Sum of selected UxOuts: " + sumCoins + " droplets");
+
+                    long changeCoins = sumCoins - amountInDroplets;
+                    long changeHours = 0;
+
+                    SkycoinTransaction.Transaction tx = SkycoinTransaction.createTransaction(
+                            inputHashes,
+                            uxBodies,
+                            toAddress,
+                            amountInDroplets,
+                            fromAddress,
+                            changeHours,
+                            privateKey
+                    );
+
+                    byte[] serialized = tx.serialize();
+                    String rawtx = SkycoinTransaction.bytesToHex(serialized);
+
+                    Log.d(TAG, "Transaction created successfully");
+                    Log.d(TAG, "Raw tx length: " + rawtx.length() + " chars");
+                    Log.d(TAG, "Tx innerHash: " + tx.innerHash);
+                    Log.d(TAG, "Sigs count: " + tx.sigs.size());
+
+                    callback.onProgress("Broadcasting transaction...");
+
+                    JSONObject injectReq = new JSONObject();
+                    injectReq.put("rawtx", rawtx);
 
                     RequestBody body = RequestBody.create(
-                            signRequest.toString(),
+                            injectReq.toString(),
                             MediaType.parse("application/json")
                     );
 
                     Request request = new Request.Builder()
-                            .url(GO_SIGN_URL)
+                            .url(INJECT_URL)
                             .post(body)
                             .build();
 
                     httpClient.newCall(request).enqueue(new Callback() {
                         @Override
                         public void onFailure(Call call, IOException e) {
-                            Log.e(TAG, "Go sign service failed", e);
-                            callback.onError("Signing service failed: " + e.getMessage());
+                            Log.e(TAG, "Broadcast failed", e);
+                            callback.onError("Broadcast failed: " + e.getMessage());
                         }
 
                         @Override
                         public void onResponse(Call call, Response response) throws IOException {
                             try {
-                                String respBody = response.body().string();
-                                if (!response.isSuccessful()) {
-                                    callback.onError("Signing failed: " + respBody);
-                                    return;
+                                String resp = response.body().string();
+                                Log.d(TAG, "Inject response: " + resp);
+                                if (response.isSuccessful()) {
+                                    JSONObject json = new JSONObject(resp);
+                                    String txid = json.optString("txid", "");
+                                    callback.onSuccess(txid);
+                                } else {
+                                    callback.onError("Transaction failed: " + resp);
                                 }
-
-                                JSONObject signResp = new JSONObject(respBody);
-                                String rawtx = signResp.getString("rawtx");
-                                String txid = signResp.getString("txid");
-
-                                Log.d(TAG, "Go signing successful: txid=" + txid);
-
-                                callback.onProgress("Broadcasting transaction...");
-
-                                JSONObject injectReq = new JSONObject();
-                                injectReq.put("rawtx", rawtx);
-
-                                RequestBody injectBody = RequestBody.create(
-                                        injectReq.toString(),
-                                        MediaType.parse("application/json")
-                                );
-
-                                Request injectReq2 = new Request.Builder()
-                                        .url(INJECT_URL)
-                                        .post(injectBody)
-                                        .build();
-
-                                httpClient.newCall(injectReq2).enqueue(new Callback() {
-                                    @Override
-                                    public void onFailure(Call call, IOException e) {
-                                        Log.e(TAG, "Broadcast failed", e);
-                                        callback.onError("Broadcast failed: " + e.getMessage());
-                                    }
-
-                                    @Override
-                                    public void onResponse(Call call, Response response) throws IOException {
-                                        try {
-                                            String resp = response.body().string();
-                                            if (response.isSuccessful()) {
-                                                Log.d(TAG, "Transaction broadcasted successfully: " + resp);
-                                                callback.onSuccess(txid);
-                                            } else {
-                                                Log.e(TAG, "Broadcast failed: " + resp);
-                                                callback.onError("Transaction failed: " + resp);
-                                            }
-                                        } catch (Exception e) {
-                                            callback.onError("Parse response failed: " + e.getMessage());
-                                        }
-                                    }
-                                });
-
                             } catch (Exception e) {
-                                Log.e(TAG, "Failed to parse sign response", e);
-                                callback.onError("Signing failed: " + e.getMessage());
+                                Log.e(TAG, "Parse response failed", e);
+                                callback.onError("Parse failed: " + e.getMessage());
                             }
                         }
                     });
 
                 } catch (Exception e) {
-                    Log.e(TAG, "Failed to prepare transaction", e);
-                    callback.onError("Failed to prepare transaction: " + e.getMessage());
+                    Log.e(TAG, "Failed to create transaction", e);
+                    callback.onError("Failed to create transaction: " + e.getMessage());
                 }
             }
 

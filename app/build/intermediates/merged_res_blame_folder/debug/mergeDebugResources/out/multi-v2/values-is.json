@@ -1,7 +1,7 @@
 {
     "logs": [
         {
-            "outputFile": "com.aixwallet.app-mergeDebugResources-44:/values-is/values-is.xml",
+            "outputFile": "com.aixwallet.app-mergeDebugResources-50:/values-is/values-is.xml",
             "map": [
                 {
                     "source": "/Users/xiaoyao/.gradle/caches/8.11.1/transforms/531a95774b29046aeed5389b706b1311/transformed/core-1.9.0/res/values-is/values-is.xml",

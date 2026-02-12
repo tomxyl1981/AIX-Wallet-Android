@@ -25,62 +25,17 @@ public final class FragmentTransactionDetailBinding implements ViewBinding {
   public final Button backButton;
 
   @NonNull
-  public final LinearLayout inputsContainer;
+  public final LinearLayout layoutDetails;
 
   @NonNull
-  public final LinearLayout outputsContainer;
-
-  @NonNull
-  public final TextView txDetailBlock;
-
-  @NonNull
-  public final TextView txDetailBlockLabel;
-
-  @NonNull
-  public final TextView txDetailFee;
-
-  @NonNull
-  public final TextView txDetailFeeLabel;
-
-  @NonNull
-  public final TextView txDetailId;
-
-  @NonNull
-  public final TextView txDetailIdLabel;
-
-  @NonNull
-  public final TextView txDetailStatus;
-
-  @NonNull
-  public final TextView txDetailStatusLabel;
-
-  @NonNull
-  public final TextView txDetailTimestamp;
-
-  @NonNull
-  public final TextView txDetailTimestampLabel;
+  public final TextView tvTitle;
 
   private FragmentTransactionDetailBinding(@NonNull ScrollView rootView, @NonNull Button backButton,
-      @NonNull LinearLayout inputsContainer, @NonNull LinearLayout outputsContainer,
-      @NonNull TextView txDetailBlock, @NonNull TextView txDetailBlockLabel,
-      @NonNull TextView txDetailFee, @NonNull TextView txDetailFeeLabel,
-      @NonNull TextView txDetailId, @NonNull TextView txDetailIdLabel,
-      @NonNull TextView txDetailStatus, @NonNull TextView txDetailStatusLabel,
-      @NonNull TextView txDetailTimestamp, @NonNull TextView txDetailTimestampLabel) {
+      @NonNull LinearLayout layoutDetails, @NonNull TextView tvTitle) {
     this.rootView = rootView;
     this.backButton = backButton;
-    this.inputsContainer = inputsContainer;
-    this.outputsContainer = outputsContainer;
-    this.txDetailBlock = txDetailBlock;
-    this.txDetailBlockLabel = txDetailBlockLabel;
-    this.txDetailFee = txDetailFee;
-    this.txDetailFeeLabel = txDetailFeeLabel;
-    this.txDetailId = txDetailId;
-    this.txDetailIdLabel = txDetailIdLabel;
-    this.txDetailStatus = txDetailStatus;
-    this.txDetailStatusLabel = txDetailStatusLabel;
-    this.txDetailTimestamp = txDetailTimestamp;
-    this.txDetailTimestampLabel = txDetailTimestampLabel;
+    this.layoutDetails = layoutDetails;
+    this.tvTitle = tvTitle;
   }
 
   @Override
@@ -116,82 +71,20 @@ public final class FragmentTransactionDetailBinding implements ViewBinding {
         break missingId;
       }
 
-      id = R.id.inputs_container;
-      LinearLayout inputsContainer = ViewBindings.findChildViewById(rootView, id);
-      if (inputsContainer == null) {
+      id = R.id.layout_details;
+      LinearLayout layoutDetails = ViewBindings.findChildViewById(rootView, id);
+      if (layoutDetails == null) {
         break missingId;
       }
 
-      id = R.id.outputs_container;
-      LinearLayout outputsContainer = ViewBindings.findChildViewById(rootView, id);
-      if (outputsContainer == null) {
+      id = R.id.tv_title;
+      TextView tvTitle = ViewBindings.findChildViewById(rootView, id);
+      if (tvTitle == null) {
         break missingId;
       }
 
-      id = R.id.tx_detail_block;
-      TextView txDetailBlock = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailBlock == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_block_label;
-      TextView txDetailBlockLabel = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailBlockLabel == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_fee;
-      TextView txDetailFee = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailFee == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_fee_label;
-      TextView txDetailFeeLabel = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailFeeLabel == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_id;
-      TextView txDetailId = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailId == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_id_label;
-      TextView txDetailIdLabel = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailIdLabel == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_status;
-      TextView txDetailStatus = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailStatus == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_status_label;
-      TextView txDetailStatusLabel = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailStatusLabel == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_timestamp;
-      TextView txDetailTimestamp = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailTimestamp == null) {
-        break missingId;
-      }
-
-      id = R.id.tx_detail_timestamp_label;
-      TextView txDetailTimestampLabel = ViewBindings.findChildViewById(rootView, id);
-      if (txDetailTimestampLabel == null) {
-        break missingId;
-      }
-
-      return new FragmentTransactionDetailBinding((ScrollView) rootView, backButton,
-          inputsContainer, outputsContainer, txDetailBlock, txDetailBlockLabel, txDetailFee,
-          txDetailFeeLabel, txDetailId, txDetailIdLabel, txDetailStatus, txDetailStatusLabel,
-          txDetailTimestamp, txDetailTimestampLabel);
+      return new FragmentTransactionDetailBinding((ScrollView) rootView, backButton, layoutDetails,
+          tvTitle);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

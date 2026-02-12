@@ -65,7 +65,7 @@ public class SendAixFragment extends Fragment {
         ImageButton btnScanQr = view.findViewById(R.id.btn_scan_qr);
 
         walletManager = new WalletManager(requireContext());
-        transactionSender = new TransactionSender(walletManager);
+        transactionSender = new TransactionSender();
 
         btnScanQr.setOnClickListener(v -> showQrScanner());
 
@@ -239,7 +239,7 @@ public class SendAixFragment extends Fragment {
         btnSendTx.setEnabled(false);
         btnSendTx.setText("Sending...");
 
-        transactionSender.sendAix(toAddress, amount.doubleValue(), "", new TransactionSender.SendCallback() {
+        transactionSender.sendAix(toAddress, amount.doubleValue(), "", walletManager, new TransactionSender.SendCallback() {
             @Override
             public void onSuccess(String txid) {
                 if (getActivity() != null) {
