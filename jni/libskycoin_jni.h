@@ -23,11 +23,10 @@ extern const char *_GoStringPtr(_GoString_ s);
 
 #line 3 "skycoin_jni.go"
 
-#include <jni.h>
 #include <stdlib.h>
 #include <string.h>
+#include <jni.h>
 
-// Helper functions to convert JNI types
 static inline const char* GetStringUTFChars(JNIEnv* env, jstring str) {
     return (*env)->GetStringUTFChars(env, str, NULL);
 }
@@ -102,10 +101,10 @@ typedef struct { void *data; GoInt len; GoInt cap; } GoSlice;
 extern "C" {
 #endif
 
+extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_createAndSignTransaction(JNIEnv* env, jobject thiz, jstring inputsData, jstring outputsData, jstring privateKeyHex);
 extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(JNIEnv* env, jobject thiz, jstring innerHash, jstring sigs, jstring inputs, jstring outputs);
 extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(JNIEnv* env, jobject thiz, jstring hash, jstring seckey);
-extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(JNIEnv* env, jobject thiz, jstring a, jstring b);
-extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256(JNIEnv* env, jobject thiz, jstring data);
+extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_hashInner(JNIEnv* env, jobject thiz, jstring inputs, jstring outputs);
 
 #ifdef __cplusplus
 }

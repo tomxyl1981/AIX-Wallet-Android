@@ -134,28 +134,25 @@ public class TransactionSender {
                     long changeCoins = sumCoins - amountInDroplets;
                     long changeHours = 0;
 
-                    SkycoinTransaction.Transaction tx = SkycoinTransaction.createTransaction(
+                    // Use JNI to create and sign transaction (ensures 100% Go compatibility)
+                    String rawtx = createTransactionWithJNI(
                             inputHashes,
-                            uxBodies,
                             toAddress,
                             amountInDroplets,
                             fromAddress,
                             changeHours,
+                            sumCoins,
                             privateKey
                     );
-
-                    // Use JNI for serialization
-                    String rawtx = serializeWithJNI(tx);
-                    if (rawtx.isEmpty()) {
-                        // Fallback to Java serialization
-                        byte[] serialized = tx.serialize();
-                        rawtx = SkycoinTransaction.bytesToHex(serialized);
+                    
+                    if (rawtx == null || rawtx.isEmpty()) {
+                        callback.onErrorDetailed("JNI transaction creation failed", "Go.createAndSignTransaction returned empty");
+                        return;
                     }
 
-                    Log.d(TAG, "Transaction created successfully");
+                    Log.d(TAG, "Transaction created successfully via JNI");
                     Log.d(TAG, "Raw tx length: " + rawtx.length() + " chars");
-                    Log.d(TAG, "Tx innerHash: " + tx.innerHash);
-                    Log.d(TAG, "Sigs count: " + tx.sigs.size());
+                    Log.d(TAG, "Raw tx (first 100): " + (rawtx.length() > 100 ? rawtx.substring(0, 100) + "..." : rawtx));
 
                     callback.onProgress("Broadcasting transaction...");
 
@@ -221,42 +218,49 @@ public class TransactionSender {
         });
     }
 
-    private String serializeWithJNI(SkycoinTransaction.Transaction tx) {
+    private String createTransactionWithJNI(List<String> inputHashes, String toAddress,
+                                            long amount, String changeAddress, long changeHours,
+                                            long totalCoins, String privateKey) {
         try {
-            // Format: innerHashHex,sigsJson,inputsJson,outputsJson
-            StringBuilder sigsJson = new StringBuilder();
-            for (int i = 0; i < tx.sigs.size(); i++) {
-                if (i > 0) sigsJson.append(",");
-                sigsJson.append(tx.sigs.get(i));
-            }
-
+            // Format inputs: comma-separated hex strings
             StringBuilder inputsJson = new StringBuilder();
-            for (int i = 0; i < tx.inputs.size(); i++) {
+            for (int i = 0; i < inputHashes.size(); i++) {
                 if (i > 0) inputsJson.append(",");
-                inputsJson.append(tx.inputs.get(i));
+                inputsJson.append(inputHashes.get(i));
             }
 
+            // Format outputs: addrHex,coins,hours;...
             StringBuilder outputsJson = new StringBuilder();
-            for (int i = 0; i < tx.outputs.size(); i++) {
-                if (i > 0) outputsJson.append(";");
-                SkycoinTransaction.TransactionOutput out = tx.outputs.get(i);
-                String addrHex = addressToHex(out.address);
-                outputsJson.append(addrHex).append(",").append(out.coins).append(",").append(out.hours);
+            
+            // First output: send to destination
+            String toAddrHex = addressToHex(toAddress);
+            outputsJson.append(toAddrHex).append(",").append(amount).append(",0");
+            
+            // Second output: change (if any)
+            long changeCoins = totalCoins - amount;
+            if (changeCoins > 0) {
+                String changeAddrHex = addressToHex(changeAddress);
+                outputsJson.append(";").append(changeAddrHex).append(",").append(changeCoins).append(",").append(changeHours);
             }
 
-            String result = GoCrypto.serializeTransaction(
-                    tx.innerHash,
-                    sigsJson.toString(),
+            Log.d(TAG, "=== JNI Transaction Creation ===");
+            Log.d(TAG, "Inputs: " + inputsJson.toString());
+            Log.d(TAG, "Outputs: " + outputsJson.toString());
+            Log.d(TAG, "Private key: " + privateKey.substring(0, 16) + "...");
+
+            // Call Go to create and sign transaction
+            String result = GoCrypto.createAndSignTransaction(
                     inputsJson.toString(),
-                    outputsJson.toString()
+                    outputsJson.toString(),
+                    privateKey
             );
 
-            Log.d(TAG, "JNI serialization result: " + (result.length() > 100 ? result.substring(0, 100) + "..." : result));
+            Log.d(TAG, "JNI result: " + (result != null ? result.substring(0, Math.min(100, result.length())) + "..." : "null"));
             return result;
 
         } catch (Exception e) {
-            Log.e(TAG, "JNI serialization failed", e);
-            return "";
+            Log.e(TAG, "JNI transaction creation failed", e);
+            return null;
         }
     }
 

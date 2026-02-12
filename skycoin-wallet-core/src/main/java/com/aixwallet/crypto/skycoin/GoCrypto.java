@@ -17,4 +17,15 @@ public class GoCrypto {
         String inputsJson,
         String outputsJson
     );
+
+    public static native String createAndSignTransaction(
+        String inputsJson,
+        String outputsJson,
+        String privateKeyHex
+    );
+
+    public static native String hashInner(
+        String inputsJson,
+        String outputsJson
+    );
 }
