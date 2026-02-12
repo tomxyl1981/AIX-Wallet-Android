@@ -49,24 +49,24 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 
 	for i, uxRaw := range uxoutsRaw {
 		parts := strings.Split(uxRaw, ",")
-		if len(parts) != 4 {
-			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid format, got " + strconv.Itoa(len(parts)) + " parts)\n"
+		if len(parts) != 5 {
+			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid format, got " + strconv.Itoa(len(parts)) + " parts, expected 5)\n"
 			continue
 		}
 
-		// Part[0] is the API hash (use this directly!)
-		apiHashHex := parts[0]
-		apiHashBytes, _ := hex.DecodeString(apiHashHex)
-		var apiHash cipher.SHA256
-		copy(apiHash[:], apiHashBytes[:32])
-		apiHashes = append(apiHashes, apiHash)
+		// Part[0] is the uxid (UXOut hash) - use this as input hash!
+		uxidHex := parts[0]
+		uxidBytes, _ := hex.DecodeString(uxidHex)
+		var uxid cipher.SHA256
+		copy(uxid[:], uxidBytes[:32])
+		apiHashes = append(apiHashes, uxid)
 
-		// Parse other fields for verification
-		srcTx, _ := hex.DecodeString(parts[0]) // Same as hash for now
+		// Parse other fields
 		addr, _ := cipher.DecodeBase58Address(parts[1])
 		coins, _ := strconv.ParseUint(parts[2], 10, 64)
 		hours, _ := strconv.ParseUint(parts[3], 10, 64)
-		debugInfo += "UXOut[" + strconv.Itoa(i) + "]: API hash=" + apiHashHex + ", addr=" + parts[1] + ", coins=" + parts[2] + ", hours=" + parts[3] + "\n"
+		srcTx, _ := hex.DecodeString(parts[4])
+		debugInfo += "UXOut[" + strconv.Itoa(i) + "]: uxid=" + uxidHex + ", addr=" + parts[1] + ", coins=" + parts[2] + ", hours=" + parts[3] + ", srcTx=" + parts[4][:16] + "...\n"
 
 		var srcTxHash cipher.SHA256
 		copy(srcTxHash[:], srcTx[:32])

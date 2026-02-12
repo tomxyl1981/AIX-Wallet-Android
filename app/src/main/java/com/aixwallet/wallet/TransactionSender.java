@@ -144,6 +144,10 @@ public class TransactionSender {
 
                     Log.d(TAG, "=== Selection Result ===");
                     Log.d(TAG, "Selected " + uxoutsUsed.size() + " UXOuts");
+                    for (int i = 0; i < uxoutsUsed.size(); i++) {
+                        UxOut ux = uxoutsUsed.get(i);
+                        Log.d(TAG, "  UXOut[" + i + "]: hash=" + ux.hash + ", address=" + ux.address + ", coins=" + ux.coins);
+                    }
                     Log.d(TAG, "Total amount: " + sumCoins + " droplets (" + (sumCoins / 1000000.0) + " AIX)");
                     
                     if (uxoutsUsed.isEmpty()) {
@@ -245,15 +249,18 @@ public class TransactionSender {
                                                     long amount, String changeAddress, long changeHours,
                                                     long totalCoins, String privateKey) {
         try {
-            // Format UXOuts data: srcTx,address,coins,hours;...
+            // Format UXOuts data: uxid,address,coins,hours,srcTx;...
+            // Note: First field must be uxid (UXOut hash), this is what the server uses as input hash
             StringBuilder uxoutsData = new StringBuilder();
             Log.d(TAG, "=== Building UXOuts Data for JNI ===");
             for (int i = 0; i < uxouts.size(); i++) {
                 if (i > 0) uxoutsData.append(";");
                 UxOut ux = uxouts.get(i);
-                String uxData = ux.srcTransaction + "," + ux.address + "," + ux.coins + "," + ux.hours;
+                // Format: uxid,address,coins,hours,srcTx (5 fields!)
+                String uxData = ux.hash + "," + ux.address + "," + ux.coins + "," + ux.hours + "," + ux.srcTransaction;
                 uxoutsData.append(uxData);
                 Log.d(TAG, "UXOut[" + i + "] data: " + uxData);
+                Log.d(TAG, "  hash (uxid): " + ux.hash);
             }
 
             Log.d(TAG, "=== Calling Go JNI ===");
