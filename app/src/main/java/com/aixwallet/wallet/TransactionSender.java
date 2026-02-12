@@ -96,6 +96,8 @@ public class TransactionSender {
 
                     JSONObject signRequest = new JSONObject();
                     signRequest.put("private_key", privateKey);
+                    Log.d(TAG, "Private key length: " + privateKey.length());
+                    Log.d(TAG, "Private key first 8 chars: " + privateKey.substring(0, Math.min(8, privateKey.length())));
                     signRequest.put("to_address", toAddress);
                     signRequest.put("amount", amountInDroplets);
                     signRequest.put("hours", 0);
