@@ -57,6 +57,10 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 		// Part[0] is the uxid (UXOut hash) - use this as input hash!
 		uxidHex := parts[0]
 		uxidBytes, _ := hex.DecodeString(uxidHex)
+		if len(uxidBytes) != 32 {
+			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid uxid length: " + strconv.Itoa(len(uxidBytes)) + ")\n"
+			continue
+		}
 		var uxid cipher.SHA256
 		copy(uxid[:], uxidBytes[:32])
 		apiHashes = append(apiHashes, uxid)
@@ -66,7 +70,15 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 		coins, _ := strconv.ParseUint(parts[2], 10, 64)
 		hours, _ := strconv.ParseUint(parts[3], 10, 64)
 		srcTx, _ := hex.DecodeString(parts[4])
-		debugInfo += "UXOut[" + strconv.Itoa(i) + "]: uxid=" + uxidHex + ", addr=" + parts[1] + ", coins=" + parts[2] + ", hours=" + parts[3] + ", srcTx=" + parts[4][:16] + "...\n"
+		if len(srcTx) != 32 {
+			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid srcTx length: " + strconv.Itoa(len(srcTx)) + ")\n"
+			continue
+		}
+		srcTxShort := parts[4]
+		if len(srcTxShort) > 16 {
+			srcTxShort = srcTxShort[:16]
+		}
+		debugInfo += "UXOut[" + strconv.Itoa(i) + "]: uxid=" + uxidHex + ", addr=" + parts[1] + ", coins=" + parts[2] + ", hours=" + parts[3] + ", srcTx=" + srcTxShort + "...\n"
 
 		var srcTxHash cipher.SHA256
 		copy(srcTxHash[:], srcTx[:32])
