@@ -161,25 +161,45 @@ public class TransactionSender {
                     long changeCoins = sumCoins - amountInDroplets;
                     long changeHours = 0;
 
-                    // Use JNI to create complete transaction in Go (ensures 100% compatibility with server)
-                    String rawtx = createCompleteTransactionWithJNI(
-                            uxoutsUsed,
+                    // Use pure Java to create transaction (avoid JNI crashes)
+                    Log.d(TAG, "=== Creating Transaction with Pure Java ===");
+                    
+                    // Build transaction using Java implementation
+                    List<SkycoinTransaction.UxBody> uxBodies = new java.util.ArrayList<>();
+                    List<String> inputHashes = new java.util.ArrayList<>();
+                    
+                    for (UxOut ux : uxoutsUsed) {
+                        // CRITICAL: Use API uxid directly as input hash!
+                        inputHashes.add(ux.hash);
+                        uxBodies.add(new SkycoinTransaction.UxBody(
+                                ux.srcTransaction,
+                                ux.address,
+                                ux.coins,
+                                ux.hours
+                        ));
+                    }
+                    
+                    Log.d(TAG, "Creating transaction with " + inputHashes.size() + " inputs");
+                    Log.d(TAG, "Input hashes: " + inputHashes);
+                    
+                    SkycoinTransaction.Transaction tx = SkycoinTransaction.createTransaction(
+                            inputHashes,
+                            uxBodies,
                             toAddress,
                             amountInDroplets,
                             fromAddress,
                             changeHours,
-                            sumCoins,
                             privateKey
                     );
                     
-                    if (rawtx == null || rawtx.isEmpty()) {
-                        callback.onErrorDetailed("JNI transaction creation failed", "Go.createTransaction returned empty");
-                        return;
-                    }
-
-                    Log.d(TAG, "Transaction created successfully via JNI");
+                    // Serialize using Java
+                    byte[] serialized = tx.serialize();
+                    String rawtx = SkycoinTransaction.bytesToHex(serialized);
+                    
+                    Log.d(TAG, "Transaction created successfully with Java");
                     Log.d(TAG, "Raw tx length: " + rawtx.length() + " chars");
-                    Log.d(TAG, "Raw tx (first 100): " + (rawtx.length() > 100 ? rawtx.substring(0, 100) + "..." : rawtx));
+                    Log.d(TAG, "Tx innerHash: " + tx.innerHash);
+                    Log.d(TAG, "Sigs count: " + tx.sigs.size());
 
                     callback.onProgress("Broadcasting transaction...");
 
