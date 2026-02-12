@@ -1,0 +1,18 @@
+========================================
+Java Transaction Serialization Test
+========================================
+Inner hash: a98964a93432458fd183e7aa58295ed67116f4aaf556ed8791cf18aa7466f0ce
+Hash to sign: 53cfc60ea3868303fd39517d8c245d919b420533ad1c900edbf8d930073ea349
+Signature: f335a3b4458e7b7d5794cd64939ffd2c15a70b7b1b36e6a0188c6bb972f33cc13e66f0538058ba6d3a02c98843814ee5576eb9809101a3f24a26e9a02b0db19500
+
+Serialized transaction:
+Length: 151
+Hex: 970000000001000000f335a3b4458e7b7d5794cd64939ffd2c15a70b7b1b36e6a0188c6bb972f33cc13e66f0538058ba6d3a02c98843814ee5576eb9809101a3f24a26e9a02b0db19500010000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f200100000000ae23ea8cb84a170d27e325b08363af3b8674530e00e1f505000000000a00000000000000
+========================================
+
+========================================
+Go Expected:
+Inner hash:   a98964a93432458fd183e7aa58295ed67116f4aaf556ed8791cf18aa7466f0ce
+Hash to sign: 53cfc60ea3868303fd39517d8c245d919b420533ad1c900edbf8d930073ea349
+Serialized length: 118
+========================================

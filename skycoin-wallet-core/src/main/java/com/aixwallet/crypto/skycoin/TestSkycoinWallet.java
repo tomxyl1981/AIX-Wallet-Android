@@ -1,3 +1,5 @@
+package com.aixwallet.crypto.skycoin;
+
 import com.aixwallet.crypto.skycoin.SkycoinWallet;
 
 public class TestSkycoinWallet {

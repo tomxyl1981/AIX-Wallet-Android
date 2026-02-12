@@ -1,0 +1,8 @@
+STEP: 1
+=== KEY GENERATION ===
+Mnemonic: loop cross filter useless learn rail cheap annual dinosaur absurd friend thought
+PrivateKey: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+PublicKey: 032bfe691b0446f2a6fbd3f931930e11a194f1d8a999ee7bb8c6ade74f459b05d0
+Address: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+ExpectedAddress: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+Address: MATCH ✓

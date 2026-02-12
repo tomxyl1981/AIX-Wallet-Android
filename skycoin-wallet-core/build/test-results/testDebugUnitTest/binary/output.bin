@@ -1,0 +1,46 @@
+)========================================
+ Precise Signature Matching Test
+)========================================
+NPrivate key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+LTest hash: 0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20
+
+(=== Precise Matching Implementation ===
+–Precise signature: 2d4461d5a18874dc81d3cc798006f48dad76e12e77727afcfcbde1799d851aba2e1a7e6242a7a288feccd8d7e2f6a8f621ffad506f952f21c610cce32b8957cf00
+Precise recovery byte: 00
+Length: 130 chars (65 bytes)
+Matches Go exactly: true
+Bâœ… SUCCESS: Precise implementation produces identical signature!
+)========================================
+'=== Compatible Implementation Test ===
+>Different hash signature: 6f6d04a179dcefd5071b74823c1fdd6b...
+"Is same as known signature: false
+)========================================
+
+)========================================
+Real Transaction Scenario Test
+)========================================
+MInner hash: 9f83e37e2ea93f30971b39c4014fe52c41a54d246f5fc259297061d101ee40de
+OHash to sign: 200368d61c8c0ecb7ce6550971f363e303d185c2d6d1e65d5e502f94af58bd62
+9Generated signature: ff7234dc646f4b41b0cbaaa5fe4ab67b...
+Recovery byte: 00
+#Serialized transaction length: 151
+QFirst 32 bytes: 970000000001000000ff7234dc646f4b41b0cbaaa5fe4ab67ba01a176eba2cb5
+)========================================
+
+)========================================
+ Signature Mathematical Analysis
+)========================================
+=== Signature Analysis ===
+NPrivate key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+GHash: 0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20
+DR: 2d4461d5a18874dc81d3cc798006f48dad76e12e77727afcfcbde1799d851aba
+DS: 2e1a7e6242a7a288feccd8d7e2f6a8f621ffad506f952f21c610cce32b8957cf
+Recovery ID: 0
+Signature valid: true
+
+=== Nonce Analysis ===
+UCalculated nonce k: 8ee541c16ef3abb98456d8e89a77afe3dfca572beaefe65cac10e751f428179d
+Nonce bit length: 256
+"RFC6979 expected k: analysis_only
+Matches RFC6979: false
+)========================================

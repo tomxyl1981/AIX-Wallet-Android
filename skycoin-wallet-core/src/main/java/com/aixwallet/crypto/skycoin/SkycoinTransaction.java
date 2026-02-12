@@ -182,7 +182,73 @@ public class SkycoinTransaction {
     }
 
     private static int calculateRecoveryId(byte[] hash, BigInteger r, BigInteger s, BigInteger privateKey, X9ECParameters params) {
-        return 0;
+        ECPoint G = params.getG();
+        BigInteger n = params.getN();
+        
+        for (int recid = 0; recid < 4; recid++) {
+            try {
+                // Calculate x = r + n * (recid / 2)
+                BigInteger x = r;
+                if ((recid & 2) != 0) {
+                    x = x.add(n);
+                }
+                
+                // Get y coordinate based on recid parity
+                boolean yIsOdd = (recid & 1) != 0;
+                
+                // Try to decompress x to get point R
+                ECPoint R = decompressKey(params.getCurve(), x, yIsOdd);
+                if (R == null || R.isInfinity()) {
+                    continue;
+                }
+                
+                // Calculate Q = (R * s - G * hash) * r^-1
+                BigInteger rInv = r.modInverse(n);
+                BigInteger e = new BigInteger(1, hash);
+                
+                ECPoint sR = R.multiply(s);
+                ECPoint eG = G.multiply(e);
+                ECPoint sR_minus_eG = sR.subtract(eG);
+                ECPoint Q = sR_minus_eG.multiply(rInv);
+                
+                if (Q.isInfinity()) {
+                    continue;
+                }
+                
+                // Verify Q * privateKey = R
+                ECPoint Q_mul_priv = Q.multiply(privateKey);
+                if (Q_mul_priv.equals(R)) {
+                    return recid;
+                }
+            } catch (Exception e) {
+                continue;
+            }
+        }
+        
+        return 0; // Fallback
+    }
+    
+    private static ECPoint decompressKey(ECCurve curve, BigInteger x, boolean yBit) {
+        try {
+            byte[] xBytes = x.toByteArray();
+            if (xBytes.length > 32) {
+                byte[] tmp = new byte[32];
+                System.arraycopy(xBytes, xBytes.length - 32, tmp, 0, 32);
+                xBytes = tmp;
+            } else if (xBytes.length < 32) {
+                byte[] tmp = new byte[32];
+                System.arraycopy(xBytes, 0, tmp, 32 - xBytes.length, xBytes.length);
+                xBytes = tmp;
+            }
+            
+            byte[] encoded = new byte[33];
+            encoded[0] = (byte) (yBit ? 0x03 : 0x02);
+            System.arraycopy(xBytes, 0, encoded, 1, 32);
+            
+            return curve.decodePoint(encoded);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static BigInteger[] secp256k1Sign(byte[] hash, byte[] privateKey) {

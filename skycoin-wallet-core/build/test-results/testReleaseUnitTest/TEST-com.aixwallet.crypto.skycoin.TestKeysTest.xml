@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aixwallet.crypto.skycoin.TestKeysTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-02-12T12:05:08" hostname="xiaoyao-2.local" time="0.104">
+  <properties/>
+  <testcase name="testKeyGeneration" classname="com.aixwallet.crypto.skycoin.TestKeysTest" time="0.104"/>
+  <system-out><![CDATA[========================================
+Mnemonic: loop cross filter useless learn rail cheap annual dinosaur absurd friend thought
+Seed (hex): 6c6f6f702063726f73732066696c746572207573656c657373206c6561726e207261696c20636865617020616e6e75616c2064696e6f736175722061627375726420667269656e642074686f75676874
+========================================
+
+[0] Private key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+[0] Public key: 032bfe691b0446f2a6fbd3f931930e11a194f1d8a999ee7bb8c6ade74f459b05d0
+[0] Address: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+
+========================================
+Go expected:
+Private key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+Address:    cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+========================================
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

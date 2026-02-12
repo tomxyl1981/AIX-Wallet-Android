@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aixwallet.crypto.skycoin.TestSignTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-02-12T12:05:08" hostname="xiaoyao-2.local" time="0.007">
+  <properties/>
+  <testcase name="testSignature" classname="com.aixwallet.crypto.skycoin.TestSignTest" time="0.007"/>
+  <system-out><![CDATA[========================================
+Java Signature Test
+========================================
+Private key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+Test hash: 0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20
+Signature: 38ef9940aa032548f043102cde00712d068f6dcf2cfe879d9da9c59f9b9bc0eaf223ac1370a12d51c55a1a63702a7af74f67f97f5bf2866c7ea9821b5701620400
+Signature length: 65
+Recovery byte: 00
+========================================
+
+========================================
+Go Expected:
+Signature: 2d4461d5a18874dc81d3cc798006f48dad76e12e77727afcfcbde1799d851aba2e1a7e6242a7a288feccd8d7e2f6a8f621ffad506f952f21c610cce32b8957cf00
+Recovery byte: 00
+========================================
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

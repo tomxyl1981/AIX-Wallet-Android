@@ -117,10 +117,13 @@ public class TransactionSender {
 
                     callback.onProgress("Building transaction...");
 
-                    // Collect UXOuts for transaction
-                    List<UxOut> uxoutsUsed = new java.util.ArrayList<>();
+                    // 使用标准化的交易工具创建交易
+                    Log.d(TAG, "=== Using Standardized Transaction Creation ===");
+                    
+                    // 直接使用UxOut对象
+                    java.util.List<UxOut> uxoutsUsed = new java.util.ArrayList<>();
+                    
                     long sumCoins = 0;
-
                     Log.d(TAG, "=== Selecting UXOuts (target: " + amountInDroplets + " droplets) ===");
                     for (int i = 0; i < uxouts.size(); i++) {
                         UxOut ux = uxouts.get(i);
@@ -139,7 +142,7 @@ public class TransactionSender {
                         Log.d(TAG, "  SELECT: Address matches");
                         uxoutsUsed.add(ux);
                         sumCoins += ux.coins;
-                        Log.d(TAG, "  Accumulated: " + sumCoins + " droplets");
+                        Log.d(TAG, "Added UXOut: " + ux.hash + " (" + ux.coins + " droplets), accumulated: " + sumCoins);
                     }
 
                     Log.d(TAG, "=== Selection Result ===");
@@ -150,7 +153,24 @@ public class TransactionSender {
                     }
                     Log.d(TAG, "Total amount: " + sumCoins + " droplets (" + (sumCoins / 1000000.0) + " AIX)");
                     
-                    if (uxoutsUsed.isEmpty()) {
+                    // 转换为标准化格式
+                    java.util.List<com.aixwallet.utils.TransactionUtils.StandardUxOut> standardInputs = 
+                        new java.util.ArrayList<>();
+                    
+                    for (UxOut ux : uxoutsUsed) {
+                        com.aixwallet.utils.TransactionUtils.StandardUxOut standardUx = 
+                            new com.aixwallet.utils.TransactionUtils.StandardUxOut(
+                                ux.hash,           // UXOut哈希（关键！）
+                                ux.address,
+                                ux.coins,
+                                ux.hours,
+                                ux.srcTransaction
+                            );
+                        standardInputs.add(standardUx);
+                        Log.d(TAG, "Added UXOut: " + ux.hash + " (" + ux.coins + " droplets)");
+                    }
+                    
+                    if (standardInputs.isEmpty()) {
                         callback.onErrorDetailed("No valid UXOuts found", 
                             "All UXOuts from API have mismatched addresses.\n" +
                             "Expected: " + fromAddress + "\n" +
@@ -158,93 +178,62 @@ public class TransactionSender {
                         return;
                     }
 
-                    long changeCoins = sumCoins - amountInDroplets;
-                    long changeHours = 0;
-
-                    // Use pure Java to create transaction (avoid JNI crashes)
-                    Log.d(TAG, "=== Creating Transaction with Pure Java ===");
-                    
-                    // Build transaction using Java implementation
-                    List<SkycoinTransaction.UxBody> uxBodies = new java.util.ArrayList<>();
-                    List<String> inputHashes = new java.util.ArrayList<>();
-                    
-                    for (UxOut ux : uxoutsUsed) {
-                        // CRITICAL: Use API uxid directly as input hash!
-                        inputHashes.add(ux.hash);
-                        uxBodies.add(new SkycoinTransaction.UxBody(
-                                ux.srcTransaction,
-                                ux.address,
-                                ux.coins,
-                                ux.hours
-                        ));
-                    }
-                    
-                    Log.d(TAG, "Creating transaction with " + inputHashes.size() + " inputs");
-                    Log.d(TAG, "Input hashes: " + inputHashes);
-                    
-                    SkycoinTransaction.Transaction tx = SkycoinTransaction.createTransaction(
-                            inputHashes,
-                            uxBodies,
+                    // 创建标准化请求
+                    com.aixwallet.utils.TransactionUtils.StandardTransactionRequest request = 
+                        new com.aixwallet.utils.TransactionUtils.StandardTransactionRequest(
+                            standardInputs,
                             toAddress,
                             amountInDroplets,
-                            fromAddress,
-                            changeHours,
+                            fromAddress,  // change address
+                            0,            // change hours
                             privateKey
-                    );
+                        );
                     
-                    // Serialize using Java
-                    byte[] serialized = tx.serialize();
-                    String rawtx = SkycoinTransaction.bytesToHex(serialized);
+                    // 验证请求
+                    com.aixwallet.utils.TransactionUtils.ValidationResult validation = request.validate();
+                    if (!validation.isValid) {
+                        callback.onErrorDetailed("Transaction validation failed", 
+                            "Validation errors: " + validation.getErrorMessage());
+                        return;
+                    }
                     
-                    Log.d(TAG, "Transaction created successfully with Java");
-                    Log.d(TAG, "Raw tx length: " + rawtx.length() + " chars");
-                    Log.d(TAG, "Tx innerHash: " + tx.innerHash);
-                    Log.d(TAG, "Sigs count: " + tx.sigs.size());
-
+                    Log.d(TAG, "Validation passed, creating transaction...");
+                    
+                    // 创建标准化交易 - 使用精确匹配的签名实现
+                    com.aixwallet.utils.TransactionUtils.StandardTransactionResponse response = 
+                        com.aixwallet.utils.TransactionUtils.createStandardTransactionWithPreciseSignature(request);
+                    
+                    if (!response.success) {
+                        callback.onErrorDetailed("Transaction creation failed", 
+                            "Error: " + response.errorMessage);
+                        return;
+                    }
+                    
+                    // 验证响应一致性
+                    if (!com.aixwallet.utils.TransactionUtils.validateTransactionConsistency(request, response)) {
+                        callback.onErrorDetailed("Transaction validation failed", 
+                            "Created transaction failed consistency checks");
+                        return;
+                    }
+                    
+                    Log.d(TAG, "✅ Transaction created successfully!");
+                    Log.d(TAG, "Raw transaction length: " + response.transactionLength);
+                    Log.d(TAG, "Transaction ID: " + response.transactionId);
+                    Log.d(TAG, "Signatures generated: " + response.signatures.size());
+                    
+                    // 显示签名信息（用于调试）
+                    for (int i = 0; i < response.signatures.size(); i++) {
+                        String sig = response.signatures.get(i);
+                        Log.d(TAG, "Signature[" + i + "]: " + sig.substring(0, 32) + "...");
+                        if (sig.length() >= 130) {
+                            Log.d(TAG, "  Recovery byte: " + sig.substring(128, 130));
+                        }
+                    }
+                    
                     callback.onProgress("Broadcasting transaction...");
-
-                    JSONObject injectReq = new JSONObject();
-                    injectReq.put("rawtx", rawtx);
-
-                    RequestBody body = RequestBody.create(
-                            injectReq.toString(),
-                            MediaType.parse("application/json")
-                    );
-
-                    Request request = new Request.Builder()
-                            .url(INJECT_URL)
-                            .post(body)
-                            .build();
-
-                    httpClient.newCall(request).enqueue(new Callback() {
-                        @Override
-                        public void onFailure(Call call, IOException e) {
-                            Log.e(TAG, "Broadcast failed", e);
-                            String errorMsg = "Broadcast failed: " + e.getMessage();
-                            String debugInfo = "URL: " + INJECT_URL + "\nError: " + e.toString();
-                            callback.onErrorDetailed(errorMsg, debugInfo);
-                        }
-
-                        @Override
-                        public void onResponse(Call call, Response response) throws IOException {
-                            try {
-                                String resp = response.body().string();
-                                Log.d(TAG, "Inject response: " + resp);
-                                if (response.isSuccessful()) {
-                                    JSONObject json = new JSONObject(resp);
-                                    String txid = json.optString("txid", "");
-                                    callback.onSuccess(txid);
-                                } else {
-                                    String errorMsg = "Transaction failed (HTTP " + response.code() + ")";
-                                    String debugInfo = "URL: " + INJECT_URL + "\nHTTP Code: " + response.code() + "\nResponse: " + resp;
-                                    callback.onErrorDetailed(errorMsg, debugInfo);
-                                }
-                            } catch (Exception e) {
-                                Log.e(TAG, "Parse response failed", e);
-                                callback.onErrorDetailed("Parse failed", e.toString());
-                            }
-                        }
-                    });
+                    
+                    // 广播交易
+                    broadcastTransaction(response.rawTransaction, callback);
 
                 } catch (Exception e) {
                     Log.e(TAG, "Failed to create transaction", e);
@@ -337,6 +326,56 @@ public class TransactionSender {
         } catch (Exception e) {
             Log.e(TAG, "Failed to encode address", e);
             return "";
+        }
+    }
+    
+    private void broadcastTransaction(String rawTransaction, SendCallback callback) {
+        try {
+            JSONObject injectReq = new JSONObject();
+            injectReq.put("rawtx", rawTransaction);
+
+            RequestBody body = RequestBody.create(
+                    injectReq.toString(),
+                    MediaType.parse("application/json")
+            );
+
+            Request request = new Request.Builder()
+                    .url(INJECT_URL)
+                    .post(body)
+                    .build();
+
+            httpClient.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onFailure(Call call, IOException e) {
+                    Log.e(TAG, "Broadcast failed", e);
+                    String errorMsg = "Broadcast failed: " + e.getMessage();
+                    String debugInfo = "URL: " + INJECT_URL + "\nError: " + e.toString();
+                    callback.onErrorDetailed(errorMsg, debugInfo);
+                }
+
+                @Override
+                public void onResponse(Call call, Response response) throws IOException {
+                    try {
+                        String resp = response.body().string();
+                        Log.d(TAG, "Inject response: " + resp);
+                        if (response.isSuccessful()) {
+                            JSONObject json = new JSONObject(resp);
+                            String txid = json.optString("txid", "");
+                            callback.onSuccess(txid);
+                        } else {
+                            String errorMsg = "Transaction failed (HTTP " + response.code() + ")";
+                            String debugInfo = "URL: " + INJECT_URL + "\nHTTP Code: " + response.code() + "\nResponse: " + resp;
+                            callback.onErrorDetailed(errorMsg, debugInfo);
+                        }
+                    } catch (Exception e) {
+                        Log.e(TAG, "Parse response failed", e);
+                        callback.onErrorDetailed("Parse failed", e.toString());
+                    }
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Broadcast preparation failed", e);
+            callback.onErrorDetailed("Broadcast preparation failed", e.toString());
         }
     }
 }

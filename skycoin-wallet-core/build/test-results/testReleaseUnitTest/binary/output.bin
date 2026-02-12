@@ -1,0 +1,47 @@
+)========================================
+[Mnemonic: loop cross filter useless learn rail cheap annual dinosaur absurd friend thought
+­Seed (hex): 6c6f6f702063726f73732066696c746572207573656c657373206c6561726e207261696c20636865617020616e6e75616c2064696e6f736175722061627375726420667269656e642074686f75676874
+)========================================
+
+R[0] Private key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+S[0] Public key: 032bfe691b0446f2a6fbd3f931930e11a194f1d8a999ee7bb8c6ade74f459b05d0
+0[0] Address: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+
+)========================================
+Go expected:
+NPrivate key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+/Address:    cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+)========================================
+)========================================
+Java Signature Test
+)========================================
+NPrivate key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+LTest hash: 0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20
+ŽSignature: 38ef9940aa032548f043102cde00712d068f6dcf2cfe879d9da9c59f9b9bc0eaf223ac1370a12d51c55a1a63702a7af74f67f97f5bf2866c7ea9821b5701620400
+Signature length: 65
+Recovery byte: 00
+)========================================
+
+)========================================
+Go Expected:
+ŽSignature: 2d4461d5a18874dc81d3cc798006f48dad76e12e77727afcfcbde1799d851aba2e1a7e6242a7a288feccd8d7e2f6a8f621ffad506f952f21c610cce32b8957cf00
+Recovery byte: 00
+)========================================
+)========================================
+$Java Transaction Serialization Test
+)========================================
+MInner hash: a98964a93432458fd183e7aa58295ed67116f4aaf556ed8791cf18aa7466f0ce
+OHash to sign: 53cfc60ea3868303fd39517d8c245d919b420533ad1c900edbf8d930073ea349
+ŽSignature: 76fbaa16fd58c0452ee66b266bcb5977bdc307bc726645e5bff178f4e9c41d8cc5dcb5e6e2a9aecc3594594b4239f78e1117bb85662587724cdb093aa1c35f1200
+
+Serialized transaction:
+Length: 151
+´Hex: 97000000000100000076fbaa16fd58c0452ee66b266bcb5977bdc307bc726645e5bff178f4e9c41d8cc5dcb5e6e2a9aecc3594594b4239f78e1117bb85662587724cdb093aa1c35f1200010000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f200100000000ae23ea8cb84a170d27e325b08363af3b8674530e00e1f505000000000a00000000000000
+)========================================
+
+)========================================
+Go Expected:
+OInner hash:   a98964a93432458fd183e7aa58295ed67116f4aaf556ed8791cf18aa7466f0ce
+OHash to sign: 53cfc60ea3868303fd39517d8c245d919b420533ad1c900edbf8d930073ea349
+Serialized length: 118
+)========================================

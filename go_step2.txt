@@ -1,0 +1,23 @@
+STEP: 2
+=== KEY GENERATION ===
+Mnemonic: loop cross filter useless learn rail cheap annual dinosaur absurd friend thought
+PrivateKey: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+PublicKey: 032bfe691b0446f2a6fbd3f931930e11a194f1d8a999ee7bb8c6ade74f459b05d0
+Address: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+ExpectedAddress: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+Address: MATCH ✓
+
+=== UX BODY ===
+SrcTransaction: 0200000001ae23ea8cb84a170d27e325b08363af3b8674530e00e1f505000000
+Address: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
+Coins: 100000000000
+Hours: 0
+UxBodyBytes: 0200000001ae23ea8cb84a170d27e325b08363af3b8674530e00e1f5050000000058886b0c0f529fdd41019ca39266056508a76b5c00e87648170000000000000000000000
+UxHash: 0c93ce94423824ccf9d48a05cfc6f9372982c1ec5abfeb538f431efee79a1e05
+
+=== TRANSACTION (before signing) ===
+Inputs: 1
+Outputs: 1
+
+=== INPUT HASH ===
+Input[0]: 0c93ce94423824ccf9d48a05cfc6f9372982c1ec5abfeb538f431efee79a1e05

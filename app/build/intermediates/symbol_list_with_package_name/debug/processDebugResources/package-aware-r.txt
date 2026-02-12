@@ -3838,6 +3838,7 @@ id tv_build_time
 id tv_created_at
 id tv_debug_info
 id tv_empty_message
+id tv_error
 id tv_instruction
 id tv_mnemonic
 id tv_mnemonic_1

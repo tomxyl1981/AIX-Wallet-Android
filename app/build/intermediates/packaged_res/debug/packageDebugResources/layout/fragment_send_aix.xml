@@ -115,6 +115,20 @@
             android:backgroundTint="#F44336"
             android:layout_marginTop="16dp" />
 
+        <TextView
+            android:id="@+id/tv_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textColor="#F44336"
+            android:fontFamily="monospace"
+            android:background="#FFEBEE"
+            android:padding="12dp"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            android:scrollbars="vertical"
+            android:maxLines="20" />
+
     </LinearLayout>
 
 </ScrollView>
