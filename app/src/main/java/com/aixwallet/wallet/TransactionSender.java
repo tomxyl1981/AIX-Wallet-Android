@@ -94,11 +94,18 @@ public class TransactionSender {
 
                 try {
                     long totalCoins = 0;
-                    for (UxOut ux : uxouts) {
-                        Log.d(TAG, "  UxOut: coins=" + ux.coins + ", hash=" + ux.hash.substring(0, 16) + "...");
+                    Log.d(TAG, "=== API Returned " + uxouts.size() + " UXOuts ===");
+                    for (int i = 0; i < uxouts.size(); i++) {
+                        UxOut ux = uxouts.get(i);
+                        Log.d(TAG, "UXOut[" + i + "]:");
+                        Log.d(TAG, "  hash: " + ux.hash);
+                        Log.d(TAG, "  address: " + ux.address);
+                        Log.d(TAG, "  coins: " + ux.coins + " (" + (ux.coins / 1000000.0) + " AIX)");
+                        Log.d(TAG, "  hours: " + ux.hours);
+                        Log.d(TAG, "  srcTransaction: " + ux.srcTransaction);
                         totalCoins += ux.coins;
                     }
-                    Log.d(TAG, "Total coins: " + totalCoins);
+                    Log.d(TAG, "Total coins: " + totalCoins + " (" + (totalCoins / 1000000.0) + " AIX)");
 
                     if (totalCoins < amountInDroplets) {
                         String debugInfo = "Balance check failed\nTotal coins: " + totalCoins + " droplets (" + (totalCoins / 1000000.0) + " AIX)\n" +
@@ -114,21 +121,30 @@ public class TransactionSender {
                     List<UxOut> uxoutsUsed = new java.util.ArrayList<>();
                     long sumCoins = 0;
 
-                    for (UxOut ux : uxouts) {
-                        if (sumCoins >= amountInDroplets) break;
+                    Log.d(TAG, "=== Selecting UXOuts (target: " + amountInDroplets + " droplets) ===");
+                    for (int i = 0; i < uxouts.size(); i++) {
+                        UxOut ux = uxouts.get(i);
+                        if (sumCoins >= amountInDroplets) {
+                            Log.d(TAG, "Reached target amount, stopping selection");
+                            break;
+                        }
                         
                         // Verify UXOut address matches fromAddress (critical!)
+                        Log.d(TAG, "Checking UXOut[" + i + "]: address=" + ux.address + ", expected=" + fromAddress);
                         if (!ux.address.equals(fromAddress)) {
-                            Log.w(TAG, "Skipping UXOut with mismatched address: " + ux.address + " != " + fromAddress);
+                            Log.w(TAG, "  SKIP: Address mismatch! " + ux.address + " != " + fromAddress);
                             continue;
                         }
                         
+                        Log.d(TAG, "  SELECT: Address matches");
                         uxoutsUsed.add(ux);
                         sumCoins += ux.coins;
+                        Log.d(TAG, "  Accumulated: " + sumCoins + " droplets");
                     }
 
-                    Log.d(TAG, "Using " + uxoutsUsed.size() + " UxOuts for transaction");
-                    Log.d(TAG, "Sum of selected UxOuts: " + sumCoins + " droplets");
+                    Log.d(TAG, "=== Selection Result ===");
+                    Log.d(TAG, "Selected " + uxoutsUsed.size() + " UXOuts");
+                    Log.d(TAG, "Total amount: " + sumCoins + " droplets (" + (sumCoins / 1000000.0) + " AIX)");
                     
                     if (uxoutsUsed.isEmpty()) {
                         callback.onErrorDetailed("No valid UXOuts found", 
@@ -231,20 +247,23 @@ public class TransactionSender {
         try {
             // Format UXOuts data: srcTx,address,coins,hours;...
             StringBuilder uxoutsData = new StringBuilder();
+            Log.d(TAG, "=== Building UXOuts Data for JNI ===");
             for (int i = 0; i < uxouts.size(); i++) {
                 if (i > 0) uxoutsData.append(";");
                 UxOut ux = uxouts.get(i);
-                uxoutsData.append(ux.srcTransaction).append(",")
-                          .append(ux.address).append(",")
-                          .append(ux.coins).append(",")
-                          .append(ux.hours);
+                String uxData = ux.srcTransaction + "," + ux.address + "," + ux.coins + "," + ux.hours;
+                uxoutsData.append(uxData);
+                Log.d(TAG, "UXOut[" + i + "] data: " + uxData);
             }
 
-            Log.d(TAG, "=== JNI Complete Transaction Creation ===");
-            Log.d(TAG, "UXOuts: " + uxoutsData.toString());
-            Log.d(TAG, "To: " + toAddress + " Amount: " + amount);
-            Log.d(TAG, "Change: " + changeAddress + " Hours: " + changeHours);
-            Log.d(TAG, "Private key: " + privateKey.substring(0, 16) + "...");
+            Log.d(TAG, "=== Calling Go JNI ===");
+            Log.d(TAG, "uxoutsData length: " + uxoutsData.length());
+            Log.d(TAG, "uxoutsData: " + uxoutsData.toString());
+            Log.d(TAG, "toAddress: " + toAddress);
+            Log.d(TAG, "amount: " + amount);
+            Log.d(TAG, "changeAddress: " + changeAddress);
+            Log.d(TAG, "changeHours: " + changeHours);
+            Log.d(TAG, "privateKey: " + privateKey.substring(0, 16) + "...");
 
             // Call Go to create complete transaction (includes UXOut hash calculation, signing, etc.)
             String result = GoCrypto.createTransaction(
@@ -256,6 +275,20 @@ public class TransactionSender {
                     privateKey
             );
 
+            if (result != null && result.contains("__DEBUG_INFO__")) {
+                String[] parts = result.split("__DEBUG_INFO__", 2);
+                String rawtx = parts[0].trim();
+                String debugInfo = parts.length > 1 ? parts[1] : "";
+                
+                Log.d(TAG, "=== Go JNI Debug Info ===");
+                for (String line : debugInfo.split("\n")) {
+                    Log.d(TAG, line);
+                }
+                Log.d(TAG, "=========================");
+                
+                return rawtx;
+            }
+            
             Log.d(TAG, "JNI result: " + (result != null ? result.substring(0, Math.min(100, result.length())) + "..." : "null"));
             return result;
 
