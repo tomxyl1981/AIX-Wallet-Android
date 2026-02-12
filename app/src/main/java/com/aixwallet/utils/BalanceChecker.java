@@ -84,10 +84,13 @@ public class BalanceChecker {
                 org.json.JSONObject json = new org.json.JSONObject(result);
                 org.json.JSONObject confirmed = json.optJSONObject("confirmed");
                 if (confirmed != null) {
-                    long coins = confirmed.optLong("coins", 0);
-                    double balance = coins / 1000000.0;  // 转换为主单位
+                    long coinsDroplets = confirmed.optLong("coins", 0);
+                    Log.d(TAG, "API coins (droplets): " + coinsDroplets);
+                    double balance = coinsDroplets / 1000000.0;
+                    Log.d(TAG, "Calculated balance (AIX): " + balance);
                     callback.onBalanceReceived(balance);
                 } else {
+                    Log.e(TAG, "No 'confirmed' field in response");
                     callback.onError("Invalid response format");
                 }
             } catch (JSONException e) {
