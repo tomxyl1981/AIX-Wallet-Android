@@ -122,6 +122,7 @@ public class SendAixFragment extends Fragment {
             public void onBalanceReceived(double balance) {
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
+                        Log.d(TAG, "Balance from API: " + balance + " AIX");
                         availableBalance = BigDecimal.valueOf(balance);
                         updateBalanceDisplay();
                     });
@@ -130,11 +131,7 @@ public class SendAixFragment extends Fragment {
 
             @Override
             public void onError(String error) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        tvBalance.setText("Balance: Error");
-                    });
-                }
+                Log.e(TAG, "Balance query error: " + error);
             }
         });
     }
@@ -146,43 +143,24 @@ public class SendAixFragment extends Fragment {
             public void onSuccess(java.util.List<SkycoinApiService.UxOut> uxouts) {
                 if (getActivity() != null) {
                     getActivity().runOnUiThread(() -> {
-                        StringBuilder debug = new StringBuilder();
-                        debug.append("API Response (getOutputs):\n");
-                        debug.append("head_outputs count: ").append(uxouts.size()).append("\n\n");
-
                         BigDecimal totalDroplets = BigDecimal.ZERO;
                         for (SkycoinApiService.UxOut ux : uxouts) {
-                            debug.append("Output:\n");
-                            debug.append("  hash: ").append(ux.hash).append("\n");
-                            debug.append("  owner_address: ").append(ux.address).append("\n");
-                            debug.append("  coins(droplets): ").append(ux.coins).append("\n");
-                            debug.append("  hours: ").append(ux.hours).append("\n");
-                            debug.append("  src_tx: ").append(ux.srcTransaction).append("\n\n");
                             totalDroplets = totalDroplets.add(BigDecimal.valueOf(ux.coins));
                         }
 
                         BigDecimal totalAix = totalDroplets.divide(DROPLETS_PER_COIN, 6, RoundingMode.HALF_UP);
-                        debug.append("Total from UxOuts: ").append(totalDroplets).append(" droplets = ").append(totalAix).append(" AIX\n");
-                        debug.append("Current availableBalance: ").append(availableBalance).append(" AIX\n");
-                        debug.append("availableBalance * 1M: ").append(availableBalance.multiply(DROPLETS_PER_COIN)).append(" droplets\n");
+                        Log.d(TAG, "Total from UxOuts: " + totalAix + " AIX");
 
-                        tvDebugInfo.setText(debug.toString());
-                        tvDebugInfo.setVisibility(View.VISIBLE);
-
-                        // Only update if total from UxOuts is greater than current balance
-                        if (totalDroplets.compareTo(availableBalance.multiply(DROPLETS_PER_COIN)) > 0) {
-                            Log.d(TAG, "Updating balance from UxOuts: " + totalAix + " AIX");
-                            availableBalance = totalAix;
-                            updateBalanceDisplay();
-                        } else {
-                            Log.d(TAG, "Keeping current balance: " + availableBalance + " AIX");
-                        }
+                        // 直接用UxOuts的结果更新余额
+                        availableBalance = totalAix;
+                        updateBalanceDisplay();
                     });
                 }
             }
 
             @Override
             public void onError(String error) {
+                Log.e(TAG, "queryOutputs error: " + error);
             }
         });
     }
