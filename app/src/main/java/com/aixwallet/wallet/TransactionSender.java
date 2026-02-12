@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 public class TransactionSender {
 
     private static final String TAG = "TransactionSender";
-    private static final String GO_SIGN_URL = "http://10.0.2.2:6788/sign";
+    private static final String GO_SIGN_URL = "http://192.168.1.72:6788/sign";
     private static final String INJECT_URL = "http://104.129.182.5:6789/AIX/injectTransaction";
 
     private SkycoinApiService apiService;
