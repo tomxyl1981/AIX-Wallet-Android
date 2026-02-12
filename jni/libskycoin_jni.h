@@ -102,7 +102,6 @@ extern "C" {
 #endif
 
 extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(JNIEnv* env, jobject thiz, jstring uxoutsData, jstring toAddress, jstring amount, jstring changeAddress, jstring changeHours, jstring privateKeyHex);
-extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_hashUxOut(JNIEnv* env, jobject thiz, jstring srcTx, jstring address, jstring coins, jstring hours);
 
 #ifdef __cplusplus
 }

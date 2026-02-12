@@ -32,33 +32,26 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 	uxoutsData C.jstring, toAddress C.jstring, amount C.jstring, changeAddress C.jstring, changeHours C.jstring,
 	privateKeyHex C.jstring) C.jstring {
 
-	debugInfo := "=== Go JNI Transaction Creation ===\n"
-
-	// Parse UXOuts data (format: srcTx,address,coins,hours;...)
+	// Parse UXOuts data (format: uxid,address,coins,hours,srcTx;...)
 	uxoutsStr := C.GoString(C.GetStringUTFChars(env, uxoutsData))
 	C.ReleaseStringUTFChars(env, uxoutsData, C.GetStringUTFChars(env, uxoutsData))
 
-	debugInfo += "Received uxoutsData length: " + strconv.Itoa(len(uxoutsStr)) + "\n"
-
 	uxoutsRaw := strings.Split(uxoutsStr, ";")
-	debugInfo += "Parsing " + strconv.Itoa(len(uxoutsRaw)) + " UXOuts\n"
 
-	// Store API hashes and UXOut data separately
+	// Store API hashes (uxid) and UXOut data
 	apiHashes := make([]cipher.SHA256, 0, len(uxoutsRaw))
 	uxouts := make([]coin.UxOut, 0, len(uxoutsRaw))
 
-	for i, uxRaw := range uxoutsRaw {
+	for _, uxRaw := range uxoutsRaw {
 		parts := strings.Split(uxRaw, ",")
 		if len(parts) != 5 {
-			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid format, got " + strconv.Itoa(len(parts)) + " parts, expected 5)\n"
 			continue
 		}
 
-		// Part[0] is the uxid (UXOut hash) - use this as input hash!
+		// Part[0] is the uxid (UXOut hash)
 		uxidHex := parts[0]
-		uxidBytes, _ := hex.DecodeString(uxidHex)
-		if len(uxidBytes) != 32 {
-			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid uxid length: " + strconv.Itoa(len(uxidBytes)) + ")\n"
+		uxidBytes, err := hex.DecodeString(uxidHex)
+		if err != nil || len(uxidBytes) != 32 {
 			continue
 		}
 		var uxid cipher.SHA256
@@ -70,18 +63,11 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 		coins, _ := strconv.ParseUint(parts[2], 10, 64)
 		hours, _ := strconv.ParseUint(parts[3], 10, 64)
 		srcTx, _ := hex.DecodeString(parts[4])
-		if len(srcTx) != 32 {
-			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid srcTx length: " + strconv.Itoa(len(srcTx)) + ")\n"
-			continue
-		}
-		srcTxShort := parts[4]
-		if len(srcTxShort) > 16 {
-			srcTxShort = srcTxShort[:16]
-		}
-		debugInfo += "UXOut[" + strconv.Itoa(i) + "]: uxid=" + uxidHex + ", addr=" + parts[1] + ", coins=" + parts[2] + ", hours=" + parts[3] + ", srcTx=" + srcTxShort + "...\n"
 
 		var srcTxHash cipher.SHA256
-		copy(srcTxHash[:], srcTx[:32])
+		if len(srcTx) >= 32 {
+			copy(srcTxHash[:], srcTx[:32])
+		}
 
 		uxouts = append(uxouts, coin.UxOut{
 			Body: coin.UxBody{
@@ -122,126 +108,54 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 	copy(seckey[:], privKeyBytes[:32])
 	pubkey := cipher.PubKeyFromSecKey(seckey)
 	walletAddr := cipher.AddressFromPubKey(pubkey)
-	debugInfo += "Wallet address from private key: " + walletAddr.String() + "\n"
 
 	// Calculate total coins and verify UXOut addresses match
 	var totalCoins uint64
+	validCount := 0
 	for i, ux := range uxouts {
-		uxAddr := ux.Body.Address.String()
-		walletAddrStr := walletAddr.String()
-		debugInfo += "Checking UXOut[" + strconv.Itoa(i) + "]: uxAddr=" + uxAddr + ", walletAddr=" + walletAddrStr + "\n"
 		if ux.Body.Address != walletAddr {
-			// Return error if UXOut address doesn't match
-			errorMsg := "ERROR: UXOut[" + strconv.Itoa(i) + "] address " + uxAddr + " doesn't match wallet address " + walletAddrStr + "\n\nDebug Info:\n" + debugInfo
-			return C.NewStringUTF(env, C.CString(errorMsg))
+			continue
 		}
 		totalCoins += ux.Body.Coins
+		validCount++
+		// Move valid hash to correct position
+		apiHashes[validCount-1] = apiHashes[i]
 	}
-	debugInfo += "Total coins: " + strconv.FormatUint(totalCoins, 10) + "\n"
+
+	// Truncate apiHashes to valid count
+	apiHashes = apiHashes[:validCount]
+
 	changeCoins := totalCoins - amountVal
-	debugInfo += "Change coins: " + strconv.FormatUint(changeCoins, 10) + "\n"
 
 	// Create transaction
-	debugInfo += "Creating transaction...\n"
 	txn := &coin.Transaction{}
 
-	// Add inputs (use API provided hashes directly! Don't recalculate)
+	// Add inputs (use API provided uxid directly!)
 	seckeys := make([]cipher.SecKey, len(apiHashes))
-	for i, apiHash := range apiHashes {
-		apiHashHex := hex.EncodeToString(apiHash[:])
-		debugInfo += "Adding input[" + strconv.Itoa(i) + "]: Using API hash=" + apiHashHex + "\n"
-		txn.PushInput(apiHash)
+	for i, uxid := range apiHashes {
+		txn.PushInput(uxid)
 		seckeys[i] = seckey
 	}
-	debugInfo += "Total inputs: " + strconv.Itoa(len(txn.In)) + "\n"
 
 	// Add output to destination
-	debugInfo += "Adding output to: " + toAddrStr + " amount=" + amountStr + " hours=0\n"
 	txn.PushOutput(toAddr, amountVal, 0)
 
 	// Add change output if needed
 	if changeCoins > 0 {
-		debugInfo += "Adding change output to: " + changeAddrStr + " amount=" + strconv.FormatUint(changeCoins, 10) + " hours=" + changeHoursStr + "\n"
 		txn.PushOutput(changeAddr, changeCoins, changeHoursVal)
 	}
-	debugInfo += "Total outputs: " + strconv.Itoa(len(txn.Out)) + "\n"
-
-	// Calculate inner hash before signing
-	innerHash := txn.HashInner()
-	debugInfo += "Inner hash: " + hex.EncodeToString(innerHash[:]) + "\n"
 
 	// Sign inputs
-	debugInfo += "Signing inputs...\n"
 	txn.SignInputs(seckeys)
-	debugInfo += "Signatures created: " + strconv.Itoa(len(txn.Sigs)) + "\n"
-	for i, sig := range txn.Sigs {
-		sigHex := hex.EncodeToString(sig[:])
-		debugInfo += "Sig[" + strconv.Itoa(i) + "]: " + sigHex[:16] + "... (len=" + strconv.Itoa(len(sig)) + ")\n"
-	}
 
 	// Update header
-	debugInfo += "Updating header...\n"
 	txn.UpdateHeader()
-	debugInfo += "Transaction Length: " + strconv.FormatUint(uint64(txn.Length), 10) + "\n"
-	debugInfo += "Transaction Type: " + strconv.Itoa(int(txn.Type)) + "\n"
 
 	// Serialize
-	debugInfo += "Serializing transaction...\n"
 	serialized := txn.Serialize()
-	debugInfo += "Serialized length: " + strconv.Itoa(len(serialized)) + "\n"
 	result := hex.EncodeToString(serialized)
-	debugInfo += "Serialized hex (first 100): " + result[:min(100, len(result))] + "...\n"
-	debugInfo += "=== Transaction Creation Complete ===\n"
-
-	// Return both result and debug info (separated by marker)
-	fullResult := result + "\n__DEBUG_INFO__\n" + debugInfo
-	return C.NewStringUTF(env, C.CString(fullResult))
-}
-
-//export Java_com_aixwallet_crypto_skycoin_GoCrypto_hashUxOut
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_hashUxOut(env *C.JNIEnv, thiz C.jobject,
-	srcTx C.jstring, address C.jstring, coins C.jstring, hours C.jstring) C.jstring {
-
-	srcTxStr := C.GoString(C.GetStringUTFChars(env, srcTx))
-	C.ReleaseStringUTFChars(env, srcTx, C.GetStringUTFChars(env, srcTx))
-
-	addrStr := C.GoString(C.GetStringUTFChars(env, address))
-	C.ReleaseStringUTFChars(env, address, C.GetStringUTFChars(env, address))
-
-	coinsStr := C.GoString(C.GetStringUTFChars(env, coins))
-	C.ReleaseStringUTFChars(env, coins, C.GetStringUTFChars(env, coins))
-
-	hoursStr := C.GoString(C.GetStringUTFChars(env, hours))
-	C.ReleaseStringUTFChars(env, hours, C.GetStringUTFChars(env, hours))
-
-	srcTxBytes, _ := hex.DecodeString(srcTxStr)
-	addr, _ := cipher.DecodeBase58Address(addrStr)
-	coinsVal, _ := strconv.ParseUint(coinsStr, 10, 64)
-	hoursVal, _ := strconv.ParseUint(hoursStr, 10, 64)
-
-	var srcTxHash cipher.SHA256
-	copy(srcTxHash[:], srcTxBytes[:32])
-
-	ux := coin.UxOut{
-		Body: coin.UxBody{
-			SrcTransaction: srcTxHash,
-			Address:        addr,
-			Coins:          coinsVal,
-			Hours:          hoursVal,
-		},
-	}
-
-	hash := ux.Hash()
-	result := hex.EncodeToString(hash[:])
 
 	return C.NewStringUTF(env, C.CString(result))
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
 }
 
 func main() {}
