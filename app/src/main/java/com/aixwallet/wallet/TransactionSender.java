@@ -38,6 +38,7 @@ public class TransactionSender {
     }
 
     public TransactionSender(WalletManager walletManager) {
+        this.walletManager = walletManager;
         this.apiService = new SkycoinApiService();
         this.httpClient = new OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
