@@ -158,16 +158,24 @@ public class TransactionSender {
                         new java.util.ArrayList<>();
                     
                     for (UxOut ux : uxoutsUsed) {
+                        // 修复：确保UXOut ID正确传递
+                        String uxid = ux.hash;
+                        if (uxid == null || uxid.isEmpty()) {
+                            // 如果ux.hash为空，使用计算的哈希值
+                            uxid = ux.hashHex();
+                            Log.w(TAG, "UXOut hash is empty, using calculated hash: " + uxid);
+                        }
+                        
                         com.aixwallet.utils.TransactionUtils.StandardUxOut standardUx = 
                             new com.aixwallet.utils.TransactionUtils.StandardUxOut(
-                                ux.hash,           // UXOut哈希（关键！）
+                                uxid,              // 修复：确保UXOut ID不为空
                                 ux.address,
                                 ux.coins,
                                 ux.hours,
                                 ux.srcTransaction
                             );
                         standardInputs.add(standardUx);
-                        Log.d(TAG, "Added UXOut: " + ux.hash + " (" + ux.coins + " droplets)");
+                        Log.d(TAG, "Added UXOut: " + uxid + " (" + ux.coins + " droplets)");
                     }
                     
                     if (standardInputs.isEmpty()) {

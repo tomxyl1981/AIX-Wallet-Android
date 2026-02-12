@@ -124,18 +124,19 @@ public class TransactionUtils {
             
             // 验证UXOut数据完整性
             long totalCoins = 0;
-            for (StandardUxOut ux : inputs) {
+            for (int i = 0; i < inputs.size(); i++) {
+                StandardUxOut ux = inputs.get(i);
                 if (ux.uxid == null || ux.uxid.isEmpty()) {
-                    result.addError("UXOut ID is required");
+                    result.addError("UXOut[" + i + "] ID is required (got: '" + ux.uxid + "')");
                 }
                 if (ux.address == null || ux.address.isEmpty()) {
-                    result.addError("UXOut address is required");
+                    result.addError("UXOut[" + i + "] address is required");
                 }
                 if (ux.coins <= 0) {
-                    result.addError("UXOut coins must be positive");
+                    result.addError("UXOut[" + i + "] coins must be positive, got: " + ux.coins);
                 }
                 if (ux.srcTransaction == null || ux.srcTransaction.isEmpty()) {
-                    result.addError("Source transaction hash is required");
+                    result.addError("UXOut[" + i + "] source transaction hash is required");
                 }
                 totalCoins += ux.coins;
             }
