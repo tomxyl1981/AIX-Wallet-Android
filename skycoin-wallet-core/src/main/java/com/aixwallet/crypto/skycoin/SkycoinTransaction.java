@@ -119,9 +119,10 @@ public class SkycoinTransaction {
         byte[] innerHashBytes = tx.hashInner();
         tx.innerHash = bytesToHex(innerHashBytes);
 
-        for (int i = 0; i < uxouts.size(); i++) {
-            byte[] uxHashBytes = uxouts.get(i).hashBytes();
-            byte[] hashToSign = addSHA256(innerHashBytes, uxHashBytes);
+        for (int i = 0; i < tx.inputs.size(); i++) {
+            // Use input hash (same as Go: cipher.AddSHA256(innerHash, txn.In[i]))
+            byte[] inputHashBytes = hexToBytes(tx.inputs.get(i));
+            byte[] hashToSign = addSHA256(innerHashBytes, inputHashBytes);
             String signature = signHash(hashToSign, privateKey);
             tx.sigs.add(signature);
         }
