@@ -8,6 +8,7 @@ ExpectedAddress: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
 Address: MATCH ✓
 
 === UX BODY ===
+SendFromAddress: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
 SrcTransaction: 0200000001ae23ea8cb84a170d27e325b08363af3b8674530e00e1f505000000
 Address: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
 Coins: 100000000000
@@ -27,5 +28,5 @@ CombinedBytes: 010000000c93ce94423824ccf9d48a05cfc6f9372982c1ec5abfeb538f431efee
 
 === SIGNED TRANSACTION ===
 Signatures: 1
-Sig[0]: f650a0e2039b20693c79ddcae42d9c7e2dbb613d07407017436e0c249e37731c19c269bbfccee8120f03653a8e0a1d55035a3edbdd767fd32feb0da64b646d1a00
+Sig[0]: e55305fea42992b8038de5f5ed0990a1c3b2e3e1de19b56d3c0746c99db45075579f2a4be0ac827c311c112b825dd24807082c5d05202ca5e154c5447eee292e00
 HashToSign: b744606cfb4bf68b6eb73fb9c575e2d98d86e970572d72c08963f48e900558b3

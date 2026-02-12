@@ -9,7 +9,9 @@ import org.json.JSONObject;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import okhttp3.Call;
@@ -55,11 +57,12 @@ public class SkycoinApiService {
 
         public static UxOut fromJson(JSONObject json) {
             UxOut ux = new UxOut();
-            ux.hash = json.optString("uxid", "");
-            ux.address = json.optString("owner_address", json.optString("address", ""));
+            // 修复：API返回的字段名是"hash"而不是"uxid"
+            ux.hash = json.optString("hash", "");
+            ux.address = json.optString("address", "");
             ux.coins = parseCoins(json.optString("coins", "0"));
             ux.hours = json.optLong("calculated_hours", json.optLong("hours", 0));
-            ux.srcTransaction = json.optString("src_tx", json.optString("src_transaction", ""));
+            ux.srcTransaction = json.optString("src_tx", "");
             return ux;
         }
 
@@ -116,14 +119,12 @@ public class SkycoinApiService {
 
     public void getUxOuts(String address, UxOutsCallback callback) {
         try {
-            JSONObject jsonBody = new JSONObject();
-            jsonBody.put("addrs", new String[]{address});
-
-            RequestBody body = RequestBody.create(jsonBody.toString(), MediaType.parse("application/json"));
+            // 使用GET方法和查询参数，这是API支持的按地址过滤方式
+            String url = "http://104.129.182.5:6789/AIX/getOutputs?addrs=" + address;
 
             Request request = new Request.Builder()
-                    .url("http://104.129.182.5:6789/AIX/getOutputs")
-                    .post(body)
+                    .url(url)
+                    .get()  // 使用GET方法
                     .build();
 
             httpClient.newCall(request).enqueue(new Callback() {
@@ -138,16 +139,18 @@ public class SkycoinApiService {
                 @Override
                 public void onResponse(Call call, Response response) throws IOException {
                     try {
-                        String body = response.body().string();
+                        String responseBody = response.body().string();
                         if (response.isSuccessful()) {
-                            List<UxOut> uxouts = parseUxOuts(body);
+                            // 解析UTXO响应（现在应该只包含指定地址的UTXO）
+                            List<UxOut> uxouts = parseUxOutsDirectArray(responseBody);
+                            Log.d(TAG, "API Service - Got " + uxouts.size() + " UTXOs for address " + address);
                             if (callback != null) {
                                 callback.onSuccess(uxouts);
                             }
                         } else {
-                            Log.e(TAG, "API error: " + body);
+                            Log.e(TAG, "API error: " + responseBody);
                             if (callback != null) {
-                                callback.onError("API error: " + body);
+                                callback.onError("API error: " + responseBody);
                             }
                         }
                     } catch (Exception e) {
@@ -165,29 +168,25 @@ public class SkycoinApiService {
             }
         }
     }
-
-    private List<UxOut> parseUxOuts(String responseBody) {
+    
+    private List<UxOut> parseUxOutsDirectArray(String responseBody) {
         List<UxOut> uxouts = new ArrayList<>();
+        
         try {
-            JSONArray array = new JSONArray(responseBody);
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject output = array.getJSONObject(i);
-                uxouts.add(UxOut.fromJson(output));
+            JSONArray directArray = new JSONArray(responseBody);
+            Log.d(TAG, "Parsing direct array format with " + directArray.length() + " items");
+            for (int i = 0; i < directArray.length(); i++) {
+                JSONObject output = directArray.getJSONObject(i);
+                UxOut uxout = UxOut.fromJson(output);
+                uxouts.add(uxout);
+                Log.d(TAG, "API Service - Added UTXO: " + uxout.hash + " (" + uxout.coins + " coins) for address " + uxout.address);
             }
-        } catch (Exception e1) {
-            try {
-                JSONObject json = new JSONObject(responseBody);
-                JSONArray headOutputs = json.optJSONArray("head_outputs");
-                if (headOutputs != null) {
-                    for (int i = 0; i < headOutputs.length(); i++) {
-                        JSONObject output = headOutputs.getJSONObject(i);
-                        uxouts.add(UxOut.fromJson(output));
-                    }
-                }
-            } catch (Exception e2) {
-                Log.e(TAG, "Failed to parse outputs JSON", e2);
-            }
+            Log.d(TAG, "Parsed " + uxouts.size() + " UTXOs from direct array format");
+            return uxouts;
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to parse UTXO response: " + e.getMessage(), e);
         }
+        
         return uxouts;
     }
 

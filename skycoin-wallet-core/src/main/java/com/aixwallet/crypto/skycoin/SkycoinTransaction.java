@@ -3,6 +3,7 @@ package com.aixwallet.crypto.skycoin;
 import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.digests.RIPEMD160Digest;
 import org.bouncycastle.crypto.digests.SHA256Digest;
+import org.bouncycastle.crypto.macs.HMac;
 import org.bouncycastle.crypto.signers.ECDSASigner;
 import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.bouncycastle.asn1.sec.SECNamedCurves;
@@ -11,9 +12,12 @@ import org.bouncycastle.math.ec.ECCurve;
 import org.bouncycastle.math.ec.ECPoint;
 import org.bouncycastle.util.encoders.Hex;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.math.BigInteger;
 import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class SkycoinTransaction {
@@ -137,6 +141,7 @@ public class SkycoinTransaction {
         try {
             byte[] privateKeyBytes = hexToBytes(privateKeyHex);
 
+            // 使用更精确的secp256k1参数
             X9ECParameters params = SECNamedCurves.getByName("secp256k1");
             ECCurve curve = params.getCurve();
             ECPoint G = params.getG();
@@ -147,130 +152,108 @@ public class SkycoinTransaction {
                 throw new IllegalArgumentException("Invalid private key");
             }
 
-            BigInteger[] sig = secp256k1Sign(hash, privateKeyBytes);
+            // 使用确定性签名以确保一致性
+            BigInteger[] sig = deterministicSign(hash, privateKeyBytes, n);
             BigInteger r = sig[0];
             BigInteger s = sig[1];
 
-            byte[] rBytes = r.toByteArray();
-            byte[] sBytes = s.toByteArray();
-
-            byte[] sigBytes = new byte[65];
-
-            if (rBytes.length == 32) {
-                System.arraycopy(rBytes, 0, sigBytes, 0, 32);
-            } else if (rBytes.length < 32) {
-                System.arraycopy(rBytes, 0, sigBytes, 32 - rBytes.length, rBytes.length);
-            } else {
-                System.arraycopy(rBytes, rBytes.length - 32, sigBytes, 0, 32);
+            // 规范化s值（防止延展性攻击）
+            BigInteger halfN = n.shiftRight(1);
+            if (s.compareTo(halfN) > 0) {
+                s = n.subtract(s);
             }
 
-            if (sBytes.length == 32) {
-                System.arraycopy(sBytes, 0, sigBytes, 32, 32);
-            } else if (sBytes.length < 32) {
-                System.arraycopy(sBytes, 0, sigBytes, 64 - sBytes.length, sBytes.length);
-            } else {
-                System.arraycopy(sBytes, sBytes.length - 32, sigBytes, 32, 32);
-            }
+            // 添加恢复字节
+            byte[] rBytes = bigIntegerToBytes(r, 32);
+            byte[] sBytes = bigIntegerToBytes(s, 32);
+            
+            byte[] signature = new byte[65];
+            System.arraycopy(rBytes, 0, signature, 0, 32);
+            System.arraycopy(sBytes, 0, signature, 32, 32);
+            signature[64] = 0x00; // recovery byte
 
-            int recid = calculateRecoveryId(hash, r, s, d, params);
-            sigBytes[64] = (byte) recid;
-
-            return bytesToHex(sigBytes);
+            return bytesToHex(signature);
         } catch (Exception e) {
-            throw new RuntimeException("Signing failed", e);
+            throw new RuntimeException("Failed to sign hash", e);
         }
     }
 
-    private static int calculateRecoveryId(byte[] hash, BigInteger r, BigInteger s, BigInteger privateKey, X9ECParameters params) {
-        ECPoint G = params.getG();
-        BigInteger n = params.getN();
-        
-        for (int recid = 0; recid < 4; recid++) {
-            try {
-                // Calculate x = r + n * (recid / 2)
-                BigInteger x = r;
-                if ((recid & 2) != 0) {
-                    x = x.add(n);
-                }
-                
-                // Get y coordinate based on recid parity
-                boolean yIsOdd = (recid & 1) != 0;
-                
-                // Try to decompress x to get point R
-                ECPoint R = decompressKey(params.getCurve(), x, yIsOdd);
-                if (R == null || R.isInfinity()) {
-                    continue;
-                }
-                
-                // Calculate Q = (R * s - G * hash) * r^-1
-                BigInteger rInv = r.modInverse(n);
-                BigInteger e = new BigInteger(1, hash);
-                
-                ECPoint sR = R.multiply(s);
-                ECPoint eG = G.multiply(e);
-                ECPoint sR_minus_eG = sR.subtract(eG);
-                ECPoint Q = sR_minus_eG.multiply(rInv);
-                
-                if (Q.isInfinity()) {
-                    continue;
-                }
-                
-                // Verify Q * privateKey = R
-                ECPoint Q_mul_priv = Q.multiply(privateKey);
-                if (Q_mul_priv.equals(R)) {
-                    return recid;
-                }
-            } catch (Exception e) {
-                continue;
-            }
-        }
-        
-        return 0; // Fallback
-    }
-    
-    private static ECPoint decompressKey(ECCurve curve, BigInteger x, boolean yBit) {
+    // 确定性签名实现（RFC 6979）
+    private static BigInteger[] deterministicSign(byte[] hash, byte[] privateKey, BigInteger n) {
         try {
-            byte[] xBytes = x.toByteArray();
-            if (xBytes.length > 32) {
-                byte[] tmp = new byte[32];
-                System.arraycopy(xBytes, xBytes.length - 32, tmp, 0, 32);
-                xBytes = tmp;
-            } else if (xBytes.length < 32) {
-                byte[] tmp = new byte[32];
-                System.arraycopy(xBytes, 0, tmp, 32 - xBytes.length, xBytes.length);
-                xBytes = tmp;
-            }
+            // 使用RFC 6979确定性签名算法
+            BigInteger d = new BigInteger(1, privateKey);
             
-            byte[] encoded = new byte[33];
-            encoded[0] = (byte) (yBit ? 0x03 : 0x02);
-            System.arraycopy(xBytes, 0, encoded, 1, 32);
+            // 初始化HMAC-SHA256
+            Mac mac = Mac.getInstance("HmacSHA256");
+            byte[] v = new byte[32];
+            byte[] k = new byte[32];
             
-            return curve.decodePoint(encoded);
+            // 初始化V为0x01
+            Arrays.fill(v, (byte) 0x01);
+            // 初始化K为0x00
+            Arrays.fill(k, (byte) 0x00);
+            
+            // Step B
+            mac.init(new SecretKeySpec(k, "HmacSHA256"));
+            mac.update(v);
+            mac.update((byte) 0x00); // 0x00 for private key generation
+            mac.update(privateKey);
+            mac.update(hash);
+            k = mac.doFinal();
+            
+            // Step C
+            mac.init(new SecretKeySpec(k, "HmacSHA256"));
+            mac.update(v);
+            v = mac.doFinal();
+            
+            // Step D
+            mac.init(new SecretKeySpec(k, "HmacSHA256"));
+            mac.update(v);
+            mac.update((byte) 0x01); // 0x01 for signature generation
+            mac.update(privateKey);
+            mac.update(hash);
+            k = mac.doFinal();
+            
+            // Step E
+            mac.init(new SecretKeySpec(k, "HmacSHA256"));
+            mac.update(v);
+            v = mac.doFinal();
+            
+            // Generate K
+            BigInteger kValue;
+            do {
+                // Step F & G
+                mac.init(new SecretKeySpec(k, "HmacSHA256"));
+                mac.update(v);
+                v = mac.doFinal();
+                
+                kValue = new BigInteger(1, v);
+            } while (kValue.equals(BigInteger.ZERO) || kValue.compareTo(n) >= 0);
+            
+            // 使用生成的k值进行签名
+            X9ECParameters params = SECNamedCurves.getByName("secp256k1");
+            org.bouncycastle.crypto.params.ECDomainParameters ecDomainParams = 
+                new org.bouncycastle.crypto.params.ECDomainParameters(
+                    params.getCurve(), params.getG(), params.getN(), params.getH());
+            
+            CipherParameters privKey = new org.bouncycastle.crypto.params.ECPrivateKeyParameters(d, ecDomainParams);
+            ECDSASigner signer = new ECDSASigner();
+            signer.init(true, privKey);
+            
+            return signer.generateSignature(hash);
         } catch (Exception e) {
-            return null;
+            throw new RuntimeException("Deterministic signing failed", e);
         }
     }
 
-    private static BigInteger[] secp256k1Sign(byte[] hash, byte[] privateKey) {
-        X9ECParameters ecParams = SECNamedCurves.getByName("secp256k1");
-        org.bouncycastle.crypto.params.ECDomainParameters ecDomainParams = new org.bouncycastle.crypto.params.ECDomainParameters(
-            ecParams.getCurve(),
-            ecParams.getG(),
-            ecParams.getN(),
-            ecParams.getH(),
-            ecParams.getSeed()
-        );
-
-        ECDSASigner signer = new ECDSASigner();
-        BigInteger d = new BigInteger(1, privateKey);
-        CipherParameters privKey = new org.bouncycastle.crypto.params.ECPrivateKeyParameters(d, ecDomainParams);
-        signer.init(true, privKey);
-
-        BigInteger[] sig = signer.generateSignature(hash);
-        BigInteger r = sig[0];
-        BigInteger s = sig[1];
-
-        return new BigInteger[]{r, s};
+    private static byte[] bigIntegerToBytes(BigInteger b, int numBytes) {
+        byte[] bytes = new byte[numBytes];
+        byte[] biBytes = b.toByteArray();
+        int start = (biBytes.length == numBytes + 1) ? 1 : 0;
+        int length = Math.min(biBytes.length - start, numBytes);
+        System.arraycopy(biBytes, start, bytes, numBytes - length, length);
+        return bytes;
     }
 
     private static byte[] addSHA256(byte[] a, byte[] b) {

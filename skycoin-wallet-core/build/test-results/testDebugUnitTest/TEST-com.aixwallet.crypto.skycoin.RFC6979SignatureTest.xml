@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.aixwallet.crypto.skycoin.RFC6979SignatureTest" tests="2" skipped="0" failures="1" errors="0" timestamp="2026-02-12T17:53:03" hostname="xiaoyao-2.local" time="0.12">
+  <properties/>
+  <testcase name="testRFC6979Signature" classname="com.aixwallet.crypto.skycoin.RFC6979SignatureTest" time="0.118">
+    <failure message="org.junit.ComparisonFailure: Deterministic signatures should be identical expected:&lt;[61bee9df9da9720a16c959418e1bdf3b1a8720d0b6d1c24dfb591953df90e8b05e30aa183395b53ae8b1a2f6a720c27ae34c4cceb08c46df0e74acf3307a0211]00&gt; but was:&lt;[f640bb816fdafaddb27a20cbda19146d73814ccf1dc8d6ce87f8de6e41ed39906bbf28c55e8a2e7d0c1bb95581c367d5f07b8e3afec4bc04515e1e240b9c78fc]00&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: Deterministic signatures should be identical expected:&lt;[61bee9df9da9720a16c959418e1bdf3b1a8720d0b6d1c24dfb591953df90e8b05e30aa183395b53ae8b1a2f6a720c27ae34c4cceb08c46df0e74acf3307a0211]00&gt; but was:&lt;[f640bb816fdafaddb27a20cbda19146d73814ccf1dc8d6ce87f8de6e41ed39906bbf28c55e8a2e7d0c1bb95581c367d5f07b8e3afec4bc04515e1e240b9c78fc]00&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at com.aixwallet.crypto.skycoin.RFC6979SignatureTest.testRFC6979Signature(RFC6979SignatureTest.java:34)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestClassExecutor.runTestClass(JUnitTestClassExecutor.java:112)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestClassExecutor.execute(JUnitTestClassExecutor.java:58)
+	at org.gradle.api.internal.tasks.testing.junit.JUnitTestClassExecutor.execute(JUnitTestClassExecutor.java:40)
+	at org.gradle.api.internal.tasks.testing.junit.AbstractJUnitTestClassProcessor.processTestClass(AbstractJUnitTestClassProcessor.java:54)
+	at org.gradle.api.internal.tasks.testing.SuiteTestClassProcessor.processTestClass(SuiteTestClassProcessor.java:53)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:36)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:24)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:92)
+	at jdk.proxy1/jdk.proxy1.$Proxy4.processTestClass(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$2.run(TestWorker.java:183)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:132)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:121)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:71)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+</failure>
+  </testcase>
+  <testcase name="testSignatureWithRealTransactionData" classname="com.aixwallet.crypto.skycoin.RFC6979SignatureTest" time="0.002"/>
+  <system-out><![CDATA[========================================
+RFC 6979 Deterministic Signature Test
+========================================
+Private key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+Test hash: 0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20
+Generated signature: 61bee9df9da9720a16c959418e1bdf3b1a8720d0b6d1c24dfb591953df90e8b05e30aa183395b53ae8b1a2f6a720c27ae34c4cceb08c46df0e74acf3307a021100
+Signature length: 65 bytes
+Recovery byte: 00
+========================================
+Real Transaction Data Signature Test
+========================================
+Private key: af56c673edb463eba0b64eaf273bf53cd17819caa106179eb62c702946a2c229
+Real transaction hash: a98964a93432458fd183e7aa58295ed67116f4aaf556ed8791cf18aa7466f0ce
+Generated signature: 25df0225f4ec10ab8ad7162c4fd562d0a7fb1291a69624f08226e0368d5fe01143e4efdeedd7339325892a03550b33fff011f0b14c75b59f3323fb286aa1881900
+Signature length: 65 bytes
+✅ Real transaction signature generated successfully
+========================================
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

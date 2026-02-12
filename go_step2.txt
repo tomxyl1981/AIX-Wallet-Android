@@ -8,6 +8,7 @@ ExpectedAddress: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
 Address: MATCH ✓
 
 === UX BODY ===
+SendFromAddress: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
 SrcTransaction: 0200000001ae23ea8cb84a170d27e325b08363af3b8674530e00e1f505000000
 Address: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2
 Coins: 100000000000

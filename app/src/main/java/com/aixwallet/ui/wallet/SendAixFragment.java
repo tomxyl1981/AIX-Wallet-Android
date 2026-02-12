@@ -46,16 +46,10 @@ public class SendAixFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_send_aix, container, false);
-
-        initViews(view);
-        loadWalletData();
-
-        return view;
-    }
-
-    private void initViews(View view) {
+        
+        // Initialize views
         tvSendFrom = view.findViewById(R.id.tv_send_from);
         etSendTo = view.findViewById(R.id.et_send_to);
         etAmount = view.findViewById(R.id.et_amount);
@@ -65,7 +59,7 @@ public class SendAixFragment extends Fragment {
         ImageButton btnScanQr = view.findViewById(R.id.btn_scan_qr);
 
         walletManager = new WalletManager(requireContext());
-        transactionSender = new TransactionSender();
+        transactionSender = new TransactionSender(walletManager, requireContext());
 
         btnScanQr.setOnClickListener(v -> showQrScanner());
 
@@ -83,6 +77,20 @@ public class SendAixFragment extends Fragment {
         });
 
         btnSendTx.setOnClickListener(v -> sendTransaction());
+        
+        return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // Load wallet data after views are created
+        loadWalletData();
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
     }
 
     private void showQrScanner() {
@@ -210,91 +218,78 @@ public class SendAixFragment extends Fragment {
 
     private void sendTransaction() {
         if (isSending) return;
-
+        
         String toAddress = etSendTo.getText().toString().trim();
         String amountStr = etAmount.getText().toString().trim();
-
+        
         if (toAddress.isEmpty()) {
-            Toast.makeText(getContext(), "Please enter recipient address", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Please enter recipient address", Toast.LENGTH_SHORT).show();
             return;
         }
-
+        
         if (amountStr.isEmpty()) {
-            Toast.makeText(getContext(), "Please enter amount", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Please enter amount", Toast.LENGTH_SHORT).show();
             return;
         }
+        
+        try {
+            BigDecimal amount = new BigDecimal(amountStr);
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                Toast.makeText(requireContext(), "Amount must be positive", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            
+            if (amount.compareTo(availableBalance) > 0) {
+                Toast.makeText(requireContext(), "Insufficient balance", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            
+            // Convert to droplets (smallest unit)
+            long amountInDroplets = amount.multiply(DROPLETS_PER_COIN).longValue();
+            String fromAddress = walletManager.getCurrentWallet().getAddress();
+            
+            isSending = true;
+            btnSendTx.setEnabled(false);
+            btnSendTx.setText("Sending...");
+            
+            transactionSender.sendTransaction(fromAddress, toAddress, amountInDroplets, 
+                new TransactionSender.TransactionCallback() {
+                    @Override
+                    public void onProgress(String message) {
+                        requireActivity().runOnUiThread(() -> {
+                            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                        });
+                    }
 
-        if (walletManager.getCurrentWallet() == null) {
-            Toast.makeText(getContext(), "No wallet loaded", Toast.LENGTH_SHORT).show();
-            return;
+                    @Override
+                    public void onSuccess(String txid) {
+                        requireActivity().runOnUiThread(() -> {
+                            isSending = false;
+                            btnSendTx.setEnabled(true);
+                            btnSendTx.setText("Send AIX");
+                            Toast.makeText(requireContext(), "Transaction sent successfully! TXID: " + txid, 
+                                         Toast.LENGTH_LONG).show();
+                            // Clear inputs
+                            etAmount.setText("");
+                            etSendTo.setText("");
+                        });
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        requireActivity().runOnUiThread(() -> {
+                            isSending = false;
+                            btnSendTx.setEnabled(true);
+                            btnSendTx.setText("Send AIX");
+                            Toast.makeText(requireContext(), "Transaction failed: " + error, 
+                                         Toast.LENGTH_LONG).show();
+                        });
+                    }
+                });
+                
+        } catch (NumberFormatException e) {
+            Toast.makeText(requireContext(), "Invalid amount format", Toast.LENGTH_SHORT).show();
         }
-
-        BigDecimal amount = new BigDecimal(amountStr);
-        if (amount.compareTo(BigDecimal.ZERO) <= 0 || amount.compareTo(availableBalance) > 0) {
-            Toast.makeText(getContext(), "Invalid amount", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        isSending = true;
-        btnSendTx.setEnabled(false);
-        btnSendTx.setText("Sending...");
-
-        transactionSender.sendAix(toAddress, amount.doubleValue(), "", walletManager, new TransactionSender.SendCallback() {
-            @Override
-            public void onSuccess(String txid) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        isSending = false;
-                        btnSendTx.setEnabled(true);
-                        btnSendTx.setText("Send");
-                        Toast.makeText(getContext(), "Transaction sent!\nTxID: " + txid, Toast.LENGTH_LONG).show();
-                        navigateBack();
-                    });
-                }
-            }
-
-            @Override
-            public void onError(String error) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        isSending = false;
-                        btnSendTx.setEnabled(true);
-                        btnSendTx.setText("Send");
-                        Toast.makeText(getContext(), "Failed: " + error, Toast.LENGTH_LONG).show();
-                    });
-                }
-            }
-
-            @Override
-            public void onErrorDetailed(String error, String debugInfo) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> {
-                        isSending = false;
-                        btnSendTx.setEnabled(true);
-                        btnSendTx.setText("Send");
-                        // Show detailed error below the button
-                        android.util.Log.e("SendAix", "Error: " + error);
-                        android.util.Log.e("SendAix", "Debug: " + debugInfo);
-                        
-                        // Update error text view if exists
-                        android.widget.TextView tvError = getView().findViewById(R.id.tv_error);
-                        if (tvError != null) {
-                            tvError.setText("Error: " + error + "\n\nDebug Info:\n" + debugInfo);
-                            tvError.setVisibility(android.view.View.VISIBLE);
-                        }
-                        
-                        Toast.makeText(getContext(), "Failed: " + error + "\n(See details below)", Toast.LENGTH_LONG).show();
-                    });
-                }
-            }
-
-            @Override
-            public void onProgress(String status) {
-                if (getActivity() != null) {
-                    getActivity().runOnUiThread(() -> btnSendTx.setText(status));
-                }
-            }
-        });
     }
 
     private void navigateBack() {
