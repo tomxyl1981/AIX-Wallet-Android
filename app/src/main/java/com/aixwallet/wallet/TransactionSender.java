@@ -98,12 +98,12 @@ public class TransactionSender {
                     signRequest.put("private_key", privateKey);
                     Log.d(TAG, "Private key length: " + privateKey.length());
                     Log.d(TAG, "Private key first 8 chars: " + privateKey.substring(0, Math.min(8, privateKey.length())));
-                    signRequest.put("to_address", toAddress);
-                    signRequest.put("amount", amountInDroplets);
-                    signRequest.put("hours", 0);
 
+                    // 只选择足够的UxOut来支付金额
+                    long neededCoins = amountInDroplets;
                     JSONArray uxArray = new JSONArray();
                     for (UxOut ux : uxouts) {
+                        if (neededCoins <= 0) break;
                         JSONObject uxObj = new JSONObject();
                         uxObj.put("hash", ux.hash);
                         uxObj.put("src_tx", ux.srcTransaction);
@@ -111,8 +111,10 @@ public class TransactionSender {
                         uxObj.put("coins", String.valueOf(ux.coins));
                         uxObj.put("hours", ux.hours);
                         uxArray.put(uxObj);
+                        neededCoins -= ux.coins;
                     }
                     signRequest.put("uxouts", uxArray);
+                    Log.d(TAG, "Sending " + uxArray.length() + " UxOuts to Go service");
 
                     RequestBody body = RequestBody.create(
                             signRequest.toString(),
