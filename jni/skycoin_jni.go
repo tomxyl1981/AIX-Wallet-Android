@@ -3,8 +3,12 @@ package main
 import "C"
 import (
 	"encoding/hex"
+	"strconv"
+	"strings"
 
 	"github.com/skycoin/skycoin/cipher"
+	"github.com/skycoin/skycoin/cipher/encoder"
+	"github.com/skycoin/skycoin/coin"
 )
 
 //export SerializeTransaction
@@ -14,7 +18,68 @@ func SerializeTransaction(
 	inputsData *C.char,
 	outputsData *C.char,
 ) *C.char {
-	return C.CString("TODO")
+	// Parse inner hash
+	innerHashBytes, err := hex.DecodeString(C.GoString(innerHashHex))
+	if err != nil {
+		return C.CString("")
+	}
+	var innerHash cipher.SHA256
+	copy(innerHash[:], innerHashBytes[:32])
+
+	// Parse signatures (comma-separated hex strings)
+	sigsHex := strings.Split(C.GoString(sigsData), ",")
+	sigs := make([]cipher.Sig, len(sigsHex))
+	for i, sigHex := range sigsHex {
+		sigBytes, _ := hex.DecodeString(sigHex)
+		copy(sigs[i][:], sigBytes[:65])
+	}
+
+	// Parse inputs (comma-separated hex strings)
+	inputsHex := strings.Split(C.GoString(inputsData), ",")
+	inputs := make([]cipher.SHA256, len(inputsHex))
+	for i, inputHex := range inputsHex {
+		inputBytes, _ := hex.DecodeString(inputHex)
+		copy(inputs[i][:], inputBytes[:32])
+	}
+
+	// Parse outputs (format: addrHex,coins,hours;...)
+	outputsRaw := strings.Split(C.GoString(outputsData), ";")
+	outputs := make([]coin.TransactionOutput, len(outputsRaw))
+	for i, outputRaw := range outputsRaw {
+		parts := strings.Split(outputRaw, ",")
+		if len(parts) != 3 {
+			continue
+		}
+		addrBytes, _ := hex.DecodeString(parts[0])
+		coins, _ := strconv.ParseUint(parts[1], 10, 64)
+		hours, _ := strconv.ParseUint(parts[2], 10, 64)
+
+		var addr cipher.Address
+		if len(addrBytes) >= 21 {
+			addr.Version = addrBytes[0]
+			copy(addr.Key[:], addrBytes[1:21])
+		}
+
+		outputs[i] = coin.TransactionOutput{
+			Address: addr,
+			Coins:   coins,
+			Hours:   hours,
+		}
+	}
+
+	// Create transaction
+	txn := coin.Transaction{
+		Length:    0,
+		Type:      0,
+		InnerHash: innerHash,
+		Sigs:      sigs,
+		In:        inputs,
+		Out:       outputs,
+	}
+
+	// Serialize using Go's encoder
+	serialized := encoder.Serialize(txn)
+	return C.CString(hex.EncodeToString(serialized))
 }
 
 //export SignHash

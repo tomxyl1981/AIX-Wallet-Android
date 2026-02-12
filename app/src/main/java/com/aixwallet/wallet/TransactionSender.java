@@ -2,6 +2,7 @@ package com.aixwallet.wallet;
 
 import android.util.Log;
 
+import com.aixwallet.crypto.skycoin.GoCrypto;
 import com.aixwallet.crypto.skycoin.SkycoinTransaction;
 import com.aixwallet.network.SkycoinApiService;
 import com.aixwallet.network.SkycoinApiService.UxOut;
@@ -137,8 +138,13 @@ public class TransactionSender {
                             privateKey
                     );
 
-                    byte[] serialized = tx.serialize();
-                    String rawtx = SkycoinTransaction.bytesToHex(serialized);
+                    // Use JNI for serialization
+                    String rawtx = serializeWithJNI(tx);
+                    if (rawtx.isEmpty()) {
+                        // Fallback to Java serialization
+                        byte[] serialized = tx.serialize();
+                        rawtx = SkycoinTransaction.bytesToHex(serialized);
+                    }
 
                     Log.d(TAG, "Transaction created successfully");
                     Log.d(TAG, "Raw tx length: " + rawtx.length() + " chars");
@@ -198,5 +204,59 @@ public class TransactionSender {
                 callback.onError("Failed to get unspent outputs: " + error);
             }
         });
+    }
+
+    private String serializeWithJNI(SkycoinTransaction.Transaction tx) {
+        try {
+            // Format: innerHashHex,sigsJson,inputsJson,outputsJson
+            StringBuilder sigsJson = new StringBuilder();
+            for (int i = 0; i < tx.sigs.size(); i++) {
+                if (i > 0) sigsJson.append(",");
+                sigsJson.append(tx.sigs.get(i));
+            }
+
+            StringBuilder inputsJson = new StringBuilder();
+            for (int i = 0; i < tx.inputs.size(); i++) {
+                if (i > 0) inputsJson.append(",");
+                inputsJson.append(tx.inputs.get(i));
+            }
+
+            StringBuilder outputsJson = new StringBuilder();
+            for (int i = 0; i < tx.outputs.size(); i++) {
+                if (i > 0) outputsJson.append(";");
+                SkycoinTransaction.TransactionOutput out = tx.outputs.get(i);
+                String addrHex = addressToHex(out.address);
+                outputsJson.append(addrHex).append(",").append(out.coins).append(",").append(out.hours);
+            }
+
+            String result = GoCrypto.serializeTransaction(
+                    tx.innerHash,
+                    sigsJson.toString(),
+                    inputsJson.toString(),
+                    outputsJson.toString()
+            );
+
+            Log.d(TAG, "JNI serialization result: " + (result.length() > 100 ? result.substring(0, 100) + "..." : result));
+            return result;
+
+        } catch (Exception e) {
+            Log.e(TAG, "JNI serialization failed", e);
+            return "";
+        }
+    }
+
+    private String addressToHex(String address) {
+        // Convert Base58 address to hex
+        try {
+            byte[] decoded = Base58.decode(address);
+            StringBuilder hex = new StringBuilder();
+            for (byte b : decoded) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to encode address", e);
+            return "";
+        }
     }
 }
