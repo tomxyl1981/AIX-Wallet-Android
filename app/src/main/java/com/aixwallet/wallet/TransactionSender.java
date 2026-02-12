@@ -2,6 +2,7 @@ package com.aixwallet.wallet;
 
 import android.util.Log;
 
+import com.aixwallet.crypto.skycoin.Base58;
 import com.aixwallet.crypto.skycoin.GoCrypto;
 import com.aixwallet.crypto.skycoin.SkycoinTransaction;
 import com.aixwallet.network.SkycoinApiService;
