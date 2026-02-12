@@ -43,18 +43,30 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 	uxoutsRaw := strings.Split(uxoutsStr, ";")
 	debugInfo += "Parsing " + strconv.Itoa(len(uxoutsRaw)) + " UXOuts\n"
 
+	// Store API hashes and UXOut data separately
+	apiHashes := make([]cipher.SHA256, 0, len(uxoutsRaw))
 	uxouts := make([]coin.UxOut, 0, len(uxoutsRaw))
+
 	for i, uxRaw := range uxoutsRaw {
 		parts := strings.Split(uxRaw, ",")
 		if len(parts) != 4 {
 			debugInfo += "UXOut[" + strconv.Itoa(i) + "]: SKIP (invalid format, got " + strconv.Itoa(len(parts)) + " parts)\n"
 			continue
 		}
-		srcTx, _ := hex.DecodeString(parts[0])
+
+		// Part[0] is the API hash (use this directly!)
+		apiHashHex := parts[0]
+		apiHashBytes, _ := hex.DecodeString(apiHashHex)
+		var apiHash cipher.SHA256
+		copy(apiHash[:], apiHashBytes[:32])
+		apiHashes = append(apiHashes, apiHash)
+
+		// Parse other fields for verification
+		srcTx, _ := hex.DecodeString(parts[0]) // Same as hash for now
 		addr, _ := cipher.DecodeBase58Address(parts[1])
 		coins, _ := strconv.ParseUint(parts[2], 10, 64)
 		hours, _ := strconv.ParseUint(parts[3], 10, 64)
-		debugInfo += "UXOut[" + strconv.Itoa(i) + "]: srcTx=" + parts[0][:16] + "..., addr=" + parts[1] + ", coins=" + parts[2] + ", hours=" + parts[3] + "\n"
+		debugInfo += "UXOut[" + strconv.Itoa(i) + "]: API hash=" + apiHashHex + ", addr=" + parts[1] + ", coins=" + parts[2] + ", hours=" + parts[3] + "\n"
 
 		var srcTxHash cipher.SHA256
 		copy(srcTxHash[:], srcTx[:32])
@@ -121,13 +133,12 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv,
 	debugInfo += "Creating transaction...\n"
 	txn := &coin.Transaction{}
 
-	// Add inputs (UXOut hashes)
-	seckeys := make([]cipher.SecKey, len(uxouts))
-	for i, ux := range uxouts {
-		uxHash := ux.Hash()
-		uxHashHex := hex.EncodeToString(uxHash[:])
-		debugInfo += "Adding input[" + strconv.Itoa(i) + "]: UxOut hash=" + uxHashHex + "\n"
-		txn.PushInput(uxHash)
+	// Add inputs (use API provided hashes directly! Don't recalculate)
+	seckeys := make([]cipher.SecKey, len(apiHashes))
+	for i, apiHash := range apiHashes {
+		apiHashHex := hex.EncodeToString(apiHash[:])
+		debugInfo += "Adding input[" + strconv.Itoa(i) + "]: Using API hash=" + apiHashHex + "\n"
+		txn.PushInput(apiHash)
 		seckeys[i] = seckey
 	}
 	debugInfo += "Total inputs: " + strconv.Itoa(len(txn.In)) + "\n"
