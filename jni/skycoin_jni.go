@@ -88,14 +88,9 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(env *C.JNIE
 		}
 	}
 
-	// Create transaction with proper Length calculation
-	// Length = 4(Length) + 1(Type) + 32(InnerHash) + 4(SigsLen) + len(Sigs)*65 + 4(InLen) + len(In)*32 + 4(OutLen) + len(Out)*41
-	// TransactionOutput size = 20(Address) + 8(Coins) + 8(Hours) = 36, but aligned to 40
-	outSize := 40
-	length := uint32(4 + 1 + 32 + 4 + len(sigsArr)*65 + 4 + len(inputsArr)*32 + 4 + len(outputsArr)*outSize)
-
+	// Create transaction
 	txn := coin.Transaction{
-		Length:    length,
+		Length:    0, // Will be set after first serialization
 		Type:      0,
 		InnerHash: innerHashArr,
 		Sigs:      sigsArr,
@@ -103,7 +98,14 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(env *C.JNIE
 		Out:       outputsArr,
 	}
 
+	// First serialize to get actual size
+	tempSerialized := encoder.Serialize(txn)
+	actualSize := len(tempSerialized)
+
+	// Now set correct Length and re-serialize
+	txn.Length = uint32(actualSize)
 	serialized := encoder.Serialize(txn)
+
 	result := hex.EncodeToString(serialized)
 
 	return C.NewStringUTF(env, C.CString(result))
