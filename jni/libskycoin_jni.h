@@ -23,8 +23,22 @@ extern const char *_GoStringPtr(_GoString_ s);
 
 #line 3 "skycoin_jni.go"
 
+#include <jni.h>
 #include <stdlib.h>
 #include <string.h>
+
+// Helper functions to convert JNI types
+static inline const char* GetStringUTFChars(JNIEnv* env, jstring str) {
+    return (*env)->GetStringUTFChars(env, str, NULL);
+}
+
+static inline void ReleaseStringUTFChars(JNIEnv* env, jstring str, const char* chars) {
+    (*env)->ReleaseStringUTFChars(env, str, chars);
+}
+
+static inline jstring NewStringUTF(JNIEnv* env, const char* chars) {
+    return (*env)->NewStringUTF(env, chars);
+}
 
 #line 1 "cgo-generated-wrapper"
 
@@ -88,10 +102,10 @@ typedef struct { void *data; GoInt len; GoInt cap; } GoSlice;
 extern "C" {
 #endif
 
-extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(void* env, void* thiz, void* innerHash, void* sigs, void* inputs, void* outputs);
-extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(void* env, void* thiz, void* hash, void* seckey);
-extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(void* env, void* thiz, void* a, void* b);
-extern void* Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256(void* env, void* thiz, void* data);
+extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(JNIEnv* env, jobject thiz, jstring innerHash, jstring sigs, jstring inputs, jstring outputs);
+extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(JNIEnv* env, jobject thiz, jstring hash, jstring seckey);
+extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(JNIEnv* env, jobject thiz, jstring a, jstring b);
+extern jstring Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256(JNIEnv* env, jobject thiz, jstring data);
 
 #ifdef __cplusplus
 }

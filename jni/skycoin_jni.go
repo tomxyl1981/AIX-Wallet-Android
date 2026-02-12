@@ -1,15 +1,28 @@
 package main
 
 /*
+#include <jni.h>
 #include <stdlib.h>
 #include <string.h>
+
+// Helper functions to convert JNI types
+static inline const char* GetStringUTFChars(JNIEnv* env, jstring str) {
+    return (*env)->GetStringUTFChars(env, str, NULL);
+}
+
+static inline void ReleaseStringUTFChars(JNIEnv* env, jstring str, const char* chars) {
+    (*env)->ReleaseStringUTFChars(env, str, chars);
+}
+
+static inline jstring NewStringUTF(JNIEnv* env, const char* chars) {
+    return (*env)->NewStringUTF(env, chars);
+}
 */
 import "C"
 import (
 	"encoding/hex"
 	"strconv"
 	"strings"
-	"unsafe"
 
 	"github.com/skycoin/skycoin/cipher"
 	"github.com/skycoin/skycoin/cipher/encoder"
@@ -17,12 +30,21 @@ import (
 )
 
 //export Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(env unsafe.Pointer, thiz unsafe.Pointer, innerHash unsafe.Pointer, sigs unsafe.Pointer, inputs unsafe.Pointer, outputs unsafe.Pointer) unsafe.Pointer {
-	// Convert to Go strings
-	innerHashStr := C.GoString((*C.char)(innerHash))
-	sigsStr := C.GoString((*C.char)(sigs))
-	inputsStr := C.GoString((*C.char)(inputs))
-	outputsStr := C.GoString((*C.char)(outputs))
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(env *C.JNIEnv, thiz C.jobject, innerHash C.jstring, sigs C.jstring, inputs C.jstring, outputs C.jstring) C.jstring {
+	cInnerHash := C.GetStringUTFChars(env, innerHash)
+	cSigs := C.GetStringUTFChars(env, sigs)
+	cInputs := C.GetStringUTFChars(env, inputs)
+	cOutputs := C.GetStringUTFChars(env, outputs)
+
+	innerHashStr := C.GoString(cInnerHash)
+	sigsStr := C.GoString(cSigs)
+	inputsStr := C.GoString(cInputs)
+	outputsStr := C.GoString(cOutputs)
+
+	C.ReleaseStringUTFChars(env, innerHash, cInnerHash)
+	C.ReleaseStringUTFChars(env, sigs, cSigs)
+	C.ReleaseStringUTFChars(env, inputs, cInputs)
+	C.ReleaseStringUTFChars(env, outputs, cOutputs)
 
 	innerHashBytes, _ := hex.DecodeString(innerHashStr)
 	var innerHashArr cipher.SHA256
@@ -76,13 +98,21 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(env unsafe.
 	}
 
 	serialized := encoder.Serialize(txn)
-	return unsafe.Pointer(C.CString(hex.EncodeToString(serialized)))
+	result := hex.EncodeToString(serialized)
+
+	return C.NewStringUTF(env, C.CString(result))
 }
 
 //export Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(env unsafe.Pointer, thiz unsafe.Pointer, hash unsafe.Pointer, seckey unsafe.Pointer) unsafe.Pointer {
-	hashStr := C.GoString((*C.char)(hash))
-	seckeyStr := C.GoString((*C.char)(seckey))
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(env *C.JNIEnv, thiz C.jobject, hash C.jstring, seckey C.jstring) C.jstring {
+	cHash := C.GetStringUTFChars(env, hash)
+	cSeckey := C.GetStringUTFChars(env, seckey)
+
+	hashStr := C.GoString(cHash)
+	seckeyStr := C.GoString(cSeckey)
+
+	C.ReleaseStringUTFChars(env, hash, cHash)
+	C.ReleaseStringUTFChars(env, seckey, cSeckey)
 
 	hashBytes, _ := hex.DecodeString(hashStr)
 	seckeyBytes, _ := hex.DecodeString(seckeyStr)
@@ -94,13 +124,21 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(env unsafe.Pointer, thi
 	copy(h[:], hashBytes[:32])
 
 	sig := cipher.SignHash(h, sk)
-	return unsafe.Pointer(C.CString(hex.EncodeToString(sig[:])))
+	result := hex.EncodeToString(sig[:])
+
+	return C.NewStringUTF(env, C.CString(result))
 }
 
 //export Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(env unsafe.Pointer, thiz unsafe.Pointer, a unsafe.Pointer, b unsafe.Pointer) unsafe.Pointer {
-	aStr := C.GoString((*C.char)(a))
-	bStr := C.GoString((*C.char)(b))
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(env *C.JNIEnv, thiz C.jobject, a C.jstring, b C.jstring) C.jstring {
+	cA := C.GetStringUTFChars(env, a)
+	cB := C.GetStringUTFChars(env, b)
+
+	aStr := C.GoString(cA)
+	bStr := C.GoString(cB)
+
+	C.ReleaseStringUTFChars(env, a, cA)
+	C.ReleaseStringUTFChars(env, b, cB)
 
 	aBytes, _ := hex.DecodeString(aStr)
 	bBytes, _ := hex.DecodeString(bStr)
@@ -110,16 +148,19 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_addSHA256(env unsafe.Pointer, th
 		result[i] = aBytes[i] + bBytes[i]
 	}
 
-	return unsafe.Pointer(C.CString(hex.EncodeToString(result[:])))
+	return C.NewStringUTF(env, C.CString(hex.EncodeToString(result[:])))
 }
 
 //export Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256(env unsafe.Pointer, thiz unsafe.Pointer, data unsafe.Pointer) unsafe.Pointer {
-	dataStr := C.GoString((*C.char)(data))
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_sha256(env *C.JNIEnv, thiz C.jobject, data C.jstring) C.jstring {
+	cData := C.GetStringUTFChars(env, data)
+	dataStr := C.GoString(cData)
+	C.ReleaseStringUTFChars(env, data, cData)
 
 	dataBytes, _ := hex.DecodeString(dataStr)
 	result := cipher.SumSHA256(dataBytes)
-	return unsafe.Pointer(C.CString(hex.EncodeToString(result[:])))
+
+	return C.NewStringUTF(env, C.CString(hex.EncodeToString(result[:])))
 }
 
 func main() {}
