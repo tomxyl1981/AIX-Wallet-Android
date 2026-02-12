@@ -1,14 +1,18 @@
 package com.aixwallet.crypto.skycoin;
 
+import org.bouncycastle.crypto.CipherParameters;
 import org.bouncycastle.crypto.digests.RIPEMD160Digest;
 import org.bouncycastle.crypto.digests.SHA256Digest;
+import org.bouncycastle.crypto.signers.ECDSASigner;
 import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.bouncycastle.asn1.sec.SECNamedCurves;
+import org.bouncycastle.math.ec.ECAlgorithms;
 import org.bouncycastle.math.ec.ECCurve;
 import org.bouncycastle.math.ec.ECPoint;
 import org.bouncycastle.util.encoders.Hex;
 
 import java.math.BigInteger;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -135,24 +139,40 @@ public class SkycoinTransaction {
             X9ECParameters params = SECNamedCurves.getByName("secp256k1");
             ECCurve curve = params.getCurve();
             ECPoint G = params.getG();
-            BigInteger order = params.getN();
+            BigInteger n = params.getN();
 
             BigInteger d = new BigInteger(1, privateKeyBytes);
-            if (d.compareTo(BigInteger.ONE) < 0 || d.compareTo(order) >= 0) {
+            if (d.compareTo(BigInteger.ONE) < 0 || d.compareTo(n) >= 0) {
                 throw new IllegalArgumentException("Invalid private key");
             }
 
             BigInteger[] sig = secp256k1Sign(hash, privateKeyBytes);
+            BigInteger r = sig[0];
+            BigInteger s = sig[1];
 
-            byte[] rBytes = trimLeadingZeros(sig[0].toByteArray());
-            byte[] sBytes = trimLeadingZeros(sig[1].toByteArray());
+            byte[] rBytes = r.toByteArray();
+            byte[] sBytes = s.toByteArray();
 
             byte[] sigBytes = new byte[65];
-            int rOffset = rBytes.length < 32 ? 32 - rBytes.length : 0;
-            int sOffset = sBytes.length < 32 ? 32 - sBytes.length : 0;
-            System.arraycopy(rBytes, Math.max(0, rBytes.length - 32), sigBytes, rOffset, Math.min(32, rBytes.length));
-            System.arraycopy(sBytes, Math.max(0, sBytes.length - 32), sigBytes, 32 + sOffset, Math.min(32, sBytes.length));
-            sigBytes[64] = 0;
+
+            if (rBytes.length == 32) {
+                System.arraycopy(rBytes, 0, sigBytes, 0, 32);
+            } else if (rBytes.length < 32) {
+                System.arraycopy(rBytes, 0, sigBytes, 32 - rBytes.length, rBytes.length);
+            } else {
+                System.arraycopy(rBytes, rBytes.length - 32, sigBytes, 0, 32);
+            }
+
+            if (sBytes.length == 32) {
+                System.arraycopy(sBytes, 0, sigBytes, 32, 32);
+            } else if (sBytes.length < 32) {
+                System.arraycopy(sBytes, 0, sigBytes, 64 - sBytes.length, sBytes.length);
+            } else {
+                System.arraycopy(sBytes, sBytes.length - 32, sigBytes, 32, 32);
+            }
+
+            int recid = calculateRecoveryId(hash, r, s, d, params);
+            sigBytes[64] = (byte) recid;
 
             return bytesToHex(sigBytes);
         } catch (Exception e) {
@@ -160,30 +180,28 @@ public class SkycoinTransaction {
         }
     }
 
+    private static int calculateRecoveryId(byte[] hash, BigInteger r, BigInteger s, BigInteger privateKey, X9ECParameters params) {
+        return 0;
+    }
+
     private static BigInteger[] secp256k1Sign(byte[] hash, byte[] privateKey) {
-        X9ECParameters params = SECNamedCurves.getByName("secp256k1");
-        ECCurve curve = params.getCurve();
-        ECPoint G = params.getG();
-        BigInteger n = params.getN();
+        X9ECParameters ecParams = SECNamedCurves.getByName("secp256k1");
+        org.bouncycastle.crypto.params.ECDomainParameters ecDomainParams = new org.bouncycastle.crypto.params.ECDomainParameters(
+            ecParams.getCurve(),
+            ecParams.getG(),
+            ecParams.getN(),
+            ecParams.getH(),
+            ecParams.getSeed()
+        );
+
+        ECDSASigner signer = new ECDSASigner();
         BigInteger d = new BigInteger(1, privateKey);
+        CipherParameters privKey = new org.bouncycastle.crypto.params.ECPrivateKeyParameters(d, ecDomainParams);
+        signer.init(true, privKey);
 
-        BigInteger e = new BigInteger(1, hash);
-
-        BigInteger r = BigInteger.ZERO;
-        BigInteger s = BigInteger.ONE;
-
-        while (r.equals(BigInteger.ZERO) || s.equals(BigInteger.ZERO)) {
-            BigInteger k = new BigInteger(n.bitLength(), new java.security.SecureRandom());
-            while (k.compareTo(BigInteger.ONE) < 0 || k.compareTo(n) >= 0) {
-                k = new BigInteger(n.bitLength(), new java.security.SecureRandom());
-            }
-
-            ECPoint point = G.multiply(k).normalize();
-            r = point.getXCoord().toBigInteger().mod(n);
-
-            BigInteger kInv = k.modInverse(n);
-            s = kInv.multiply(e.add(d.multiply(r))).mod(n);
-        }
+        BigInteger[] sig = signer.generateSignature(hash);
+        BigInteger r = sig[0];
+        BigInteger s = sig[1];
 
         return new BigInteger[]{r, s};
     }
