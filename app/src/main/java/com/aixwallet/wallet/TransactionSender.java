@@ -110,33 +110,25 @@ public class TransactionSender {
 
                     callback.onProgress("Building transaction...");
 
-                    // Build transaction using Java signing
-                    List<SkycoinTransaction.UxBody> uxBodies = new java.util.ArrayList<>();
-                    List<String> inputHashes = new java.util.ArrayList<>();
+                    // Collect UXOuts for transaction
+                    List<UxOut> uxoutsUsed = new java.util.ArrayList<>();
                     long sumCoins = 0;
 
                     for (UxOut ux : uxouts) {
                         if (sumCoins >= amountInDroplets) break;
-
-                        inputHashes.add(ux.getApiHash());
-                        uxBodies.add(new SkycoinTransaction.UxBody(
-                                ux.srcTransaction,
-                                ux.address,
-                                ux.coins,
-                                ux.hours
-                        ));
+                        uxoutsUsed.add(ux);
                         sumCoins += ux.coins;
                     }
 
-                    Log.d(TAG, "Using " + inputHashes.size() + " UxOuts for transaction");
+                    Log.d(TAG, "Using " + uxoutsUsed.size() + " UxOuts for transaction");
                     Log.d(TAG, "Sum of selected UxOuts: " + sumCoins + " droplets");
 
                     long changeCoins = sumCoins - amountInDroplets;
                     long changeHours = 0;
 
-                    // Use JNI to create and sign transaction (ensures 100% Go compatibility)
-                    String rawtx = createTransactionWithJNI(
-                            inputHashes,
+                    // Use JNI to create complete transaction in Go (ensures 100% compatibility with server)
+                    String rawtx = createCompleteTransactionWithJNI(
+                            uxoutsUsed,
                             toAddress,
                             amountInDroplets,
                             fromAddress,
@@ -146,7 +138,7 @@ public class TransactionSender {
                     );
                     
                     if (rawtx == null || rawtx.isEmpty()) {
-                        callback.onErrorDetailed("JNI transaction creation failed", "Go.createAndSignTransaction returned empty");
+                        callback.onErrorDetailed("JNI transaction creation failed", "Go.createTransaction returned empty");
                         return;
                     }
 
@@ -218,40 +210,34 @@ public class TransactionSender {
         });
     }
 
-    private String createTransactionWithJNI(List<String> inputHashes, String toAddress,
-                                            long amount, String changeAddress, long changeHours,
-                                            long totalCoins, String privateKey) {
+    private String createCompleteTransactionWithJNI(List<UxOut> uxouts, String toAddress,
+                                                    long amount, String changeAddress, long changeHours,
+                                                    long totalCoins, String privateKey) {
         try {
-            // Format inputs: comma-separated hex strings
-            StringBuilder inputsJson = new StringBuilder();
-            for (int i = 0; i < inputHashes.size(); i++) {
-                if (i > 0) inputsJson.append(",");
-                inputsJson.append(inputHashes.get(i));
+            // Format UXOuts data: srcTx,address,coins,hours;...
+            StringBuilder uxoutsData = new StringBuilder();
+            for (int i = 0; i < uxouts.size(); i++) {
+                if (i > 0) uxoutsData.append(";");
+                UxOut ux = uxouts.get(i);
+                uxoutsData.append(ux.srcTransaction).append(",")
+                          .append(ux.address).append(",")
+                          .append(ux.coins).append(",")
+                          .append(ux.hours);
             }
 
-            // Format outputs: addrHex,coins,hours;...
-            StringBuilder outputsJson = new StringBuilder();
-            
-            // First output: send to destination
-            String toAddrHex = addressToHex(toAddress);
-            outputsJson.append(toAddrHex).append(",").append(amount).append(",0");
-            
-            // Second output: change (if any)
-            long changeCoins = totalCoins - amount;
-            if (changeCoins > 0) {
-                String changeAddrHex = addressToHex(changeAddress);
-                outputsJson.append(";").append(changeAddrHex).append(",").append(changeCoins).append(",").append(changeHours);
-            }
-
-            Log.d(TAG, "=== JNI Transaction Creation ===");
-            Log.d(TAG, "Inputs: " + inputsJson.toString());
-            Log.d(TAG, "Outputs: " + outputsJson.toString());
+            Log.d(TAG, "=== JNI Complete Transaction Creation ===");
+            Log.d(TAG, "UXOuts: " + uxoutsData.toString());
+            Log.d(TAG, "To: " + toAddress + " Amount: " + amount);
+            Log.d(TAG, "Change: " + changeAddress + " Hours: " + changeHours);
             Log.d(TAG, "Private key: " + privateKey.substring(0, 16) + "...");
 
-            // Call Go to create and sign transaction
-            String result = GoCrypto.createAndSignTransaction(
-                    inputsJson.toString(),
-                    outputsJson.toString(),
+            // Call Go to create complete transaction (includes UXOut hash calculation, signing, etc.)
+            String result = GoCrypto.createTransaction(
+                    uxoutsData.toString(),
+                    toAddress,
+                    String.valueOf(amount),
+                    changeAddress,
+                    String.valueOf(changeHours),
                     privateKey
             );
 

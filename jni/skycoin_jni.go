@@ -24,82 +24,101 @@ import (
 	"strings"
 
 	"github.com/skycoin/skycoin/cipher"
-	"github.com/skycoin/skycoin/cipher/encoder"
 	"github.com/skycoin/skycoin/coin"
 )
 
-//export Java_com_aixwallet_crypto_skycoin_GoCrypto_createAndSignTransaction
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_createAndSignTransaction(env *C.JNIEnv, thiz C.jobject,
-	inputsData C.jstring, outputsData C.jstring, privateKeyHex C.jstring) C.jstring {
+//export Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction(env *C.JNIEnv, thiz C.jobject,
+	uxoutsData C.jstring, toAddress C.jstring, amount C.jstring, changeAddress C.jstring, changeHours C.jstring,
+	privateKeyHex C.jstring) C.jstring {
 
-	// Parse inputs (comma-separated hex strings)
-	inputsStr := C.GoString(C.GetStringUTFChars(env, inputsData))
-	C.ReleaseStringUTFChars(env, inputsData, C.GetStringUTFChars(env, inputsData))
+	// Parse UXOuts data (format: srcTx,address,coins,hours;...)
+	uxoutsStr := C.GoString(C.GetStringUTFChars(env, uxoutsData))
+	C.ReleaseStringUTFChars(env, uxoutsData, C.GetStringUTFChars(env, uxoutsData))
 
-	inputsHex := strings.Split(inputsStr, ",")
-	inputs := make([]cipher.SHA256, len(inputsHex))
-	for i, inputHex := range inputsHex {
-		inputBytes, _ := hex.DecodeString(inputHex)
-		copy(inputs[i][:], inputBytes[:32])
-	}
-
-	// Parse outputs (format: addrHex,coins,hours;...)
-	outputsStr := C.GoString(C.GetStringUTFChars(env, outputsData))
-	C.ReleaseStringUTFChars(env, outputsData, C.GetStringUTFChars(env, outputsData))
-
-	outputsRaw := strings.Split(outputsStr, ";")
-	outputs := make([]coin.TransactionOutput, len(outputsRaw))
-	for i, outputRaw := range outputsRaw {
-		parts := strings.Split(outputRaw, ",")
-		if len(parts) != 3 {
+	uxoutsRaw := strings.Split(uxoutsStr, ";")
+	uxouts := make([]coin.UxOut, 0, len(uxoutsRaw))
+	for _, uxRaw := range uxoutsRaw {
+		parts := strings.Split(uxRaw, ",")
+		if len(parts) != 4 {
 			continue
 		}
-		addrBytes, _ := hex.DecodeString(parts[0])
-		coins, _ := strconv.ParseUint(parts[1], 10, 64)
-		hours, _ := strconv.ParseUint(parts[2], 10, 64)
+		srcTx, _ := hex.DecodeString(parts[0])
+		addr, _ := cipher.DecodeBase58Address(parts[1])
+		coins, _ := strconv.ParseUint(parts[2], 10, 64)
+		hours, _ := strconv.ParseUint(parts[3], 10, 64)
 
-		var addr cipher.Address
-		if len(addrBytes) >= 21 {
-			addr.Version = addrBytes[0]
-			copy(addr.Key[:], addrBytes[1:21])
-		}
+		var srcTxHash cipher.SHA256
+		copy(srcTxHash[:], srcTx[:32])
 
-		outputs[i] = coin.TransactionOutput{
-			Address: addr,
-			Coins:   coins,
-			Hours:   hours,
-		}
+		uxouts = append(uxouts, coin.UxOut{
+			Body: coin.UxBody{
+				SrcTransaction: srcTxHash,
+				Address:        addr,
+				Coins:          coins,
+				Hours:          hours,
+			},
+		})
 	}
 
-	// Parse private key
+	// Parse other params
+	toAddrStr := C.GoString(C.GetStringUTFChars(env, toAddress))
+	C.ReleaseStringUTFChars(env, toAddress, C.GetStringUTFChars(env, toAddress))
+
+	amountStr := C.GoString(C.GetStringUTFChars(env, amount))
+	C.ReleaseStringUTFChars(env, amount, C.GetStringUTFChars(env, amount))
+
+	changeAddrStr := C.GoString(C.GetStringUTFChars(env, changeAddress))
+	C.ReleaseStringUTFChars(env, changeAddress, C.GetStringUTFChars(env, changeAddress))
+
+	changeHoursStr := C.GoString(C.GetStringUTFChars(env, changeHours))
+	C.ReleaseStringUTFChars(env, changeHours, C.GetStringUTFChars(env, changeHours))
+
 	privKeyStr := C.GoString(C.GetStringUTFChars(env, privateKeyHex))
 	C.ReleaseStringUTFChars(env, privateKeyHex, C.GetStringUTFChars(env, privateKeyHex))
 
+	// Parse amounts
+	amountVal, _ := strconv.ParseUint(amountStr, 10, 64)
+	changeHoursVal, _ := strconv.ParseUint(changeHoursStr, 10, 64)
+
+	toAddr, _ := cipher.DecodeBase58Address(toAddrStr)
+	changeAddr, _ := cipher.DecodeBase58Address(changeAddrStr)
+
+	// Parse private key
 	privKeyBytes, _ := hex.DecodeString(privKeyStr)
 	var seckey cipher.SecKey
 	copy(seckey[:], privKeyBytes[:32])
 
+	// Calculate total coins
+	var totalCoins uint64
+	for _, ux := range uxouts {
+		totalCoins += ux.Body.Coins
+	}
+	changeCoins := totalCoins - amountVal
+
 	// Create transaction
 	txn := &coin.Transaction{}
 
-	// Add inputs
-	for _, input := range inputs {
-		txn.PushInput(input)
-	}
-
-	// Add outputs
-	for _, output := range outputs {
-		txn.PushOutput(output.Address, output.Coins, output.Hours)
-	}
-
-	// Sign inputs (Go automatically calculates InnerHash and signs)
-	seckeys := make([]cipher.SecKey, len(inputs))
-	for i := range seckeys {
+	// Add inputs (UXOut hashes)
+	seckeys := make([]cipher.SecKey, len(uxouts))
+	for i, ux := range uxouts {
+		uxHash := ux.Hash()
+		txn.PushInput(uxHash)
 		seckeys[i] = seckey
 	}
+
+	// Add output to destination
+	txn.PushOutput(toAddr, amountVal, 0)
+
+	// Add change output if needed
+	if changeCoins > 0 {
+		txn.PushOutput(changeAddr, changeCoins, changeHoursVal)
+	}
+
+	// Sign inputs
 	txn.SignInputs(seckeys)
 
-	// Update header (sets Length, Type, InnerHash)
+	// Update header
 	txn.UpdateHeader()
 
 	// Serialize
@@ -109,150 +128,41 @@ func Java_com_aixwallet_crypto_skycoin_GoCrypto_createAndSignTransaction(env *C.
 	return C.NewStringUTF(env, C.CString(result))
 }
 
-//export Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_serializeTransaction(env *C.JNIEnv, thiz C.jobject, innerHash C.jstring, sigs C.jstring, inputs C.jstring, outputs C.jstring) C.jstring {
-	// For backward compatibility, but we should use createAndSignTransaction instead
-	innerHashStr := C.GoString(C.GetStringUTFChars(env, innerHash))
-	C.ReleaseStringUTFChars(env, innerHash, C.GetStringUTFChars(env, innerHash))
+//export Java_com_aixwallet_crypto_skycoin_GoCrypto_hashUxOut
+func Java_com_aixwallet_crypto_skycoin_GoCrypto_hashUxOut(env *C.JNIEnv, thiz C.jobject,
+	srcTx C.jstring, address C.jstring, coins C.jstring, hours C.jstring) C.jstring {
 
-	sigsStr := C.GoString(C.GetStringUTFChars(env, sigs))
-	C.ReleaseStringUTFChars(env, sigs, C.GetStringUTFChars(env, sigs))
+	srcTxStr := C.GoString(C.GetStringUTFChars(env, srcTx))
+	C.ReleaseStringUTFChars(env, srcTx, C.GetStringUTFChars(env, srcTx))
 
-	inputsStr := C.GoString(C.GetStringUTFChars(env, inputs))
-	C.ReleaseStringUTFChars(env, inputs, C.GetStringUTFChars(env, inputs))
+	addrStr := C.GoString(C.GetStringUTFChars(env, address))
+	C.ReleaseStringUTFChars(env, address, C.GetStringUTFChars(env, address))
 
-	outputsStr := C.GoString(C.GetStringUTFChars(env, outputs))
-	C.ReleaseStringUTFChars(env, outputs, C.GetStringUTFChars(env, outputs))
+	coinsStr := C.GoString(C.GetStringUTFChars(env, coins))
+	C.ReleaseStringUTFChars(env, coins, C.GetStringUTFChars(env, coins))
 
-	innerHashBytes, _ := hex.DecodeString(innerHashStr)
-	var innerHashArr cipher.SHA256
-	copy(innerHashArr[:], innerHashBytes[:32])
+	hoursStr := C.GoString(C.GetStringUTFChars(env, hours))
+	C.ReleaseStringUTFChars(env, hours, C.GetStringUTFChars(env, hours))
 
-	sigsHex := strings.Split(sigsStr, ",")
-	sigsArr := make([]cipher.Sig, len(sigsHex))
-	for i, sigHex := range sigsHex {
-		sigBytes, _ := hex.DecodeString(sigHex)
-		copy(sigsArr[i][:], sigBytes[:65])
+	srcTxBytes, _ := hex.DecodeString(srcTxStr)
+	addr, _ := cipher.DecodeBase58Address(addrStr)
+	coinsVal, _ := strconv.ParseUint(coinsStr, 10, 64)
+	hoursVal, _ := strconv.ParseUint(hoursStr, 10, 64)
+
+	var srcTxHash cipher.SHA256
+	copy(srcTxHash[:], srcTxBytes[:32])
+
+	ux := coin.UxOut{
+		Body: coin.UxBody{
+			SrcTransaction: srcTxHash,
+			Address:        addr,
+			Coins:          coinsVal,
+			Hours:          hoursVal,
+		},
 	}
 
-	inputsHex := strings.Split(inputsStr, ",")
-	inputsArr := make([]cipher.SHA256, len(inputsHex))
-	for i, inputHex := range inputsHex {
-		inputBytes, _ := hex.DecodeString(inputHex)
-		copy(inputsArr[i][:], inputBytes[:32])
-	}
-
-	outputsRaw := strings.Split(outputsStr, ";")
-	outputsArr := make([]coin.TransactionOutput, len(outputsRaw))
-	for i, outputRaw := range outputsRaw {
-		parts := strings.Split(outputRaw, ",")
-		if len(parts) != 3 {
-			continue
-		}
-		addrBytes, _ := hex.DecodeString(parts[0])
-		coins, _ := strconv.ParseUint(parts[1], 10, 64)
-		hours, _ := strconv.ParseUint(parts[2], 10, 64)
-
-		var addr cipher.Address
-		if len(addrBytes) >= 21 {
-			addr.Version = addrBytes[0]
-			copy(addr.Key[:], addrBytes[1:21])
-		}
-
-		outputsArr[i] = coin.TransactionOutput{
-			Address: addr,
-			Coins:   coins,
-			Hours:   hours,
-		}
-	}
-
-	txn := coin.Transaction{
-		Length:    0,
-		Type:      0,
-		InnerHash: innerHashArr,
-		Sigs:      sigsArr,
-		In:        inputsArr,
-		Out:       outputsArr,
-	}
-
-	tempSerialized := encoder.Serialize(txn)
-	actualSize := len(tempSerialized)
-	txn.Length = uint32(actualSize)
-	serialized := encoder.Serialize(txn)
-
-	result := hex.EncodeToString(serialized)
-	return C.NewStringUTF(env, C.CString(result))
-}
-
-//export Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_signHash(env *C.JNIEnv, thiz C.jobject, hash C.jstring, seckey C.jstring) C.jstring {
-	hashStr := C.GoString(C.GetStringUTFChars(env, hash))
-	C.ReleaseStringUTFChars(env, hash, C.GetStringUTFChars(env, hash))
-
-	seckeyStr := C.GoString(C.GetStringUTFChars(env, seckey))
-	C.ReleaseStringUTFChars(env, seckey, C.GetStringUTFChars(env, seckey))
-
-	hashBytes, _ := hex.DecodeString(hashStr)
-	seckeyBytes, _ := hex.DecodeString(seckeyStr)
-
-	var sk cipher.SecKey
-	copy(sk[:], seckeyBytes[:32])
-
-	var h cipher.SHA256
-	copy(h[:], hashBytes[:32])
-
-	sig := cipher.SignHash(h, sk)
-	result := hex.EncodeToString(sig[:])
-
-	return C.NewStringUTF(env, C.CString(result))
-}
-
-//export Java_com_aixwallet_crypto_skycoin_GoCrypto_hashInner
-func Java_com_aixwallet_crypto_skycoin_GoCrypto_hashInner(env *C.JNIEnv, thiz C.jobject, inputs C.jstring, outputs C.jstring) C.jstring {
-	inputsStr := C.GoString(C.GetStringUTFChars(env, inputs))
-	C.ReleaseStringUTFChars(env, inputs, C.GetStringUTFChars(env, inputs))
-
-	outputsStr := C.GoString(C.GetStringUTFChars(env, outputs))
-	C.ReleaseStringUTFChars(env, outputs, C.GetStringUTFChars(env, outputs))
-
-	inputsHex := strings.Split(inputsStr, ",")
-	inputsArr := make([]cipher.SHA256, len(inputsHex))
-	for i, inputHex := range inputsHex {
-		inputBytes, _ := hex.DecodeString(inputHex)
-		copy(inputsArr[i][:], inputBytes[:32])
-	}
-
-	outputsRaw := strings.Split(outputsStr, ";")
-	outputsArr := make([]coin.TransactionOutput, len(outputsRaw))
-	for i, outputRaw := range outputsRaw {
-		parts := strings.Split(outputRaw, ",")
-		if len(parts) != 3 {
-			continue
-		}
-		addrBytes, _ := hex.DecodeString(parts[0])
-		coins, _ := strconv.ParseUint(parts[1], 10, 64)
-		hours, _ := strconv.ParseUint(parts[2], 10, 64)
-
-		var addr cipher.Address
-		if len(addrBytes) >= 21 {
-			addr.Version = addrBytes[0]
-			copy(addr.Key[:], addrBytes[1:21])
-		}
-
-		outputsArr[i] = coin.TransactionOutput{
-			Address: addr,
-			Coins:   coins,
-			Hours:   hours,
-		}
-	}
-
-	txn := coin.Transaction{
-		In:  inputsArr,
-		Out: outputsArr,
-	}
-
-	innerHash := txn.HashInner()
-	result := hex.EncodeToString(innerHash[:])
+	hash := ux.Hash()
+	result := hex.EncodeToString(hash[:])
 
 	return C.NewStringUTF(env, C.CString(result))
 }
