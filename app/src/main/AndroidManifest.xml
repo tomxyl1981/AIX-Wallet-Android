@@ -23,6 +23,7 @@
         <activity
             android:name="com.aixwallet.ui.splash.SplashActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.AIXWallet">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -32,10 +33,12 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.AIXWallet" />
         <activity
             android:name=".ui.wallet.QrScannerActivity"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.AIXWallet" />
     </application>
 
