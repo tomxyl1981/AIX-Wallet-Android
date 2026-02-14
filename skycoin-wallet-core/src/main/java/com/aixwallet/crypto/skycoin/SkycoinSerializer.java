@@ -26,7 +26,7 @@ public class SkycoinSerializer {
     /**
      * 序列化交易
      */
-    public static byte[] serializeTransaction(Transaction tx) {
+    public static byte[] serializeTransaction(SkycoinTransaction.Transaction tx) {
         SkycoinSerializer ser = new SkycoinSerializer();
         
         // Length (uint32) - 序列化后的总长度，暂时写0，最后回填
@@ -94,9 +94,9 @@ public class SkycoinSerializer {
         }
     }
     
-    private void writeSliceOfOutputs(List<Transaction.TransactionOutput> outputs) {
+    private void writeSliceOfOutputs(List<SkycoinTransaction.TransactionOutput> outputs) {
         writeUint32(outputs.size());
-        for (Transaction.TransactionOutput out : outputs) {
+        for (SkycoinTransaction.TransactionOutput out : outputs) {
             // Address ([20]byte)
             byte[] addrBytes = decodeAddress(out.address);
             writeBytes(addrBytes);

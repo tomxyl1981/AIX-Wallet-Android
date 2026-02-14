@@ -131,6 +131,9 @@ public class ImportWalletFragment extends Fragment {
     }
 
     private void saveWallet(String mnemonic, String address) {
+        // 清除旧钱包（确保私钥格式正确，未加密）
+        walletManager.clearWallets();
+        
         Wallet wallet = Wallet.importFromMnemonic(mnemonic, "");
         walletManager.addWallet(wallet);
     }

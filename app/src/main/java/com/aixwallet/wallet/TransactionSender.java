@@ -134,7 +134,63 @@ public class TransactionSender {
         try {
             debug("=== Building transaction binary ===");
             
-            // 创建交易对象
+            // 计算总输入金额（droplets）
+            long totalInputDroplets = 0;
+            for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
+                totalInputDroplets += uxOut.coins;
+            }
+            // 转换为 AIX（除以 1,000,000）
+            long totalInputAix = totalInputDroplets / 1000000;
+            
+            // 计算找零（AIX单位）
+            long changeAmount = totalInputAix - amountToSend;
+            
+            // 构建未序列化的交易JSON文档
+            JSONObject txJson = new JSONObject();
+            txJson.put("type", 0);
+            txJson.put("version", 0);
+            
+            JSONArray inputsArray = new JSONArray();
+            for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
+                JSONObject inputObj = new JSONObject();
+                inputObj.put("uxid", uxOut.hash);
+                inputObj.put("srcTransaction", uxOut.srcTransaction);
+                // 转换为 AIX（除以 1,000,000）
+                inputObj.put("coins", uxOut.coins / 1000000);
+                inputObj.put("hours", uxOut.hours);
+                inputObj.put("address", uxOut.address);
+                inputsArray.put(inputObj);
+            }
+            txJson.put("inputs", inputsArray);
+            
+            JSONArray outputsArray = new JSONArray();
+            JSONObject outputTo = new JSONObject();
+            outputTo.put("address", toAddress);
+            // 收款地址：coins保持原始值（AIX单位）
+            outputTo.put("coins", amountToSend);
+            outputTo.put("hours", 1);
+            outputsArray.put(outputTo);
+            
+            if (changeAmount > 0) {
+                JSONObject outputChange = new JSONObject();
+                outputChange.put("address", fromAddress);
+                // 找零地址（send from）：coins已经是AIX单位
+                outputChange.put("coins", changeAmount);
+                outputChange.put("hours", 0);
+                outputsArray.put(outputChange);
+            }
+            txJson.put("outputs", outputsArray);
+            
+            txJson.put("totalInput", totalInputAix);
+            txJson.put("amountToSend", amountToSend);
+            txJson.put("changeAmount", changeAmount);
+            txJson.put("fromAddress", fromAddress);
+            txJson.put("toAddress", toAddress);
+            
+            debug("=== TRANSACTION JSON (BEFORE SERIALIZATION) ===");
+            debug(txJson.toString(2));
+            
+            // 创建交易对象（序列化用 droplets 单位）
             SkycoinTransaction.Transaction tx = new SkycoinTransaction.Transaction();
             
             // 添加输入
@@ -142,19 +198,14 @@ public class TransactionSender {
                 tx.inputs.add(uxOut.hash);
             }
             
-            // 计算总输入金额
-            long totalInput = 0;
-            for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
-                totalInput += uxOut.coins;
-            }
+            // 添加输出：收款地址（乘以 100万转换为 droplets）
+            long amountToSendDroplets = amountToSend * 1000000;
+            tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSendDroplets, 1));
             
-            // 添加输出：收款地址
-            tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSend, 1));
-            
-            // 添加找零输出
-            long changeAmount = totalInput - amountToSend;
-            if (changeAmount > 0) {
-                tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmount, 0));
+            // 添加找零输出（用 droplets 单位）
+            long changeAmountDroplets = totalInputDroplets - amountToSendDroplets;
+            if (changeAmountDroplets > 0) {
+                tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmountDroplets, 0));
             }
             
             // 计算inner hash
@@ -171,16 +222,27 @@ public class TransactionSender {
                 return;
             }
             
-            debug("SIGNING with private key...");
+            debug("SIGNING with private key: " + privateKey);
+            debug("Private key length: " + privateKey.length());
+            debug("Wallet address: " + fromAddress);
+            debug("UTXO address: " + (selectedUtxos.size() > 0 ? selectedUtxos.get(0).address : "N/A"));
             
             // 对每个输入签名
             for (int i = 0; i < tx.inputs.size(); i++) {
                 String inputHash = tx.inputs.get(i);
                 byte[] inputHashBytes = hexToBytes(inputHash);
                 byte[] hashToSign = addSHA256(innerHashBytes, inputHashBytes);
-                String signature = SkycoinTransaction.signHash(hashToSign, privateKey);
-                tx.sigs.add(signature);
-                debug("SIG[" + i + "]: " + signature.substring(0, Math.min(20, signature.length())) + "...");
+                debug("Hash to sign[" + i + "]: " + bytesToHex(hashToSign));
+                try {
+                    String signature = SkycoinTransaction.signHash(hashToSign, privateKey);
+                    tx.sigs.add(signature);
+                    debug("SIG[" + i + "]: " + signature);
+                } catch (Exception e) {
+                    debug("ERROR signing input " + i + ": " + e.getMessage());
+                    e.printStackTrace();
+                    callback.onError("Failed to sign input " + i + ": " + e.getMessage());
+                    return;
+                }
             }
             
             // 序列化交易
@@ -190,18 +252,21 @@ public class TransactionSender {
             debug("SERIALIZED TX (hex): " + rawtxHex);
             debug("TX LENGTH: " + serializedTx.length + " bytes");
             
-            // 注入交易 - 用 form-urlencoded 格式
-            String formBody = "rawtx=" + rawtxHex;
+            // 注入交易 - 使用JSON格式 {"rawtx": "hex_string"}
+            JSONObject requestBody = new JSONObject();
+            requestBody.put("rawtx", rawtxHex);
+            String jsonBody = requestBody.toString();
             
             debug("=== Injecting transaction ===");
             debug("POST URL: http://104.129.182.5:6789/AIX/injectTransaction");
-            debug("POST BODY: rawtx=" + rawtxHex.substring(0, Math.min(100, rawtxHex.length())) + "...");
+            debug("POST BODY: " + jsonBody);
             
             Request request = new Request.Builder()
                 .url("http://104.129.182.5:6789/AIX/injectTransaction")
+                .addHeader("Content-Type", "application/json")
                 .post(RequestBody.create(
-                    formBody, 
-                    MediaType.parse("application/x-www-form-urlencoded")
+                    jsonBody, 
+                    MediaType.parse("application/json")
                 ))
                 .build();
             
@@ -278,17 +343,28 @@ public class TransactionSender {
     
     private String getWalletPrivateKey(String address) {
         // 从WalletManager获取当前钱包的私钥
-        // 注意：由于之前交换了privateKey和publicKey的存储，
-        // 私钥实际上存储在publicKey字段中
         try {
             Wallet wallet = walletManager.getCurrentWallet();
             if (wallet == null) {
                 debug("ERROR: No current wallet");
                 return null;
             }
-            // 私钥存储在publicKey字段（因为交换了）
-            String privateKey = wallet.getPublicKey();
-            debug("Got private key from wallet: " + (privateKey != null ? privateKey.substring(0, Math.min(10, privateKey.length())) + "..." : "null"));
+            // 显示公钥和私钥用于调试
+            String publicKey = wallet.getPublicKey();
+            String privateKey = wallet.getPrivateKey();
+            
+            // 输出到控制台
+            System.out.println("=== WALLET KEYS ===");
+            System.out.println("PUBLIC KEY: " + (publicKey != null ? publicKey : "null"));
+            System.out.println("PUBLIC KEY length: " + (publicKey != null ? publicKey.length() : 0));
+            System.out.println("PRIVATE KEY: " + (privateKey != null ? privateKey : "null"));
+            System.out.println("PRIVATE KEY length: " + (privateKey != null ? privateKey.length() : 0));
+            System.out.println("===================");
+            
+            debug("PUBLIC KEY from wallet: " + (publicKey != null ? publicKey : "null"));
+            debug("PUBLIC KEY length: " + (publicKey != null ? publicKey.length() : 0));
+            debug("Got private key from wallet: " + (privateKey != null ? privateKey : "null"));
+            debug("Private key length: " + (privateKey != null ? privateKey.length() : 0));
             return privateKey;
         } catch (Exception e) {
             debug("ERROR getting private key: " + e.getMessage());

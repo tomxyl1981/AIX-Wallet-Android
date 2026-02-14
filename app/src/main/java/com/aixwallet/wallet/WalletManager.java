@@ -102,6 +102,9 @@ public class WalletManager {
     }
 
     public Wallet createWallet(String password) {
+        // 清除旧钱包（确保私钥格式正确，未加密）
+        clearWallets();
+        
         String mnemonic = com.aixwallet.crypto.skycoin.SkycoinWallet.generateMnemonic();
         Wallet wallet = Wallet.createFromMnemonic(mnemonic, password);
         addWallet(wallet);

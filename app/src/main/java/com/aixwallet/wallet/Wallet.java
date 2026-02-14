@@ -28,15 +28,10 @@ public class Wallet implements Serializable {
             com.aixwallet.crypto.skycoin.SkycoinWallet skyWallet = 
                 com.aixwallet.crypto.skycoin.SkycoinWallet.fromMnemonic(mnemonic);
             
-            // Store encrypted private key (hex format)
-            byte[] iv = CryptoUtils.generateIv();
-            String encryptedPrivateKey = CryptoUtils.encrypt(skyWallet.getPrivateKey(), password, iv);
-            wallet.privateKey = encryptedPrivateKey;
-            
-            // Generate address and public key - swap: store public key as private and private key as public
+            // Generate address and public key
             wallet.address = skyWallet.getAddress();
-            wallet.publicKey = skyWallet.getPrivateKey();  // Store private key as publicKey
-            wallet.privateKey = skyWallet.getPublicKey(); // Store public key as privateKey
+            wallet.publicKey = skyWallet.getPublicKey();
+            wallet.privateKey = skyWallet.getPrivateKey();
         } catch (Exception e) {
             throw new RuntimeException("Failed to create wallet", e);
         }
@@ -55,15 +50,10 @@ public class Wallet implements Serializable {
             com.aixwallet.crypto.skycoin.SkycoinWallet skyWallet = 
                 com.aixwallet.crypto.skycoin.SkycoinWallet.fromMnemonic(mnemonic);
             
-            // Store encrypted private key (hex format)
-            byte[] iv = CryptoUtils.generateIv();
-            String encryptedPrivateKey = CryptoUtils.encrypt(skyWallet.getPrivateKey(), password, iv);
-            wallet.privateKey = encryptedPrivateKey;
-            
-            // Generate address and public key - swap: store public key as private and private key as public
+            // Generate address and public key
             wallet.address = skyWallet.getAddress();
-            wallet.publicKey = skyWallet.getPrivateKey();  // Store private key as publicKey
-            wallet.privateKey = skyWallet.getPublicKey(); // Store public key as privateKey
+            wallet.publicKey = skyWallet.getPublicKey();
+            wallet.privateKey = skyWallet.getPrivateKey();
         } catch (Exception e) {
             throw new RuntimeException("Failed to import wallet", e);
         }

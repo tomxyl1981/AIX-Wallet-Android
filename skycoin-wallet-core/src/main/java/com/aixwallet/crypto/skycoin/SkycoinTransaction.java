@@ -152,6 +152,10 @@ public class SkycoinTransaction {
                 throw new IllegalArgumentException("Invalid private key");
             }
 
+            // 计算公钥用于recovery ID
+            ECPoint pubKeyPoint = G.multiply(d);
+            byte[] pubKeyBytes = pubKeyPoint.getEncoded(true);
+            
             // 使用确定性签名以确保一致性
             BigInteger[] sig = deterministicSign(hash, privateKeyBytes, n);
             BigInteger r = sig[0];
@@ -163,6 +167,10 @@ public class SkycoinTransaction {
                 s = n.subtract(s);
             }
 
+            // 计算recovery ID (0或1，基于公钥Y坐标的奇偶性)
+            BigInteger pubKeyY = pubKeyPoint.getAffineYCoord().toBigInteger();
+            int recoveryId = pubKeyY.testBit(0) ? 1 : 0; // 如果Y是奇数则为1，偶数为0
+            
             // 添加恢复字节
             byte[] rBytes = bigIntegerToBytes(r, 32);
             byte[] sBytes = bigIntegerToBytes(s, 32);
@@ -170,7 +178,7 @@ public class SkycoinTransaction {
             byte[] signature = new byte[65];
             System.arraycopy(rBytes, 0, signature, 0, 32);
             System.arraycopy(sBytes, 0, signature, 32, 32);
-            signature[64] = 0x00; // recovery byte
+            signature[64] = (byte) recoveryId; // recovery byte: 0或1
 
             return bytesToHex(signature);
         } catch (Exception e) {

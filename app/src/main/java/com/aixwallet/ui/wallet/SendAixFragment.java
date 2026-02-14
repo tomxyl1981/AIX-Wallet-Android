@@ -31,7 +31,6 @@ public class SendAixFragment extends Fragment {
     private EditText etSendTo;
     private EditText etAmount;
     private TextView tvBalance;
-    private TextView tvDebugInfo;
     private TextView tvDebugOutput;
     private Button btnSendTx;
     private WalletManager walletManager;
@@ -79,7 +78,6 @@ public class SendAixFragment extends Fragment {
         etSendTo = view.findViewById(R.id.et_send_to);
         etAmount = view.findViewById(R.id.et_amount);
         tvBalance = view.findViewById(R.id.tv_balance);
-        tvDebugInfo = view.findViewById(R.id.tv_debug_info);
         tvDebugOutput = view.findViewById(R.id.tv_debug_output);
         btnSendTx = view.findViewById(R.id.btn_send_tx);
         ImageButton btnScanQr = view.findViewById(R.id.btn_scan_qr);
