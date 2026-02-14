@@ -130,7 +130,7 @@ public class TransactionSender {
     }
 
     private void buildAndSignTransaction(List<SkycoinApiService.UxOut> selectedUtxos, String fromAddress, 
-                                       String toAddress, long amountToSend, TransactionCallback callback) {
+                                       String toAddress, long amountToSendDroplets, TransactionCallback callback) {
         try {
             debug("=== Building transaction binary ===");
             
@@ -139,11 +139,9 @@ public class TransactionSender {
             for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
                 totalInputDroplets += uxOut.coins;
             }
-            // 转换为 AIX（除以 1,000,000）
-            long totalInputAix = totalInputDroplets / 1000000;
             
-            // 计算找零（AIX单位）
-            long changeAmount = totalInputAix - amountToSend;
+            // amountToSendDroplets 已经是 droplets 单位
+            long changeAmountDroplets = totalInputDroplets - amountToSendDroplets;
             
             // 构建未序列化的交易JSON文档
             JSONObject txJson = new JSONObject();
@@ -166,24 +164,24 @@ public class TransactionSender {
             JSONArray outputsArray = new JSONArray();
             JSONObject outputTo = new JSONObject();
             outputTo.put("address", toAddress);
-            // 收款地址：coins保持原始值（AIX单位）
-            outputTo.put("coins", amountToSend);
+            // 收款地址：coins转换为AIX单位
+            outputTo.put("coins", amountToSendDroplets / 1000000);
             outputTo.put("hours", 1);
             outputsArray.put(outputTo);
             
-            if (changeAmount > 0) {
+            if (changeAmountDroplets > 0) {
                 JSONObject outputChange = new JSONObject();
                 outputChange.put("address", fromAddress);
                 // 找零地址（send from）：coins已经是AIX单位
-                outputChange.put("coins", changeAmount);
+                outputChange.put("coins", changeAmountDroplets / 1000000);
                 outputChange.put("hours", 0);
                 outputsArray.put(outputChange);
             }
             txJson.put("outputs", outputsArray);
             
-            txJson.put("totalInput", totalInputAix);
-            txJson.put("amountToSend", amountToSend);
-            txJson.put("changeAmount", changeAmount);
+            txJson.put("totalInput", totalInputDroplets / 1000000);
+            txJson.put("amountToSend", amountToSendDroplets / 1000000);
+            txJson.put("changeAmount", changeAmountDroplets / 1000000);
             txJson.put("fromAddress", fromAddress);
             txJson.put("toAddress", toAddress);
             
@@ -198,12 +196,10 @@ public class TransactionSender {
                 tx.inputs.add(uxOut.hash);
             }
             
-            // 添加输出：收款地址（乘以 100万转换为 droplets）
-            long amountToSendDroplets = amountToSend * 1000000;
+            // 添加输出：收款地址（已经是 droplets 单位）
             tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSendDroplets, 1));
             
             // 添加找零输出（用 droplets 单位）
-            long changeAmountDroplets = totalInputDroplets - amountToSendDroplets;
             if (changeAmountDroplets > 0) {
                 tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmountDroplets, 0));
                 debug("[CRITICAL] Change output address: " + fromAddress);

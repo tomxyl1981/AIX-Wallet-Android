@@ -1,5 +1,6 @@
 package com.aixwallet.ui.wallet;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.content.Intent;
 import android.text.Editable;
@@ -33,6 +34,7 @@ public class SendAixFragment extends Fragment {
     private TextView tvBalance;
     private TextView tvDebugOutput;
     private Button btnSendTx;
+    private Button btnPreview;
     private WalletManager walletManager;
     private Wallet currentWallet;
     private TransactionSender transactionSender;
@@ -80,6 +82,7 @@ public class SendAixFragment extends Fragment {
         tvBalance = view.findViewById(R.id.tv_balance);
         tvDebugOutput = view.findViewById(R.id.tv_debug_output);
         btnSendTx = view.findViewById(R.id.btn_send_tx);
+        btnPreview = view.findViewById(R.id.btn_preview);
         ImageButton btnScanQr = view.findViewById(R.id.btn_scan_qr);
 
         walletManager = new WalletManager(requireContext());
@@ -106,6 +109,7 @@ public class SendAixFragment extends Fragment {
             }
         });
 
+        btnPreview.setOnClickListener(v -> previewTransaction());
         btnSendTx.setOnClickListener(v -> sendTransaction());
         
         return view;
@@ -234,9 +238,12 @@ public class SendAixFragment extends Fragment {
                 return;
             }
 
-            if (amount.compareTo(availableBalance) > 0) {
+            // Convert amount to droplets for comparison with availableBalance
+            BigDecimal amountInDroplets = amount.multiply(DROPLETS_PER_COIN);
+            if (amountInDroplets.compareTo(availableBalance) > 0) {
                 btnSendTx.setEnabled(false);
-                tvBalance.setText("Insufficient! Available: " + availableBalance.stripTrailingZeros().toPlainString() + " AIX");
+                BigDecimal availableAix = availableBalance.divide(DROPLETS_PER_COIN, 2, RoundingMode.HALF_UP);
+                tvBalance.setText("Insufficient! Available: " + availableAix.toPlainString() + " AIX");
                 tvBalance.setTextColor(0xFFF44336);
             } else {
                 btnSendTx.setEnabled(true);
@@ -273,13 +280,15 @@ public class SendAixFragment extends Fragment {
                 return;
             }
             
-            if (amount.compareTo(availableBalance) > 0) {
+            // Convert amount to droplets for comparison with availableBalance
+            BigDecimal amountInDropletsCheck = amount.multiply(DROPLETS_PER_COIN);
+            if (amountInDropletsCheck.compareTo(availableBalance) > 0) {
                 Toast.makeText(requireContext(), "Insufficient balance", Toast.LENGTH_SHORT).show();
                 return;
             }
             
-            // Use raw amount (no multiplication)
-            long amountInDroplets = amount.longValue();
+            // Convert AIX to droplets (multiply by 1,000,000)
+            long amountInDroplets = amount.multiply(DROPLETS_PER_COIN).longValue();
             String fromAddress = walletManager.getCurrentWallet().getAddress();
             
             debug("FROM: " + fromAddress);
@@ -314,6 +323,8 @@ public class SendAixFragment extends Fragment {
                             btnSendTx.setText("Send AIX");
                             Toast.makeText(requireContext(), "Transaction sent successfully! TXID: " + txid, 
                                          Toast.LENGTH_LONG).show();
+                            // Copy debug info to clipboard
+                            copyDebugToClipboard();
                             // Clear inputs
                             etAmount.setText("");
                             etSendTo.setText("");
@@ -330,6 +341,8 @@ public class SendAixFragment extends Fragment {
                             btnSendTx.setText("Send AIX");
                             Toast.makeText(requireContext(), "Transaction failed: " + error, 
                                          Toast.LENGTH_LONG).show();
+                            // Copy debug info to clipboard
+                            copyDebugToClipboard();
                         });
                     }
                 });
@@ -339,12 +352,101 @@ public class SendAixFragment extends Fragment {
         }
     }
 
+    private void copyDebugToClipboard() {
+        if (tvDebugOutput != null) {
+            String debugInfo = tvDebugOutput.getText().toString();
+            android.content.ClipboardManager clipboard = (android.content.ClipboardManager) 
+                requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+            android.content.ClipData clip = android.content.ClipData.newPlainText("Debug Info", debugInfo);
+            clipboard.setPrimaryClip(clip);
+            Toast.makeText(requireContext(), "Debug info copied to clipboard", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void navigateBack() {
         WalletListFragment walletListFragment = new WalletListFragment();
         getParentFragmentManager()
                 .beginTransaction()
                 .replace(R.id.fragment_container, walletListFragment)
                 .commit();
+    }
+
+    private void previewTransaction() {
+        String toAddress = etSendTo.getText().toString().trim();
+        String amountStr = etAmount.getText().toString().trim();
+        
+        if (toAddress.isEmpty()) {
+            Toast.makeText(requireContext(), "Please enter recipient address", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        if (amountStr.isEmpty()) {
+            Toast.makeText(requireContext(), "Please enter amount", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        
+        try {
+            BigDecimal amount = new BigDecimal(amountStr);
+            if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                Toast.makeText(requireContext(), "Amount must be positive", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            
+            if (amount.compareTo(availableBalance) > 0) {
+                Toast.makeText(requireContext(), "Insufficient balance", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            
+            String fromAddress = walletManager.getCurrentWallet().getAddress();
+            long amountInDroplets = amount.longValue();
+            
+            showConfirmDialog(fromAddress, toAddress, amountInDroplets);
+            
+        } catch (NumberFormatException e) {
+            Toast.makeText(requireContext(), "Invalid amount format", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showConfirmDialog(String fromAddress, String toAddress, long amountInDroplets) {
+        StringBuilder dialogContent = new StringBuilder();
+        
+        dialogContent.append("Transaction Details\n\n");
+        dialogContent.append("Date: ").append(java.text.DateFormat.getDateInstance().format(new java.util.Date())).append("\n");
+        dialogContent.append("Status: Pending\n\n");
+        dialogContent.append("From: ").append(fromAddress).append("\n");
+        dialogContent.append("To: ").append(toAddress).append("\n");
+        dialogContent.append("Amount: -").append(amountInDroplets).append(" AIX\n\n");
+        dialogContent.append("Change Address: ").append(fromAddress).append("\n");
+        
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Confirm Transaction")
+            .setMessage(dialogContent.toString())
+            .setPositiveButton("Confirm", null)
+            .setNegativeButton("Cancel", null)
+            .create();
+        
+        dialog.setOnShowListener(dialogInterface -> {
+            Button confirmButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
+            confirmButton.setTextColor(0xFF4CAF50);
+            
+            Button cancelButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE);
+            cancelButton.setTextColor(0xFFF44336);
+        });
+        
+        dialog.show();
+        
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            btnPreview.setBackgroundColor(0xFF4CAF50);
+            btnSendTx.setBackgroundColor(0xFF4CAF50);
+            btnSendTx.setEnabled(true);
+            Toast.makeText(requireContext(), "Transaction confirmed, ready to send", Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        });
+        
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> {
+            Toast.makeText(requireContext(), "Transaction cancelled", Toast.LENGTH_SHORT).show();
+            dialog.dismiss();
+        });
     }
 
     public static SendAixFragment newInstance() {
