@@ -123,19 +123,23 @@ public class SkycoinWallet {
         byte[] ripeMd160Hash = new byte[20];
         ripeMd160.doFinal(ripeMd160Hash, 0);
         
-        // Format: Version(0x00) + Key(20) + DoubleSHA256(Version || Key)[:4]
+        // Go format: Key(20) + Version(0x00) + Checksum(4)
+        // Checksum = first 4 bytes of SHA256(Key + Version)
         byte version = 0x00;
         
-        byte[] versionAndKey = new byte[21];
-        versionAndKey[0] = version;
-        System.arraycopy(ripeMd160Hash, 0, versionAndKey, 1, 20);
+        // Build data for checksum: Key + Version
+        byte[] keyAndVersion = new byte[21];
+        System.arraycopy(ripeMd160Hash, 0, keyAndVersion, 0, 20);
+        keyAndVersion[20] = version;
         
-        byte[] checksum = sha256(versionAndKey);
-        byte[] checksum2 = sha256(checksum);
+        // Calculate checksum
+        byte[] checksum = sha256(keyAndVersion);
         
+        // Build final address: Key + Version + Checksum[0:4]
         byte[] addressBytes = new byte[25];
-        System.arraycopy(versionAndKey, 0, addressBytes, 0, 21);
-        System.arraycopy(checksum2, 0, addressBytes, 21, 4);
+        System.arraycopy(ripeMd160Hash, 0, addressBytes, 0, 20);
+        addressBytes[20] = version;
+        System.arraycopy(checksum, 0, addressBytes, 21, 4);
         
         return Base58.encode(addressBytes);
     }
