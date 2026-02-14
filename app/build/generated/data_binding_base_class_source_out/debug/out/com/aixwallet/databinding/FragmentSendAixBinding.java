@@ -41,6 +41,9 @@ public final class FragmentSendAixBinding implements ViewBinding {
   public final TextView tvDebugInfo;
 
   @NonNull
+  public final TextView tvDebugOutput;
+
+  @NonNull
   public final TextView tvError;
 
   @NonNull
@@ -48,8 +51,8 @@ public final class FragmentSendAixBinding implements ViewBinding {
 
   private FragmentSendAixBinding(@NonNull ScrollView rootView, @NonNull ImageButton btnScanQr,
       @NonNull Button btnSendTx, @NonNull EditText etAmount, @NonNull EditText etSendTo,
-      @NonNull TextView tvBalance, @NonNull TextView tvDebugInfo, @NonNull TextView tvError,
-      @NonNull TextView tvSendFrom) {
+      @NonNull TextView tvBalance, @NonNull TextView tvDebugInfo, @NonNull TextView tvDebugOutput,
+      @NonNull TextView tvError, @NonNull TextView tvSendFrom) {
     this.rootView = rootView;
     this.btnScanQr = btnScanQr;
     this.btnSendTx = btnSendTx;
@@ -57,6 +60,7 @@ public final class FragmentSendAixBinding implements ViewBinding {
     this.etSendTo = etSendTo;
     this.tvBalance = tvBalance;
     this.tvDebugInfo = tvDebugInfo;
+    this.tvDebugOutput = tvDebugOutput;
     this.tvError = tvError;
     this.tvSendFrom = tvSendFrom;
   }
@@ -124,6 +128,12 @@ public final class FragmentSendAixBinding implements ViewBinding {
         break missingId;
       }
 
+      id = R.id.tv_debug_output;
+      TextView tvDebugOutput = ViewBindings.findChildViewById(rootView, id);
+      if (tvDebugOutput == null) {
+        break missingId;
+      }
+
       id = R.id.tv_error;
       TextView tvError = ViewBindings.findChildViewById(rootView, id);
       if (tvError == null) {
@@ -137,7 +147,7 @@ public final class FragmentSendAixBinding implements ViewBinding {
       }
 
       return new FragmentSendAixBinding((ScrollView) rootView, btnScanQr, btnSendTx, etAmount,
-          etSendTo, tvBalance, tvDebugInfo, tvError, tvSendFrom);
+          etSendTo, tvBalance, tvDebugInfo, tvDebugOutput, tvError, tvSendFrom);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

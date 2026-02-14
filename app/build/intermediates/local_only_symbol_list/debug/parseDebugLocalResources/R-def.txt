@@ -171,6 +171,7 @@ id tv_balance
 id tv_build_time
 id tv_created_at
 id tv_debug_info
+id tv_debug_output
 id tv_empty_message
 id tv_error
 id tv_instruction

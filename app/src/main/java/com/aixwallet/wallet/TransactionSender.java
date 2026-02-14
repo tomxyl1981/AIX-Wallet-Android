@@ -6,6 +6,8 @@ import android.os.Looper;
 import android.util.Log;
 
 import com.aixwallet.network.SkycoinApiService;
+import com.aixwallet.crypto.skycoin.SkycoinTransaction;
+import com.aixwallet.crypto.skycoin.SkycoinEncoder;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -36,6 +38,23 @@ public class TransactionSender {
         void onError(String error);
     }
 
+    public interface DebugCallback {
+        void onDebug(String message);
+    }
+
+    private DebugCallback debugCallback;
+
+    public void setDebugCallback(DebugCallback callback) {
+        this.debugCallback = callback;
+    }
+
+    private void debug(String msg) {
+        Log.d(TAG, msg);
+        if (debugCallback != null) {
+            mainHandler.post(() -> debugCallback.onDebug(msg));
+        }
+    }
+
     public TransactionSender(WalletManager walletManager, Context context) {
         this.walletManager = walletManager;
         this.context = context;
@@ -49,10 +68,10 @@ public class TransactionSender {
 
     public void sendTransaction(String fromAddress, String toAddress, long amountInDroplets, 
                                TransactionCallback callback) {
-        Log.d(TAG, "Starting transaction send process");
-        Log.d(TAG, "From: " + fromAddress);
-        Log.d(TAG, "To: " + toAddress);
-        Log.d(TAG, "Amount: " + amountInDroplets + " droplets");
+        debug("=== Starting transaction send process ===");
+        debug("FROM: " + fromAddress);
+        debug("TO: " + toAddress);
+        debug("AMOUNT: " + amountInDroplets + " droplets");
 
         callback.onProgress("Getting wallet balance...");
         
@@ -61,7 +80,7 @@ public class TransactionSender {
         apiService.getUxOuts(fromAddress, new SkycoinApiService.UxOutsCallback() {
             @Override
             public void onSuccess(List<SkycoinApiService.UxOut> uxouts) {
-                Log.d(TAG, "Got " + uxouts.size() + " UTXOs");
+                debug("Got " + uxouts.size() + " UTXOs");
                 
                 callback.onProgress("Selecting UTXOs...");
                 
@@ -88,7 +107,7 @@ public class TransactionSender {
 
             @Override
             public void onError(String error) {
-                Log.e(TAG, "Failed to get UTXOs: " + error);
+                debug("ERROR: Failed to get UTXOs: " + error);
                 callback.onError("Failed to get UTXOs: " + error);
             }
         });
@@ -113,182 +132,167 @@ public class TransactionSender {
     private void buildAndSignTransaction(List<SkycoinApiService.UxOut> selectedUtxos, String fromAddress, 
                                        String toAddress, long amountToSend, TransactionCallback callback) {
         try {
-            Log.d(TAG, "=== Using server API for transaction creation and signing ===");
+            debug("=== Building transaction binary ===");
             
-            // 准备调用服务器API创建交易
-            JSONObject requestBody = new JSONObject();
+            // 创建交易对象
+            SkycoinTransaction.Transaction tx = new SkycoinTransaction.Transaction();
             
-            // 添加忽略未确认交易的选项
-            requestBody.put("ignore_unconfirmed", false);
-            
-            // 设置小时选择参数 - 根据测试用例使用manual类型
-            JSONObject hoursSelection = new JSONObject();
-            hoursSelection.put("type", "manual");
-            requestBody.put("hours_selection", hoursSelection);
-            
-            // 设置钱包参数
-            JSONObject walletParams = new JSONObject();
-            walletParams.put("id", "default"); // 使用默认钱包ID
-            walletParams.put("password", ""); // 空密码（服务器钱包）
-            
-            // 添加要使用的UTXO
-            JSONArray uxoutsArray = new JSONArray();
+            // 添加输入
             for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
-                uxoutsArray.put(uxOut.hash);
+                tx.inputs.add(uxOut.hash);
             }
-            walletParams.put("unspents", uxoutsArray);
             
-            requestBody.put("wallet", walletParams);
+            // 计算总输入金额
+            long totalInput = 0;
+            for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
+                totalInput += uxOut.coins;
+            }
             
-            // 设置收款地址和金额
-            JSONArray toArray = new JSONArray();
-            JSONObject receiver = new JSONObject();
-            receiver.put("address", toAddress);
-            receiver.put("coins", String.valueOf(amountToSend)); // 以最小单位发送
-            receiver.put("hours", "1"); // 设置最少1个小时
-            toArray.put(receiver);
-            requestBody.put("to", toArray);
+            // 添加输出：收款地址
+            tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSend, 1));
             
-            // 设置找零地址
-            requestBody.put("change_address", fromAddress);
+            // 添加找零输出
+            long changeAmount = totalInput - amountToSend;
+            if (changeAmount > 0) {
+                tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmount, 0));
+            }
             
-            Log.d(TAG, "Sending transaction creation request to server");
-            Log.d(TAG, "Request body: " + requestBody.toString());
+            // 计算inner hash
+            byte[] innerHashBytes = tx.hashInner();
+            tx.innerHash = bytesToHex(innerHashBytes);
             
-            // 调用服务器API创建交易
+            debug("INNER HASH: " + tx.innerHash);
+            
+            // 获取钱包私钥并签名
+            String privateKey = getWalletPrivateKey(fromAddress);
+            if (privateKey == null || privateKey.isEmpty()) {
+                debug("ERROR: Could not get private key for address: " + fromAddress);
+                callback.onError("Could not get private key for signing");
+                return;
+            }
+            
+            debug("SIGNING with private key...");
+            
+            // 对每个输入签名
+            for (int i = 0; i < tx.inputs.size(); i++) {
+                String inputHash = tx.inputs.get(i);
+                byte[] inputHashBytes = hexToBytes(inputHash);
+                byte[] hashToSign = addSHA256(innerHashBytes, inputHashBytes);
+                String signature = SkycoinTransaction.signHash(hashToSign, privateKey);
+                tx.sigs.add(signature);
+                debug("SIG[" + i + "]: " + signature.substring(0, Math.min(20, signature.length())) + "...");
+            }
+            
+            // 序列化交易
+            byte[] serializedTx = tx.serialize();
+            String rawtxHex = bytesToHex(serializedTx);
+            
+            debug("SERIALIZED TX (hex): " + rawtxHex);
+            debug("TX LENGTH: " + serializedTx.length + " bytes");
+            
+            // 注入交易 - 用 form-urlencoded 格式
+            String formBody = "rawtx=" + rawtxHex;
+            
+            debug("=== Injecting transaction ===");
+            debug("POST URL: http://104.129.182.5:6789/AIX/injectTransaction");
+            debug("POST BODY: rawtx=" + rawtxHex.substring(0, Math.min(100, rawtxHex.length())) + "...");
+            
             Request request = new Request.Builder()
-                .url("http://104.129.182.5:6789/AIX/wallet/transaction")
-                .post(RequestBody.create(
-                    requestBody.toString(), 
-                    MediaType.parse("application/json")
-                ))
-                .build();
-            
-            httpClient.newCall(request).enqueue(new Callback() {
-                @Override
-                public void onFailure(Call call, IOException e) {
-                    Log.e(TAG, "Failed to create transaction on server", e);
-                    mainHandler.post(() -> callback.onError("Failed to create transaction: " + e.getMessage()));
-                }
-                
-                @Override
-                public void onResponse(Call call, Response response) throws IOException {
-                    try {
-                        String responseBody = response.body().string();
-                        Log.d(TAG, "Server response: " + responseBody);
-                        
-                        if (!response.isSuccessful()) {
-                            Log.e(TAG, "Server returned error: " + response.code() + " - " + responseBody);
-                            mainHandler.post(() -> callback.onError("Server error: " + response.code() + " - " + responseBody));
-                            return;
-                        }
-                        
-                        JSONObject responseJson = new JSONObject(responseBody);
-                        String encodedTransaction = responseJson.getString("encoded_transaction");
-                        
-                        Log.d(TAG, "Transaction created successfully by server");
-                        Log.d(TAG, "Encoded transaction: " + encodedTransaction);
-                        
-                        // 直接注入交易
-                        injectTransaction(encodedTransaction, callback);
-                        
-                    } catch (Exception e) {
-                        Log.e(TAG, "Error processing server response", e);
-                        mainHandler.post(() -> callback.onError("Error processing response: " + e.getMessage()));
-                    }
-                }
-            });
-            
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to prepare transaction request", e);
-            callback.onError("Failed to prepare transaction: " + e.getMessage());
-        }
-    }
-    
-    private void injectTransaction(String encodedTransaction, TransactionCallback callback) {
-        try {
-            Log.d(TAG, "Injecting transaction: " + encodedTransaction);
-            
-            // 先尝试表单格式
-            String formBody = "rawtx=" + encodedTransaction;
-            
-            Request formRequest = new Request.Builder()
                 .url("http://104.129.182.5:6789/AIX/injectTransaction")
                 .post(RequestBody.create(
                     formBody, 
                     MediaType.parse("application/x-www-form-urlencoded")
                 ))
                 .build();
-                
-            httpClient.newCall(formRequest).enqueue(new Callback() {
-                @Override
-                public void onFailure(Call call, IOException e) {
-                    Log.e(TAG, "Form format failed, trying JSON format", e);
-                    // 表单格式失败，尝试JSON格式
-                    tryJsonFormat(encodedTransaction, callback);
-                }
-                
-                @Override
-                public void onResponse(Call call, Response response) throws IOException {
-                    handleInjectionResponse(response, callback);
-                }
-            });
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to prepare injection request", e);
-            callback.onError("Failed to prepare injection: " + e.getMessage());
-        }
-    }
-    
-    private void tryJsonFormat(String encodedTransaction, TransactionCallback callback) {
-        try {
-            JSONObject requestBody = new JSONObject();
-            requestBody.put("rawtx", encodedTransaction);
             
-            Request jsonRequest = new Request.Builder()
-                .url("http://104.129.182.5:6789/AIX/injectTransaction")
-                .post(RequestBody.create(
-                    requestBody.toString(), 
-                    MediaType.parse("application/json")
-                ))
-                .build();
-                
-            httpClient.newCall(jsonRequest).enqueue(new Callback() {
+            httpClient.newCall(request).enqueue(new Callback() {
                 @Override
                 public void onFailure(Call call, IOException e) {
-                    Log.e(TAG, "Both formats failed", e);
+                    debug("ERROR: Failed to inject transaction: " + e.getMessage());
                     mainHandler.post(() -> callback.onError("Failed to inject transaction: " + e.getMessage()));
                 }
                 
                 @Override
                 public void onResponse(Call call, Response response) throws IOException {
-                    handleInjectionResponse(response, callback);
+                    try {
+                        String responseBody = response.body().string();
+                        debug("RESPONSE: " + responseBody);
+                        
+                        if (!response.isSuccessful()) {
+                            debug("ERROR: Server returned " + response.code());
+                            mainHandler.post(() -> callback.onError("Server error: " + response.code() + " - " + responseBody));
+                            return;
+                        }
+                        
+                        debug("SUCCESS: Transaction injected");
+                        mainHandler.post(() -> callback.onSuccess(responseBody));
+                        
+                    } catch (Exception e) {
+                        debug("ERROR: Processing response: " + e.getMessage());
+                        mainHandler.post(() -> callback.onError("Error processing response: " + e.getMessage()));
+                    }
                 }
             });
+            
         } catch (Exception e) {
-            Log.e(TAG, "Failed to prepare JSON injection request", e);
-            mainHandler.post(() -> callback.onError("Failed to prepare injection: " + e.getMessage()));
+            debug("ERROR: Failed to build transaction: " + e.getMessage());
+            e.printStackTrace();
+            callback.onError("Failed to build transaction: " + e.getMessage());
         }
     }
     
-    private void handleInjectionResponse(Response response, TransactionCallback callback) {
+    private static String bytesToHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder();
+        for (byte b : bytes) {
+            sb.append(String.format("%02x", b));
+        }
+        return sb.toString();
+    }
+    
+    private static byte[] hexToBytes(String hex) {
+        if (hex == null || hex.length() % 2 != 0) {
+            return new byte[0];
+        }
+        byte[] result = new byte[hex.length() / 2];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = (byte) Integer.parseInt(hex.substring(i * 2, i * 2 + 2), 16);
+        }
+        return result;
+    }
+    
+    private static byte[] addSHA256(byte[] a, byte[] b) {
+        byte[] combined = new byte[a.length + b.length];
+        System.arraycopy(a, 0, combined, 0, a.length);
+        System.arraycopy(b, 0, combined, a.length, b.length);
+        return sha256(combined);
+    }
+    
+    private static byte[] sha256(byte[] data) {
         try {
-            String responseBody = response.body().string();
-            Log.d(TAG, "Injection response: " + responseBody);
-            
-            if (!response.isSuccessful()) {
-                Log.e(TAG, "Injection failed: " + response.code() + " - " + responseBody);
-                mainHandler.post(() -> callback.onError("Injection failed: " + response.code() + " - " + responseBody));
-                return;
-            }
-            
-            // 解析交易ID - 直接使用响应体作为txid
-            String txid = responseBody.replace("\"", "").trim(); // 移除可能的引号
-            Log.d(TAG, "Transaction injected successfully: " + txid);
-            mainHandler.post(() -> callback.onSuccess(txid));
-            
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+            return digest.digest(data);
         } catch (Exception e) {
-            Log.e(TAG, "Error processing injection response", e);
-            mainHandler.post(() -> callback.onError("Error processing response: " + e.getMessage()));
+            return new byte[32];
+        }
+    }
+    
+    private String getWalletPrivateKey(String address) {
+        // 从WalletManager获取当前钱包的私钥
+        // 注意：由于之前交换了privateKey和publicKey的存储，
+        // 私钥实际上存储在publicKey字段中
+        try {
+            Wallet wallet = walletManager.getCurrentWallet();
+            if (wallet == null) {
+                debug("ERROR: No current wallet");
+                return null;
+            }
+            // 私钥存储在publicKey字段（因为交换了）
+            String privateKey = wallet.getPublicKey();
+            debug("Got private key from wallet: " + (privateKey != null ? privateKey.substring(0, Math.min(10, privateKey.length())) + "..." : "null"));
+            return privateKey;
+        } catch (Exception e) {
+            debug("ERROR getting private key: " + e.getMessage());
+            return null;
         }
     }
 }

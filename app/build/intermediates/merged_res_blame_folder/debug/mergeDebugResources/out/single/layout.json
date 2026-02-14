@@ -1,158 +1,162 @@
 [
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_settings_theme.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_settings_theme.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_send_aix.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_send_aix.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/item_wallet.xml",
-        "source": "com.aixwallet.app-main-54:/layout/item_wallet.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_settings_language.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_settings_language.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_create_wallet.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_create_wallet.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_settings.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_settings.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_create_wallet.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_create_wallet.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/item_transaction.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/item_transaction.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_more.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_more.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/dialog_dapps.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/dialog_dapps.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/dialog_transaction_detail.xml",
-        "source": "com.aixwallet.app-main-54:/layout/dialog_transaction_detail.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_wallet.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_wallet.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_privacy_policy.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_privacy_policy.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_test_mnemonic.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_test_mnemonic.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_settings.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_settings.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_receive_aix.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_receive_aix.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_help_support.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_help_support.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_discovery.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_discovery.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/item_transaction_io.xml",
-        "source": "com.aixwallet.app-main-54:/layout/item_transaction_io.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_set_wallet_password.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_set_wallet_password.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_receive_aix.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_receive_aix.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_terms_of_service.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_terms_of_service.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_wallet_list.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_wallet_list.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/dialog_transaction_detail.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/dialog_transaction_detail.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_set_wallet_password.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_set_wallet_password.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_privacy_policy.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_privacy_policy.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_settings_language.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_settings_language.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_wallet_list.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_wallet_list.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_wallet_detail.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_wallet_detail.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_help_support.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_help_support.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_main.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_main.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_terms_of_service.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_terms_of_service.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_terms_of_service.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_terms_of_service.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/item_wallet.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/item_wallet.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_help_support.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_help_support.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/dialog_wallet_address.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/dialog_wallet_address.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_about_us.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_about_us.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_splash.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_splash.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_about_us.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_about_us.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_dex.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_dex.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_dex.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_dex.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_more.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_more.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_import_wallet.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_import_wallet.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_qr_scanner.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_qr_scanner.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/dialog_confirm.xml",
-        "source": "com.aixwallet.app-main-54:/layout/dialog_confirm.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_verify_mnemonic.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_verify_mnemonic.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_privacy_policy.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_privacy_policy.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_review_wallet.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_review_wallet.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_splash.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_splash.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_verify_mnemonic.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_verify_mnemonic.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/dialog_wallet_address.xml",
-        "source": "com.aixwallet.app-main-54:/layout/dialog_wallet_address.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/dialog_confirm.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/dialog_confirm.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_transaction_detail.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_transaction_detail.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_wallet_detail.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_wallet_detail.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_terms_of_service.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_terms_of_service.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_main.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_main.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_info.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_info.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_about_us.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_about_us.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/dialog_dapps.xml",
-        "source": "com.aixwallet.app-main-54:/layout/dialog_dapps.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_transaction_detail.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_transaction_detail.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_verify_mnemonic.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_verify_mnemonic.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_help_support.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_help_support.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_verify_mnemonic.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_verify_mnemonic.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_info.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_info.xml"
+    },
+    {
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_about_us.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_about_us.xml"
+    },
+    {
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_import_wallet.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_import_wallet.xml"
     },
     {
         "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_send_aix.xml",
         "source": "com.aixwallet.app-main-54:/layout/fragment_send_aix.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/item_transaction.xml",
-        "source": "com.aixwallet.app-main-54:/layout/item_transaction.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_privacy_policy.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_privacy_policy.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_discovery.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_discovery.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_settings_theme.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_settings_theme.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_wallet.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_wallet.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/activity_create_wallet.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/activity_create_wallet.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/fragment_qr_scanner.xml",
-        "source": "com.aixwallet.app-main-54:/layout/fragment_qr_scanner.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/item_transaction_io.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/item_transaction_io.xml"
     },
     {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_test_mnemonic.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_test_mnemonic.xml"
-    },
-    {
-        "merged": "com.aixwallet.app-mergeDebugResources-51:/layout/activity_review_wallet.xml",
-        "source": "com.aixwallet.app-main-54:/layout/activity_review_wallet.xml"
+        "merged": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-mergeDebugResources-51:/layout/fragment_create_wallet.xml",
+        "source": "/Users/xiaoyao/.gradle/daemon/8.11.1/com.aixwallet.app-main-54:/layout/fragment_create_wallet.xml"
     }
 ]

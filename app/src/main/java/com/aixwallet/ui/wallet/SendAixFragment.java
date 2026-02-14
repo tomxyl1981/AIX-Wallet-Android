@@ -32,6 +32,7 @@ public class SendAixFragment extends Fragment {
     private EditText etAmount;
     private TextView tvBalance;
     private TextView tvDebugInfo;
+    private TextView tvDebugOutput;
     private Button btnSendTx;
     private WalletManager walletManager;
     private Wallet currentWallet;
@@ -44,6 +45,30 @@ public class SendAixFragment extends Fragment {
 
     private static final String BALANCE_API = "http://www.aixexplorer.tech/api/balance?addrs=%s";
 
+    private void debug(String msg) {
+        Log.d(TAG, msg);
+        if (tvDebugOutput != null && isAdded()) {
+            String current = tvDebugOutput.getText().toString();
+            String timestamp = java.text.DateFormat.getTimeInstance().format(new java.util.Date());
+            tvDebugOutput.setText(current + "\n[" + timestamp + "] " + msg);
+            // Scroll to bottom
+            tvDebugOutput.post(() -> {
+                int scrollAmount = tvDebugOutput.getLayout().getLineTop(tvDebugOutput.getLineCount()) - tvDebugOutput.getHeight();
+                if (scrollAmount > 0) {
+                    tvDebugOutput.scrollTo(0, scrollAmount);
+                } else {
+                    tvDebugOutput.scrollTo(0, 0);
+                }
+            });
+        }
+    }
+
+    private void debugClear() {
+        if (tvDebugOutput != null && isAdded()) {
+            tvDebugOutput.setText("");
+        }
+    }
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -55,11 +80,18 @@ public class SendAixFragment extends Fragment {
         etAmount = view.findViewById(R.id.et_amount);
         tvBalance = view.findViewById(R.id.tv_balance);
         tvDebugInfo = view.findViewById(R.id.tv_debug_info);
+        tvDebugOutput = view.findViewById(R.id.tv_debug_output);
         btnSendTx = view.findViewById(R.id.btn_send_tx);
         ImageButton btnScanQr = view.findViewById(R.id.btn_scan_qr);
 
         walletManager = new WalletManager(requireContext());
         transactionSender = new TransactionSender(walletManager, requireContext());
+        transactionSender.setDebugCallback(new TransactionSender.DebugCallback() {
+            @Override
+            public void onDebug(String message) {
+                debug(message);
+            }
+        });
 
         btnScanQr.setOnClickListener(v -> showQrScanner());
 
@@ -115,7 +147,7 @@ public class SendAixFragment extends Fragment {
             String address = currentWallet.getAddress();
             tvSendFrom.setText(address);
             queryBalance(address);
-            queryOutputs(address);
+            // queryOutputs removed - use queryBalance only
         } else {
             tvBalance.setText("Balance: No wallet");
         }
@@ -158,7 +190,7 @@ public class SendAixFragment extends Fragment {
                             totalDroplets = totalDroplets.add(BigDecimal.valueOf(ux.coins));
                         }
 
-                        BigDecimal totalAix = totalDroplets.divide(DROPLETS_PER_COIN, 6, RoundingMode.HALF_UP);
+                        BigDecimal totalAix = totalDroplets;
                         Log.d(TAG, "Total from UxOuts: " + totalAix + " AIX");
 
                         // 只在首次加载时更新
@@ -178,7 +210,8 @@ public class SendAixFragment extends Fragment {
     }
 
     private void updateBalanceDisplay() {
-        tvBalance.setText("Available: " + availableBalance.stripTrailingZeros().toPlainString() + " AIX");
+        BigDecimal displayBalance = availableBalance.divide(DROPLETS_PER_COIN, 2, BigDecimal.ROUND_HALF_UP);
+        tvBalance.setText("Available: " + displayBalance.toPlainString() + " AIX");
         tvBalance.setTextColor(0xFF4CAF50);
     }
 
@@ -219,6 +252,9 @@ public class SendAixFragment extends Fragment {
     private void sendTransaction() {
         if (isSending) return;
         
+        debugClear();
+        debug("=== START SEND TRANSACTION ===");
+        
         String toAddress = etSendTo.getText().toString().trim();
         String amountStr = etAmount.getText().toString().trim();
         
@@ -244,19 +280,28 @@ public class SendAixFragment extends Fragment {
                 return;
             }
             
-            // Convert to droplets (smallest unit)
-            long amountInDroplets = amount.multiply(DROPLETS_PER_COIN).longValue();
+            // Use raw amount (no multiplication)
+            long amountInDroplets = amount.longValue();
             String fromAddress = walletManager.getCurrentWallet().getAddress();
+            
+            debug("FROM: " + fromAddress);
+            debug("TO: " + toAddress);
+            debug("AMOUNT: " + amountStr + " AIX");
+            debug("AMOUNT (droplets): " + amountInDroplets);
+            debug("---");
             
             isSending = true;
             btnSendTx.setEnabled(false);
             btnSendTx.setText("Sending...");
+            
+            debug("Calling transactionSender.sendTransaction...");
             
             transactionSender.sendTransaction(fromAddress, toAddress, amountInDroplets, 
                 new TransactionSender.TransactionCallback() {
                     @Override
                     public void onProgress(String message) {
                         requireActivity().runOnUiThread(() -> {
+                            debug("PROGRESS: " + message);
                             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
                         });
                     }
@@ -264,6 +309,8 @@ public class SendAixFragment extends Fragment {
                     @Override
                     public void onSuccess(String txid) {
                         requireActivity().runOnUiThread(() -> {
+                            debug("SUCCESS! TXID: " + txid);
+                            debug("=== END SEND TRANSACTION ===");
                             isSending = false;
                             btnSendTx.setEnabled(true);
                             btnSendTx.setText("Send AIX");
@@ -278,6 +325,8 @@ public class SendAixFragment extends Fragment {
                     @Override
                     public void onError(String error) {
                         requireActivity().runOnUiThread(() -> {
+                            debug("ERROR: " + error);
+                            debug("=== END SEND TRANSACTION (FAILED) ===");
                             isSending = false;
                             btnSendTx.setEnabled(true);
                             btnSendTx.setText("Send AIX");

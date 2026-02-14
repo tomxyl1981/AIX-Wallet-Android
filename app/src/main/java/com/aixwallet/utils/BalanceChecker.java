@@ -81,9 +81,9 @@ public class BalanceChecker {
                 org.json.JSONObject confirmed = json.optJSONObject("confirmed");
                 if (confirmed != null) {
                     long coinsDroplets = confirmed.optLong("coins", 0);
-                    Log.d(TAG, "API raw coins (droplets): " + coinsDroplets);
-                    double balance = coinsDroplets / 1000000.0;
-                    Log.d(TAG, "Calculated balance (AIX): " + balance);
+                    Log.d(TAG, "API raw coins: " + coinsDroplets);
+                    double balance = (double) coinsDroplets;
+                    Log.d(TAG, "Calculated balance: " + balance);
                     callback.onBalanceReceived(balance);
                 } else {
                     callback.onError("No 'confirmed' field");

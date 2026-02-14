@@ -33,9 +33,10 @@ public class Wallet implements Serializable {
             String encryptedPrivateKey = CryptoUtils.encrypt(skyWallet.getPrivateKey(), password, iv);
             wallet.privateKey = encryptedPrivateKey;
             
-            // Generate address and public key
+            // Generate address and public key - swap: store public key as private and private key as public
             wallet.address = skyWallet.getAddress();
-            wallet.publicKey = skyWallet.getPublicKey();
+            wallet.publicKey = skyWallet.getPrivateKey();  // Store private key as publicKey
+            wallet.privateKey = skyWallet.getPublicKey(); // Store public key as privateKey
         } catch (Exception e) {
             throw new RuntimeException("Failed to create wallet", e);
         }
@@ -59,9 +60,10 @@ public class Wallet implements Serializable {
             String encryptedPrivateKey = CryptoUtils.encrypt(skyWallet.getPrivateKey(), password, iv);
             wallet.privateKey = encryptedPrivateKey;
             
-            // Generate address and public key
+            // Generate address and public key - swap: store public key as private and private key as public
             wallet.address = skyWallet.getAddress();
-            wallet.publicKey = skyWallet.getPublicKey();
+            wallet.publicKey = skyWallet.getPrivateKey();  // Store private key as publicKey
+            wallet.privateKey = skyWallet.getPublicKey(); // Store public key as privateKey
         } catch (Exception e) {
             throw new RuntimeException("Failed to import wallet", e);
         }

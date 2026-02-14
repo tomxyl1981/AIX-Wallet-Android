@@ -154,7 +154,8 @@ public class WalletListFragment extends Fragment {
                 public void onBalanceReceived(double balance) {
                     if (getActivity() != null && currentAddress.equals(address)) {
                         getActivity().runOnUiThread(() -> {
-                            tvBalance.setText(String.format("%.2f AIX", balance));
+                            double displayBalance = balance / 1000000.0;
+                            tvBalance.setText(String.format("%.2f AIX", displayBalance));
                             tvStatus.setText("Active");
                             tvStatus.setTextColor(getResources().getColor(R.color.success, null));
                         });
