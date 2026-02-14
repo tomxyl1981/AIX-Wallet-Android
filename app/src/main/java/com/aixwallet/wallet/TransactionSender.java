@@ -222,10 +222,31 @@ public class TransactionSender {
                 return;
             }
             
-            debug("SIGNING with private key: " + privateKey);
-            debug("Private key length: " + privateKey.length());
+            debug("=== SIGNING DEBUG INFO ===");
             debug("Wallet address: " + fromAddress);
             debug("UTXO address: " + (selectedUtxos.size() > 0 ? selectedUtxos.get(0).address : "N/A"));
+            debug("Private key: " + privateKey);
+            debug("Private key length: " + privateKey.length());
+            
+            // 检查地址匹配
+            if (selectedUtxos.size() > 0) {
+                String utxoAddr = selectedUtxos.get(0).address;
+                if (!fromAddress.equals(utxoAddr)) {
+                    debug("WARNING: Wallet address does NOT match UTXO address!");
+                    debug("This will cause 'Signature not valid' error!");
+                } else {
+                    debug("OK: Wallet address matches UTXO address");
+                }
+            }
+            
+            // 显示交易详情
+            debug("=== TRANSACTION DETAILS ===");
+            debug("Number of inputs: " + tx.inputs.size());
+            debug("Number of outputs: " + tx.outputs.size());
+            for (int i = 0; i < tx.outputs.size(); i++) {
+                SkycoinTransaction.TransactionOutput out = tx.outputs.get(i);
+                debug("Output[" + i + "]: address=" + out.address + ", coins=" + out.coins + ", hours=" + out.hours);
+            }
             
             // 对每个输入签名
             for (int i = 0; i < tx.inputs.size(); i++) {
@@ -246,11 +267,25 @@ public class TransactionSender {
             }
             
             // 序列化交易
+            debug("=== SERIALIZING TRANSACTION ===");
+            debug("Transaction innerHash: " + tx.innerHash);
+            debug("Transaction sigs count: " + tx.sigs.size());
+            debug("Transaction inputs count: " + tx.inputs.size());
+            debug("Transaction outputs count: " + tx.outputs.size());
+            
             byte[] serializedTx = tx.serialize();
             String rawtxHex = bytesToHex(serializedTx);
             
             debug("SERIALIZED TX (hex): " + rawtxHex);
             debug("TX LENGTH: " + serializedTx.length + " bytes");
+            
+            // 反序列化验证
+            debug("=== VERIFICATION ===");
+            debug("Serialized bytes breakdown:");
+            debug("  Bytes 0-3 (Length, little-endian): " + rawtxHex.substring(0, 8));
+            debug("  Byte 4 (Type): " + rawtxHex.substring(8, 10));
+            debug("  Bytes 5-36 (InnerHash): " + rawtxHex.substring(10, 74));
+            debug("  Remaining: signatures + inputs + outputs");
             
             // 注入交易 - 使用JSON格式 {"rawtx": "hex_string"}
             JSONObject requestBody = new JSONObject();

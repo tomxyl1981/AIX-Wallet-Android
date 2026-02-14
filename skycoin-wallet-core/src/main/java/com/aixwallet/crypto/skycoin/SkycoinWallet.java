@@ -113,7 +113,7 @@ public class SkycoinWallet {
         return new byte[][] { pubkey, seckey };
     }
 
-    private static String generateAddress(byte[] publicKeyBytes) {
+    public static String generateAddress(byte[] publicKeyBytes) {
         // RIPEMD160(SHA256(SHA256(pubkey)))
         byte[] sha256_1 = sha256(publicKeyBytes);
         byte[] sha256_2 = sha256(sha256_1);
