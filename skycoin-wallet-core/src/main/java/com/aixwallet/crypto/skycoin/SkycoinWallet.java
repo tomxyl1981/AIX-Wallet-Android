@@ -114,28 +114,26 @@ public class SkycoinWallet {
     }
 
     public static String generateAddress(byte[] publicKeyBytes) {
-        // RIPEMD160(SHA256(SHA256(pubkey)))
-        byte[] sha256_1 = sha256(publicKeyBytes);
-        byte[] sha256_2 = sha256(sha256_1);
-        
+        // RIPEMD160(pubkey) - Go 标准做法
         RIPEMD160Digest ripeMd160 = new RIPEMD160Digest();
-        ripeMd160.update(sha256_2, 0, sha256_2.length);
+        ripeMd160.update(publicKeyBytes, 0, publicKeyBytes.length);
         byte[] ripeMd160Hash = new byte[20];
         ripeMd160.doFinal(ripeMd160Hash, 0);
         
-        // Format: Key(20) + Version(0x00) + SHA256(Key || Version)[:4]
-        // Skycoin uses version byte 0x00
+        // Format: Version(0x00) + Key(20) + SHA256(Version || Key)[:4]
+        // Skycoin uses version byte 0x00 at the beginning
         byte version = 0x00;
         
-        byte[] keyAndVersion = new byte[21];
-        System.arraycopy(ripeMd160Hash, 0, keyAndVersion, 0, 20);
-        keyAndVersion[20] = version;
+        byte[] versionAndKey = new byte[21];
+        versionAndKey[0] = version;
+        System.arraycopy(ripeMd160Hash, 0, versionAndKey, 1, 20);
         
-        byte[] checksum = sha256(keyAndVersion);
+        byte[] checksum = sha256(versionAndKey);
+        byte[] checksum2 = sha256(checksum);
         
         byte[] addressBytes = new byte[25];
-        System.arraycopy(keyAndVersion, 0, addressBytes, 0, 21);
-        System.arraycopy(checksum, 0, addressBytes, 21, 4);
+        System.arraycopy(versionAndKey, 0, addressBytes, 0, 21);
+        System.arraycopy(checksum2, 0, addressBytes, 21, 4);
         
         return Base58.encode(addressBytes);
     }

@@ -206,6 +206,8 @@ public class TransactionSender {
             long changeAmountDroplets = totalInputDroplets - amountToSendDroplets;
             if (changeAmountDroplets > 0) {
                 tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmountDroplets, 0));
+                debug("[CRITICAL] Change output address: " + fromAddress);
+                debug("[CRITICAL] Change amount: " + changeAmountDroplets + " droplets (" + (changeAmountDroplets / 1000000.0) + " AIX)");
             }
             
             // 计算inner hash
@@ -243,10 +245,29 @@ public class TransactionSender {
             debug("=== TRANSACTION DETAILS ===");
             debug("Number of inputs: " + tx.inputs.size());
             debug("Number of outputs: " + tx.outputs.size());
+            debug("[CRITICAL] FROM address: " + fromAddress);
+            debug("[CRITICAL] TO address: " + toAddress);
             for (int i = 0; i < tx.outputs.size(); i++) {
                 SkycoinTransaction.TransactionOutput out = tx.outputs.get(i);
                 debug("Output[" + i + "]: address=" + out.address + ", coins=" + out.coins + ", hours=" + out.hours);
+                // 安全检查：找零地址必须与 FROM 地址一致
+                if (i > 0 && !out.address.equals(fromAddress)) {
+                    debug("[CRITICAL WARNING] Output[" + i + "] address does NOT match FROM address!");
+                    debug("[CRITICAL WARNING] Expected: " + fromAddress);
+                    debug("[CRITICAL WARNING] Actual: " + out.address);
+                    debug("[CRITICAL WARNING] TRANSACTION ABORTED - Funds would be lost!");
+                    callback.onError("Change address mismatch - transaction aborted to prevent fund loss");
+                    return;
+                }
             }
+            
+            // 设置签名调试回调
+            SkycoinTransaction.setDebugCallback(new SkycoinTransaction.DebugCallback() {
+                @Override
+                public void onDebug(String message) {
+                    debug(message);
+                }
+            });
             
             // 对每个输入签名
             for (int i = 0; i < tx.inputs.size(); i++) {

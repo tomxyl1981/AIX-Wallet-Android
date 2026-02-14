@@ -21,6 +21,24 @@ import java.util.Arrays;
 import java.util.List;
 
 public class SkycoinTransaction {
+    
+    // Debug callback interface
+    public interface DebugCallback {
+        void onDebug(String message);
+    }
+    
+    private static DebugCallback debugCallback;
+    
+    public static void setDebugCallback(DebugCallback callback) {
+        debugCallback = callback;
+    }
+    
+    private static void debugLog(String msg) {
+        System.out.println(msg);
+        if (debugCallback != null) {
+            debugCallback.onDebug(msg);
+        }
+    }
 
     public static class TransactionOutput {
         public String address;
@@ -140,10 +158,10 @@ public class SkycoinTransaction {
     public static String signHash(byte[] hash, String privateKeyHex) {
         try {
             byte[] privateKeyBytes = hexToBytes(privateKeyHex);
-            System.out.println("=== SIGN HASH DEBUG ===");
-            System.out.println("PrivateKey (hex): " + privateKeyHex);
-            System.out.println("PrivateKey length: " + privateKeyBytes.length);
-            System.out.println("Hash to sign (hex): " + bytesToHex(hash));
+            debugLog("=== SIGN HASH DEBUG ===");
+            debugLog("PrivateKey (hex): " + privateKeyHex);
+            debugLog("PrivateKey length: " + privateKeyBytes.length);
+            debugLog("Hash to sign (hex): " + bytesToHex(hash));
 
             // 使用更精确的secp256k1参数
             X9ECParameters params = SECNamedCurves.getByName("secp256k1");
@@ -157,37 +175,37 @@ public class SkycoinTransaction {
             }
 
             // 计算公钥用于recovery ID
-            ECPoint pubKeyPoint = G.multiply(d);
+            ECPoint pubKeyPoint = G.multiply(d).normalize();  // 必须normalize转换为仿射坐标
             byte[] pubKeyBytes = pubKeyPoint.getEncoded(true);
-            System.out.println("PublicKey (hex): " + bytesToHex(pubKeyBytes));
-            System.out.println("PublicKey length: " + pubKeyBytes.length);
+            debugLog("PublicKey (hex): " + bytesToHex(pubKeyBytes));
+            debugLog("PublicKey length: " + pubKeyBytes.length);
             
             // 从公钥生成地址用于调试
             String derivedAddress = SkycoinWallet.generateAddress(pubKeyBytes);
-            System.out.println("Derived address from private key: " + derivedAddress);
+            debugLog("Derived address from private key: " + derivedAddress);
             
             // 计算公钥Y坐标
             BigInteger pubKeyY = pubKeyPoint.getAffineYCoord().toBigInteger();
-            System.out.println("PublicKey Y (hex): " + pubKeyY.toString(16));
-            System.out.println("PublicKey Y isOdd: " + pubKeyY.testBit(0));
+            debugLog("PublicKey Y (hex): " + pubKeyY.toString(16));
+            debugLog("PublicKey Y isOdd: " + pubKeyY.testBit(0));
             
             // 使用确定性签名以确保一致性
             BigInteger[] sig = deterministicSign(hash, privateKeyBytes, n);
             BigInteger r = sig[0];
             BigInteger s = sig[1];
-            System.out.println("R value (hex): " + r.toString(16));
-            System.out.println("S value (hex): " + s.toString(16));
+            debugLog("R value (hex): " + r.toString(16));
+            debugLog("S value (hex): " + s.toString(16));
 
             // 规范化s值（防止延展性攻击）
             BigInteger halfN = n.shiftRight(1);
             if (s.compareTo(halfN) > 0) {
                 s = n.subtract(s);
-                System.out.println("S normalized (high s -> low s): " + s.toString(16));
+                debugLog("S normalized (high s -> low s): " + s.toString(16));
             }
 
             // 计算recovery ID (0或1，基于公钥Y坐标的奇偶性)
             int recoveryId = pubKeyY.testBit(0) ? 1 : 0; // 如果Y是奇数则为1，偶数为0
-            System.out.println("Recovery ID: " + recoveryId);
+            debugLog("Recovery ID: " + recoveryId);
             
             // 添加恢复字节
             byte[] rBytes = bigIntegerToBytes(r, 32);
@@ -199,15 +217,15 @@ public class SkycoinTransaction {
             signature[64] = (byte) recoveryId; // recovery byte: 0或1
             
             String sigHex = bytesToHex(signature);
-            System.out.println("Final Signature (hex): " + sigHex);
-            System.out.println("Signature R (hex): " + sigHex.substring(0, 64));
-            System.out.println("Signature S (hex): " + sigHex.substring(64, 128));
-            System.out.println("Signature Recovery: " + signature[64]);
-            System.out.println("=== END SIGN DEBUG ===");
+            debugLog("Final Signature (hex): " + sigHex);
+            debugLog("Signature R (hex): " + sigHex.substring(0, 64));
+            debugLog("Signature S (hex): " + sigHex.substring(64, 128));
+            debugLog("Signature Recovery: " + signature[64]);
+            debugLog("=== END SIGN DEBUG ===");
 
             return sigHex;
         } catch (Exception e) {
-            System.err.println("ERROR in signHash: " + e.getMessage());
+            debugLog("ERROR in signHash: " + e.getMessage());
             e.printStackTrace();
             throw new RuntimeException("Failed to sign hash", e);
         }
