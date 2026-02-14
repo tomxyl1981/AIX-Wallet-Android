@@ -114,14 +114,16 @@ public class SkycoinWallet {
     }
 
     public static String generateAddress(byte[] publicKeyBytes) {
-        // RIPEMD160(pubkey) - Go 标准做法
+        // Go 标准做法: RIPEMD160(SHA256(SHA256(pubkey)))
+        byte[] sha256_1 = sha256(publicKeyBytes);
+        byte[] sha256_2 = sha256(sha256_1);
+        
         RIPEMD160Digest ripeMd160 = new RIPEMD160Digest();
-        ripeMd160.update(publicKeyBytes, 0, publicKeyBytes.length);
+        ripeMd160.update(sha256_2, 0, sha256_2.length);
         byte[] ripeMd160Hash = new byte[20];
         ripeMd160.doFinal(ripeMd160Hash, 0);
         
-        // Format: Version(0x00) + Key(20) + SHA256(Version || Key)[:4]
-        // Skycoin uses version byte 0x00 at the beginning
+        // Format: Version(0x00) + Key(20) + DoubleSHA256(Version || Key)[:4]
         byte version = 0x00;
         
         byte[] versionAndKey = new byte[21];
