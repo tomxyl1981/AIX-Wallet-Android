@@ -312,7 +312,7 @@ public class TransactionSender {
                 }
             }
             
-            // 对每个输入签名 - 使用远程 Go 服务器签名
+            // 对每个输入签名 - 使用本地 Go 兼容签名
             for (int i = 0; i < tx.inputs.size(); i++) {
                 String inputHash = tx.inputs.get(i);
                 byte[] inputHashBytes = hexToBytes(inputHash);
@@ -323,21 +323,22 @@ public class TransactionSender {
                 
                 String signature = null;
                 
-                // 首先尝试远程 Go 服务器签名
+                // 使用本地 Go 兼容签名
                 try {
-                    debug("Trying remote Go server signHash...");
-                    String remoteSig = signWithRemoteServer(hashToSignHex, privateKey);
-                    if (remoteSig != null && !remoteSig.isEmpty()) {
-                        signature = remoteSig;
-                        debug("✅ Remote Go signature: " + signature.substring(0, 32) + "...");
-                    } else {
-                        debug("⚠️ Remote server returned null, trying Java");
+                    debug("Using Go-compatible signature (local)...");
+                    byte[] hashBytes = hexToBytes(hashToSignHex);
+                    byte[] privBytes = hexToBytes(privateKey);
+                    byte[] localSig = com.aixwallet.crypto.skycoin.GoCompatibleSignature.sign(hashBytes, privBytes);
+                    if (localSig != null && localSig.length == 65) {
+                        signature = bytesToHex(localSig);
+                        debug("✅ Go-compatible signature: " + signature.substring(0, 32) + "...");
                     }
                 } catch (Exception e) {
-                    debug("❌ Remote server error: " + e.getMessage());
+                    debug("❌ Go-compatible signature failed: " + e.getMessage());
+                    e.printStackTrace();
                 }
                 
-                // 如果远程服务器失败，使用 Java 签名
+                // 如果失败，回退到 Java 签名
                 if (signature == null || signature.isEmpty()) {
                     debug("Using Java signature (fallback)...");
                     try {
