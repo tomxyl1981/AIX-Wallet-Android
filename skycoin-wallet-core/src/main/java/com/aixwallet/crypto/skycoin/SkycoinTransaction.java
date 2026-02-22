@@ -21,6 +21,64 @@ import java.util.Arrays;
 import java.util.List;
 
 public class SkycoinTransaction {
+
+    static {
+        try {
+            System.loadLibrary("skycoin_serializer");
+            System.out.println("✅ skycoin_serializer library loaded successfully");
+        } catch (UnsatisfiedLinkError e) {
+            System.err.println("❌ skycoin_serializer JNI not loaded: " + e.getMessage());
+            e.printStackTrace();
+            // Try alternative paths
+            String[] altPaths = {
+                "lib/arm64-v8a/libskycoin_serializer.so",
+                "lib/armeabi-v7a/libskycoin_serializer.so", 
+                "lib/x86/libskycoin_serializer.so",
+                "lib/x86_64/libskycoin_serializer.so"
+            };
+            for (String path : altPaths) {
+                try {
+                    System.load(path);
+                    System.out.println("✅ Loaded from: " + path);
+                    break;
+                } catch (Exception e2) {
+                    System.err.println("Failed to load " + path + ": " + e2.getMessage());
+                }
+            }
+        }
+    }
+
+    // C JNI functions for serialization
+    private static native String nativeHashInner(String inputsHex, String outputsHex);
+    private static native String nativeSerializeInputs(String inputHashHex);
+    private static native String nativeSerializeOutputs(String addresses, String coinsArr, String hoursArr);
+    
+    public static String hashInnerCJNI(String inputsHex, String outputsHex) {
+        try {
+            return nativeHashInner(inputsHex, outputsHex);
+        } catch (Exception e) {
+            System.err.println("C JNI hashInner failed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static String serializeInputsCJNI(String inputHashHex) {
+        try {
+            return nativeSerializeInputs(inputHashHex);
+        } catch (Exception e) {
+            System.err.println("C JNI serializeInputs failed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static String serializeOutputsCJNI(String addresses, String coinsArr, String hoursArr) {
+        try {
+            return nativeSerializeOutputs(addresses, coinsArr, hoursArr);
+        } catch (Exception e) {
+            System.err.println("C JNI serializeOutputs failed: " + e.getMessage());
+            return null;
+        }
+    }
     
     // Debug callback interface
     public interface DebugCallback {
@@ -44,11 +102,19 @@ public class SkycoinTransaction {
         public String address;
         public long coins;
         public long hours;
+        public byte[] addressBytes21; // 21 bytes (version + pubkey hash) for serialization
 
         public TransactionOutput(String address, long coins, long hours) {
             this.address = address;
             this.coins = coins;
             this.hours = hours;
+        }
+
+        public TransactionOutput(String address, long coins, long hours, byte[] addressBytes21) {
+            this.address = address;
+            this.coins = coins;
+            this.hours = hours;
+            this.addressBytes21 = addressBytes21;
         }
 
         public byte[] serialize() {
@@ -95,6 +161,54 @@ public class SkycoinTransaction {
         }
 
         public byte[] hashInner() {
+            // Try to use C JNI functions first for exact Go compatibility
+            String inputsHex = null;
+            String outputsHex = null;
+            
+            debugLog("[C JNI] hashInner: Starting...");
+            
+            // Use C JNI for serialization
+            if (inputs.size() == 1) {
+                inputsHex = serializeInputsCJNI(inputs.get(0));
+                debugLog("[C JNI] serializeInputs: " + inputsHex);
+            } else {
+                debugLog("[C JNI] Warning: inputs.size() = " + inputs.size() + " (only 1 supported)");
+            }
+            
+            // Build addresses, coins, hours strings for outputs
+            if (outputs.size() > 0) {
+                StringBuilder addrs = new StringBuilder();
+                StringBuilder coins = new StringBuilder();
+                StringBuilder hours = new StringBuilder();
+                for (int i = 0; i < outputs.size(); i++) {
+                    if (i > 0) {
+                        addrs.append(",");
+                        coins.append(",");
+                        hours.append(",");
+                    }
+                    addrs.append(outputs.get(i).address);
+                    coins.append(outputs.get(i).coins);
+                    hours.append(outputs.get(i).hours);
+                }
+                outputsHex = serializeOutputsCJNI(addrs.toString(), coins.toString(), hours.toString());
+                debugLog("[C JNI] serializeOutputs: " + outputsHex);
+            }
+            
+            if (inputsHex != null && outputsHex != null) {
+                String innerHashHex = hashInnerCJNI(inputsHex, outputsHex);
+                debugLog("[C JNI] hashInner result: " + innerHashHex);
+                if (innerHashHex != null) {
+                    debugLog("[C JNI] SUCCESS - Using C implementation");
+                    return hexToBytes(innerHashHex);
+                } else {
+                    debugLog("[C JNI] ERROR - C returned null, falling back to Java");
+                }
+            } else {
+                debugLog("[C JNI] ERROR - inputs or outputs null, falling back to Java");
+            }
+            
+            // Fallback to Java implementation
+            debugLog("[Java] Using Java fallback hashInner");
             byte[] inBytes = SkycoinEncoder.serializeSliceOfSHA256(inputs);
             byte[] outBytes = SkycoinEncoder.serializeOutputs(outputs);
             byte[] combined = new byte[inBytes.length + outBytes.length];

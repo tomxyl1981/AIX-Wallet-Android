@@ -144,6 +144,55 @@ public class SkycoinWallet {
         return Base58.encode(addressBytes);
     }
 
+    /**
+     * Generate address from private key
+     * @param privateKeyHex The private key in hexadecimal format
+     * @return The corresponding Skycoin address
+     */
+    public static String generateAddressFromPrivateKey(String privateKeyHex) {
+        byte[] privateKeyBytes = hexToBytes(privateKeyHex);
+        if (privateKeyBytes == null || privateKeyBytes.length != 32) {
+            return null;
+        }
+
+        // Generate public key from private key: Q = d * G
+        BigInteger d = new BigInteger(1, privateKeyBytes);
+        ECPoint Q = G.multiply(d).normalize();
+        byte[] publicKeyBytes = Q.getEncoded(true);
+
+        // Generate address from public key
+        return generateAddress(publicKeyBytes);
+    }
+    
+    // Get 21 bytes (version + pubkey hash) from public key
+    public static byte[] getAddressBytes21(byte[] publicKeyBytes) {
+        byte[] sha256_1 = sha256(publicKeyBytes);
+        byte[] sha256_2 = sha256(sha256_1);
+        
+        RIPEMD160Digest ripeMd160 = new RIPEMD160Digest();
+        ripeMd160.update(sha256_2, 0, sha256_2.length);
+        byte[] ripeMd160Hash = new byte[20];
+        ripeMd160.doFinal(ripeMd160Hash, 0);
+        
+        // Build 21 bytes: pubkey hash (20) + version (0x00)
+        byte[] addressBytes21 = new byte[21];
+        System.arraycopy(ripeMd160Hash, 0, addressBytes21, 0, 20);
+        addressBytes21[20] = 0x00;
+        
+        return addressBytes21;
+    }
+    
+    // Get 21 bytes from address string (by decoding and taking first 21 bytes)
+    public static byte[] getAddressBytes21FromAddress(String address) {
+        byte[] fullBytes = Base58.decode(address);
+        if (fullBytes.length >= 21) {
+            byte[] addr21 = new byte[21];
+            System.arraycopy(fullBytes, 0, addr21, 0, 21);
+            return addr21;
+        }
+        return null;
+    }
+
     private static byte[] sha256(byte[] input) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -157,6 +206,15 @@ public class SkycoinWallet {
         byte[] result = new byte[a.length + b.length];
         System.arraycopy(a, 0, result, 0, a.length);
         System.arraycopy(b, 0, result, a.length, b.length);
+        return result;
+    }
+    
+    public static byte[] hexToBytes(String hex) {
+        if (hex == null || hex.length() % 2 != 0) return null;
+        byte[] result = new byte[hex.length() / 2];
+        for (int i = 0; i < result.length; i++) {
+            result[i] = (byte) Integer.parseInt(hex.substring(i * 2, i * 2 + 2), 16);
+        }
         return result;
     }
 

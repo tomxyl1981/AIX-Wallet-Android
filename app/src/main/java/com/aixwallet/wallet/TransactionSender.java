@@ -8,6 +8,7 @@ import android.util.Log;
 import com.aixwallet.network.SkycoinApiService;
 import com.aixwallet.crypto.skycoin.SkycoinTransaction;
 import com.aixwallet.crypto.skycoin.SkycoinEncoder;
+import com.aixwallet.crypto.skycoin.SkycoinWallet;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -31,6 +32,13 @@ public class TransactionSender {
     private final Handler mainHandler;
     private final Context context;
     private final OkHttpClient httpClient;
+    
+    // Store key values for error debugging
+    private String lastInnerHash = "";
+    private String lastHashToSign = "";
+    private String lastPublicKey = "";
+    private String lastSignature = "";
+    private String lastError = "";
 
     public interface TransactionCallback {
         void onProgress(String message);
@@ -191,24 +199,42 @@ public class TransactionSender {
             // 创建交易对象（序列化用 droplets 单位）
             SkycoinTransaction.Transaction tx = new SkycoinTransaction.Transaction();
             
+            // 获取当前钱包的公钥
+            Wallet wallet = walletManager.getCurrentWallet();
+            byte[] pubkeyBytes = wallet.getPublicKeyBytes();
+            
+            // 计算21字节地址 (version + pubkey hash)
+            byte[] fromAddressBytes21 = SkycoinWallet.getAddressBytes21(pubkeyBytes);
+            
             // 添加输入
             for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
                 tx.inputs.add(uxOut.hash);
             }
             
             // 添加输出：收款地址（已经是 droplets 单位）
-            tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSendDroplets, 1));
+            // 需要计算收款地址的21字节
+            byte[] toAddressBytes21 = SkycoinWallet.getAddressBytes21FromAddress(toAddress);
+            tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSendDroplets, 1, toAddressBytes21));
             
             // 添加找零输出（用 droplets 单位）
             if (changeAmountDroplets > 0) {
-                tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmountDroplets, 0));
+                tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmountDroplets, 0, fromAddressBytes21));
                 debug("[CRITICAL] Change output address: " + fromAddress);
                 debug("[CRITICAL] Change amount: " + changeAmountDroplets + " droplets (" + (changeAmountDroplets / 1000000.0) + " AIX)");
             }
             
+            // 设置调试回调 - 必须在这里设置，以便 hashInner 中的 C JNI 日誌能顯示
+            SkycoinTransaction.setDebugCallback(new SkycoinTransaction.DebugCallback() {
+                @Override
+                public void onDebug(String message) {
+                    debug(message);
+                }
+            });
+            
             // 计算inner hash
             byte[] innerHashBytes = tx.hashInner();
             tx.innerHash = bytesToHex(innerHashBytes);
+            lastInnerHash = tx.innerHash;
             
             debug("INNER HASH: " + tx.innerHash);
             
@@ -219,12 +245,41 @@ public class TransactionSender {
                 callback.onError("Could not get private key for signing");
                 return;
             }
-            
+
+            // 验证私钥对应的地址与发送方地址匹配
+            String derivedAddress = SkycoinWallet.generateAddressFromPrivateKey(privateKey);
+            if (!fromAddress.equals(derivedAddress)) {
+                debug("ERROR: Private key does not match fromAddress!");
+                debug("From address: " + fromAddress);
+                debug("Derived from private key: " + derivedAddress);
+                callback.onError("Private key does not match sender address. Please check your wallet.");
+                return;
+            }
+
             debug("=== SIGNING DEBUG INFO ===");
             debug("Wallet address: " + fromAddress);
             debug("UTXO address: " + (selectedUtxos.size() > 0 ? selectedUtxos.get(0).address : "N/A"));
             debug("Private key: " + privateKey);
             debug("Private key length: " + privateKey.length());
+            debug("Derived address from private key: " + derivedAddress);
+            
+            // 检查所有 UTXO 地址是否与发送方地址匹配
+            boolean allUtxoAddressesMatch = true;
+            for (int i = 0; i < selectedUtxos.size(); i++) {
+                SkycoinApiService.UxOut ux = selectedUtxos.get(i);
+                if (!fromAddress.equals(ux.address)) {
+                    debug("ERROR: UTXO[" + i + "] address (" + ux.address + ") does not match fromAddress!");
+                    allUtxoAddressesMatch = false;
+                }
+            }
+            
+            if (!allUtxoAddressesMatch) {
+                debug("ERROR: Some UTXOs belong to different addresses!");
+                debug("This usually means the wallet is not synchronized with the blockchain.");
+                debug("Please check if you have the correct wallet seed.");
+                callback.onError("UTXO addresses do not match sender address. Please check your wallet balance and try again.");
+                return;
+            }
             
             // 检查地址匹配
             if (selectedUtxos.size() > 0) {
@@ -257,30 +312,47 @@ public class TransactionSender {
                 }
             }
             
-            // 设置签名调试回调
-            SkycoinTransaction.setDebugCallback(new SkycoinTransaction.DebugCallback() {
-                @Override
-                public void onDebug(String message) {
-                    debug(message);
-                }
-            });
-            
-            // 对每个输入签名
+            // 对每个输入签名 - 使用远程 Go 服务器签名
             for (int i = 0; i < tx.inputs.size(); i++) {
                 String inputHash = tx.inputs.get(i);
                 byte[] inputHashBytes = hexToBytes(inputHash);
                 byte[] hashToSign = addSHA256(innerHashBytes, inputHashBytes);
-                debug("Hash to sign[" + i + "]: " + bytesToHex(hashToSign));
+                String hashToSignHex = bytesToHex(hashToSign);
+                lastHashToSign = hashToSignHex;
+                debug("Hash to sign[" + i + "]: " + hashToSignHex);
+                
+                String signature = null;
+                
+                // 首先尝试远程 Go 服务器签名
                 try {
-                    String signature = SkycoinTransaction.signHash(hashToSign, privateKey);
-                    tx.sigs.add(signature);
-                    debug("SIG[" + i + "]: " + signature);
+                    debug("Trying remote Go server signHash...");
+                    String remoteSig = signWithRemoteServer(hashToSignHex, privateKey);
+                    if (remoteSig != null && !remoteSig.isEmpty()) {
+                        signature = remoteSig;
+                        debug("✅ Remote Go signature: " + signature.substring(0, 32) + "...");
+                    } else {
+                        debug("⚠️ Remote server returned null, trying Java");
+                    }
                 } catch (Exception e) {
-                    debug("ERROR signing input " + i + ": " + e.getMessage());
-                    e.printStackTrace();
-                    callback.onError("Failed to sign input " + i + ": " + e.getMessage());
-                    return;
+                    debug("❌ Remote server error: " + e.getMessage());
                 }
+                
+                // 如果远程服务器失败，使用 Java 签名
+                if (signature == null || signature.isEmpty()) {
+                    debug("Using Java signature (fallback)...");
+                    try {
+                        signature = SkycoinTransaction.signHash(hashToSign, privateKey);
+                        debug("✅ Java signature: " + signature.substring(0, 32) + "...");
+                    } catch (Exception e) {
+                        debug("❌ Java signature failed: " + e.getMessage());
+                        callback.onError("Failed to sign: " + e.getMessage());
+                        return;
+                    }
+                }
+                
+                lastSignature = signature;
+                tx.sigs.add(signature);
+                debug("SIG[" + i + "]: " + signature);
             }
             
             // 序列化交易
@@ -337,6 +409,11 @@ public class TransactionSender {
                         
                         if (!response.isSuccessful()) {
                             debug("ERROR: Server returned " + response.code());
+                            // Print LastError for debugging
+                            System.out.println("[LastError] INNER HASH: " + lastInnerHash);
+                            System.out.println("[LastError] Hash to sign: " + lastHashToSign);
+                            System.out.println("[LastError] PUBLIC KEY: " + lastPublicKey);
+                            System.out.println("[LastError] Final Signature: " + lastSignature);
                             mainHandler.post(() -> callback.onError("Server error: " + response.code() + " - " + responseBody));
                             return;
                         }
@@ -404,6 +481,7 @@ public class TransactionSender {
             // 显示公钥和私钥用于调试
             String publicKey = wallet.getPublicKey();
             String privateKey = wallet.getPrivateKey();
+            lastPublicKey = publicKey != null ? publicKey : "";
             
             // 输出到控制台
             System.out.println("=== WALLET KEYS ===");
@@ -420,6 +498,48 @@ public class TransactionSender {
             return privateKey;
         } catch (Exception e) {
             debug("ERROR getting private key: " + e.getMessage());
+            return null;
+        }
+    }
+    
+    // 远程签名服务器地址
+    private static final String REMOTE_SIGN_SERVER = "http://192.168.1.72:8080/sign";
+    
+    /**
+     * 使用远程 Go 服务器签名
+     */
+    private String signWithRemoteServer(String hashHex, String privateKeyHex) {
+        try {
+            debug("Remote sign request to: " + REMOTE_SIGN_SERVER);
+            
+            JSONObject requestBody = new JSONObject();
+            requestBody.put("hash", hashHex);
+            requestBody.put("privateKey", privateKeyHex);
+            
+            Request request = new Request.Builder()
+                .url(REMOTE_SIGN_SERVER)
+                .addHeader("Content-Type", "application/json")
+                .post(RequestBody.create(
+                    requestBody.toString(),
+                    MediaType.parse("application/json")
+                ))
+                .build();
+            
+            Response response = httpClient.newCall(request).execute();
+            String responseBody = response.body().string();
+            
+            debug("Remote sign response: " + responseBody);
+            
+            JSONObject jsonResponse = new JSONObject(responseBody);
+            if (jsonResponse.has("error") && !jsonResponse.isNull("error")) {
+                debug("Remote sign error: " + jsonResponse.getString("error"));
+                return null;
+            }
+            
+            return jsonResponse.getString("signature");
+            
+        } catch (Exception e) {
+            debug("Remote sign exception: " + e.getMessage());
             return null;
         }
     }

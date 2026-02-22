@@ -4,7 +4,6 @@ public class GoCrypto {
     private static volatile boolean libraryLoaded = false;
     private static final Object lock = new Object();
     
-    // 延迟加载JNI库，避免静态初始化时崩溃
     private static void ensureLibraryLoaded() {
         if (libraryLoaded) {
             return;
@@ -15,54 +14,61 @@ public class GoCrypto {
                 return;
             }
             
+            System.out.println("=== Loading Go JNI Library ===");
+            
             try {
-                // 首先尝试从系统属性获取库路径
                 String customPath = System.getProperty("skycoin.jni.path");
                 if (customPath != null && !customPath.isEmpty()) {
                     System.load(customPath);
-                    System.out.println("Loaded Go JNI library from custom path: " + customPath);
+                    System.out.println("✅ Loaded Go JNI library from custom path: " + customPath);
                 } else {
-                    // 尝试默认加载
                     System.loadLibrary("skycoin_jni");
-                    System.out.println("Loaded Go JNI library from default path");
+                    System.out.println("✅ Loaded Go JNI library from default path");
                 }
                 libraryLoaded = true;
+                System.out.println("=== Go JNI Library Loaded Successfully ===");
             } catch (UnsatisfiedLinkError e) {
-                System.err.println("Failed to load Go JNI library: " + e.getMessage());
+                System.err.println("❌ Failed to load Go JNI library: " + e.getMessage());
+                e.printStackTrace();
                 
-                // 尝试从项目路径加载
+                // List all possible library locations
                 String[] possiblePaths = {
-                    "./jni/libskycoin_jni.dylib",
-                    "./jni/libskycoin_jni.so",
-                    "./app/src/main/jniLibs/arm64-v8a/libskycoin_jni.so"
+                    "libskycoin_jni",
+                    "/data/app-lib/com.aixwallet/libskycoin_jni",
+                    "/data/data/com.aixwallet/lib/libskycoin_jni.so",
                 };
+                
+                // Get library path from system
+                String libPath = System.getProperty("java.library.path");
+                System.out.println("Java library path: " + libPath);
                 
                 boolean loaded = false;
                 for (String path : possiblePaths) {
                     try {
                         System.load(path);
-                        System.out.println("Successfully loaded Go JNI library from: " + path);
+                        System.out.println("✅ Successfully loaded: " + path);
                         libraryLoaded = true;
                         loaded = true;
                         break;
-                    } catch (UnsatisfiedLinkError e2) {
-                        System.err.println("Failed to load from " + path + ": " + e2.getMessage());
+                    } catch (Exception e2) {
+                        System.err.println("❌ Failed to load " + path + ": " + e2.getMessage());
                     }
                 }
                 
                 if (!loaded) {
-                    System.err.println("⚠️  WARNING: Go JNI library not available. Will use Java fallback implementation.");
-                    // 设置为已加载状态，避免重复尝试
-                    libraryLoaded = true;
+                    System.err.println("⚠️  WARNING: Go JNI library not available. Signatures will use Java implementation.");
+                    libraryLoaded = true; // Mark as done to avoid retrying
                 }
             } catch (Exception e) {
-                System.err.println("Unexpected error loading JNI library: " + e.getMessage());
-                libraryLoaded = true; // 避免重复尝试
+                System.err.println("❌ Unexpected error loading JNI library: " + e.getMessage());
+                e.printStackTrace();
+                libraryLoaded = true;
             }
         }
     }
 
-    // Safe wrapper for native methods
+    // Public API - JNI 创建交易
+    // 对应 JNI 函数: Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction
     public static String createTransaction(
         String uxoutsData,
         String toAddress,
@@ -73,7 +79,6 @@ public class GoCrypto {
     ) {
         ensureLibraryLoaded();
         if (!libraryLoaded) {
-            System.err.println("Go JNI library not available, returning null");
             return null;
         }
         
@@ -85,22 +90,35 @@ public class GoCrypto {
         }
     }
 
-    // Legacy functions (kept for compatibility)
     public static String signHash(String hashHex, String seckeyHex) {
+        System.out.println("=== GoCrypto.signHash called ===");
+        System.out.println("hashHex: " + (hashHex != null ? hashHex.substring(0, 16) + "..." : "null"));
+        System.out.println("seckeyHex: " + (seckeyHex != null ? seckeyHex.substring(0, 16) + "..." : "null"));
+        
         ensureLibraryLoaded();
         if (!libraryLoaded) {
+            System.err.println("❌ libraryLoaded is false, returning null");
             return null;
         }
         
         try {
-            return signHashNative(hashHex, seckeyHex);
+            String result = signHashNative(hashHex, seckeyHex);
+            System.out.println("signHashNative returned: " + (result != null ? result.substring(0, 16) + "..." : "null"));
+            return result;
         } catch (UnsatisfiedLinkError e) {
-            System.err.println("Native signHash call failed: " + e.getMessage());
+            System.err.println("❌ Native signHash call failed (UnsatisfiedLinkError): " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        } catch (Exception e) {
+            System.err.println("❌ Native signHash call failed: " + e.getMessage());
+            e.printStackTrace();
             return null;
         }
     }
 
-    // Native method declarations (private)
+    // Native method declarations
+    // 注意：方法名 createTransaction 会映射到 JNI 函数 Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransaction
+    // 使用 createTransactionNative 会被映射到 Java_com_aixwallet_crypto_skycoin_GoCrypto_createTransactionNative
     private static native String createTransactionNative(
         String uxoutsData,
         String toAddress,
@@ -111,10 +129,7 @@ public class GoCrypto {
     );
 
     private static native String signHashNative(String hashHex, String seckeyHex);
-    private static native String addSHA256(String aHex, String bHex);
-    private static native String sha256(String dataHex);
     
-    // Check if JNI is available
     public static boolean isJNIAvailable() {
         ensureLibraryLoaded();
         return libraryLoaded;
