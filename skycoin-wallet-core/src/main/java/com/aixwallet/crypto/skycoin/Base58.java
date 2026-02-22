@@ -1,89 +1,128 @@
 package com.aixwallet.crypto.skycoin;
 
-import java.math.BigInteger;
-
 /**
- * Base58 encoding utility for Skycoin addresses
+ * Base58 encoding - 使用简单的字符串处理，避免BigInteger问题
  */
 public class Base58 {
-    private static final String ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-    private static final BigInteger BASE = BigInteger.valueOf(58);
+	
+	private static final char[] ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+			.toCharArray();
+	private static final int BASE_58 = ALPHABET.length;
+	private static final int BASE_256 = 256;
 
-    /**
-     * Encodes the given bytes to Base58 string
-     *
-     * @param input The input bytes to encode
-     * @return The Base58 encoded string
-     */
-    public static String encode(byte[] input) {
-        // Count leading zeros
-        int zeros = 0;
-        while (zeros < input.length && input[zeros] == 0) {
-            ++zeros;
-        }
+	private static final int[] INDEXES = new int[128];
+	static {
+		for (int i = 0; i < INDEXES.length; i++) {
+			INDEXES[i] = -1;
+		}
+		for (int i = 0; i < ALPHABET.length; i++) {
+			INDEXES[ALPHABET[i]] = i;
+		}
+	}
+	
+	public static String encode(byte[] input) {
+		if (input.length == 0) {
+			return "";
+		}
 
-        // Convert to BigInteger for calculations
-        BigInteger bi = new BigInteger(1, input);
-        StringBuilder buffer = new StringBuilder();
+		// Count leading zeros
+		int zeroCount = 0;
+		while (zeroCount < input.length && input[zeroCount] == 0) {
+			++zeroCount;
+		}
 
-        // Encode the main part
-        while (bi.compareTo(BASE) >= 0) {
-            BigInteger[] result = bi.divideAndRemainder(BASE);
-            bi = result[0];
-            int remainder = result[1].intValue();
-            buffer.append(ALPHABET.charAt(remainder));
-        }
-        buffer.append(ALPHABET.charAt(bi.intValue()));
+		// Allocate enough space
+		byte[] temp = new byte[input.length * 2];
+		int j = temp.length;
 
-        // Reverse the buffer
-        buffer.reverse();
+		// Process from the end
+		int startAt = zeroCount;
+		while (startAt < input.length) {
+			byte mod = divmod58(input, startAt);
+			if (input[startAt] == 0) {
+				++startAt;
+			}
+			temp[--j] = (byte) ALPHABET[mod];
+		}
 
-        // Add leading zeros (represented by '1')
-        for (int i = 0; i < zeros; i++) {
-            buffer.insert(0, ALPHABET.charAt(0));
-        }
+		// Skip leading zeros in temp
+		while (j < temp.length && temp[j] == ALPHABET[0]) {
+			++j;
+		}
 
-        return buffer.toString();
-    }
+		// Add leading zeros
+		while (--zeroCount >= 0) {
+			temp[--j] = (byte) ALPHABET[0];
+		}
 
-    /**
-     * Decodes the given Base58 string to bytes
-     *
-     * @param input The Base58 string to decode
-     * @return The decoded bytes
-     */
-    public static byte[] decode(String input) {
-        BigInteger bi = BigInteger.ZERO;
-        
-        // Process each character
-        for (int i = 0; i < input.length(); i++) {
-            char c = input.charAt(i);
-            int digit = ALPHABET.indexOf(c);
-            if (digit < 0) {
-                throw new IllegalArgumentException("Invalid character in Base58 string: " + c);
-            }
-            bi = bi.multiply(BASE).add(BigInteger.valueOf(digit));
-        }
+		return new String(temp, j, temp.length - j);
+	}
 
-        // Convert to byte array
-        byte[] bytes = bi.toByteArray();
-        
-        // Handle leading zeros (represented by '1' in Base58)
-        int leadingZeros = 0;
-        for (char c : input.toCharArray()) {
-            if (c == ALPHABET.charAt(0)) {
-                leadingZeros++;
-            } else {
-                break;
-            }
-        }
-        
-        if (leadingZeros > 0) {
-            byte[] result = new byte[bytes.length + leadingZeros];
-            System.arraycopy(bytes, 0, result, leadingZeros, bytes.length);
-            return result;
-        }
-        
-        return bytes;
-    }
+	public static byte[] decode(String input) {
+		if (input.length() == 0) {
+			return new byte[0];
+		}
+
+		byte[] input58 = new byte[input.length()];
+		for (int i = 0; i < input.length(); ++i) {
+			char c = input.charAt(i);
+			int digit58 = -1;
+			if (c >= 0 && c < 128) {
+				digit58 = INDEXES[c];
+			}
+			if (digit58 < 0) {
+				throw new RuntimeException("Not a Base58 input: " + input);
+			}
+			input58[i] = (byte) digit58;
+		}
+
+		int zeroCount = 0;
+		while (zeroCount < input58.length && input58[zeroCount] == 0) {
+			++zeroCount;
+		}
+
+		byte[] temp = new byte[input.length()];
+		int j = temp.length;
+
+		int startAt = zeroCount;
+		while (startAt < input58.length) {
+			byte mod = divmod256(input58, startAt);
+			if (input58[startAt] == 0) {
+				++startAt;
+			}
+			temp[--j] = mod;
+		}
+
+		while (j < temp.length && temp[j] == 0) {
+			++j;
+		}
+
+		// Add back the leading zeros
+		byte[] result = new byte[zeroCount + (temp.length - j)];
+		System.arraycopy(temp, j, result, zeroCount, temp.length - j);
+		
+		return result;
+	}
+
+	private static byte divmod58(byte[] number, int startAt) {
+		int remainder = 0;
+		for (int i = startAt; i < number.length; i++) {
+			int digit256 = (int) number[i] & 0xFF;
+			int temp = remainder * BASE_256 + digit256;
+			number[i] = (byte) (temp / BASE_58);
+			remainder = temp % BASE_58;
+		}
+		return (byte) remainder;
+	}
+
+	private static byte divmod256(byte[] number58, int startAt) {
+		int remainder = 0;
+		for (int i = startAt; i < number58.length; i++) {
+			int digit58 = (int) number58[i] & 0xFF;
+			int temp = remainder * BASE_58 + digit58;
+			number58[i] = (byte) (temp / BASE_256);
+			remainder = temp % BASE_256;
+		}
+		return (byte) remainder;
+	}
 }

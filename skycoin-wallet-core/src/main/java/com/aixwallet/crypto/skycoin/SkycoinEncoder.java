@@ -105,17 +105,19 @@ public class SkycoinEncoder {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
 
         try {
-            byte[] addrBytes = decodeBase58Address(output.address);
-            // Address in Go is: 1 byte Version + 20 bytes Key = 21 bytes total
-            // Base58.decode returns 25 bytes (20 key + 1 version + 4 checksum)
-            // We need only first 21 bytes (version + key, no checksum)
-            if (addrBytes.length >= 21) {
-                byte[] addr21 = new byte[21];
-                System.arraycopy(addrBytes, 0, addr21, 0, 21);
-                baos.write(addr21);
-            } else {
-                baos.write(addrBytes);
+            // Base58解码: [Key(20) | Version(1) | Checksum(4)]
+            // Go序列化: [Version(1) | Key(20)]
+            byte[] decoded = Base58.decode(output.address);
+            if (decoded.length != 25) {
+                throw new RuntimeException("Invalid address length: " + decoded.length);
             }
+            
+            // 重排: Version(1) + Key(20) = 21 bytes
+            byte[] addrBytes = new byte[21];
+            addrBytes[0] = decoded[20];  // Version
+            System.arraycopy(decoded, 0, addrBytes, 1, 20);  // Key
+            
+            baos.write(addrBytes);
 
             writeUint64LE(output.coins, baos);
             writeUint64LE(output.hours, baos);
@@ -165,6 +167,18 @@ public class SkycoinEncoder {
             result[i] = (byte) val;
         }
         return result;
+    }
+    
+    private static String bytesToHex(byte[] bytes) {
+        StringBuilder sb = new StringBuilder();
+        for (byte b : bytes) {
+            sb.append(String.format("%02x", b));
+        }
+        return sb.toString();
+    }
+    
+    private static void debugLog(String msg) {
+        System.out.println("[SkycoinEncoder] " + msg);
     }
 
     private static byte[] decodeBase58Address(String address) {
