@@ -169,12 +169,24 @@ public class TransactionSender {
             }
             txJson.put("inputs", inputsArray);
             
+            // 计算 total hours
+            long totalInputHours = 0;
+            for (SkycoinApiService.UxOut uxOut : selectedUtxos) {
+                totalInputHours += uxOut.hours;
+            }
+            
+            // 计算 hours 分配:
+            // 收款方现在币时 = totalInputHours / 4 (取整)
+            // 找零方现在币时 = totalInputHours / 4 (取整，与收款方相等)
+            long recipientHours = totalInputHours / 4;
+            long changeHours = recipientHours;
+            
             JSONArray outputsArray = new JSONArray();
             JSONObject outputTo = new JSONObject();
             outputTo.put("address", toAddress);
             // 收款地址：coins转换为AIX单位
             outputTo.put("coins", amountToSendDroplets / 1000000);
-            outputTo.put("hours", 1);
+            outputTo.put("hours", recipientHours);
             outputsArray.put(outputTo);
             
             if (changeAmountDroplets > 0) {
@@ -182,7 +194,7 @@ public class TransactionSender {
                 outputChange.put("address", fromAddress);
                 // 找零地址（send from）：coins已经是AIX单位
                 outputChange.put("coins", changeAmountDroplets / 1000000);
-                outputChange.put("hours", 0);
+                outputChange.put("hours", changeHours);
                 outputsArray.put(outputChange);
             }
             txJson.put("outputs", outputsArray);
@@ -214,14 +226,18 @@ public class TransactionSender {
             // 添加输出：收款地址（已经是 droplets 单位）
             // 需要计算收款地址的21字节
             byte[] toAddressBytes21 = SkycoinWallet.getAddressBytes21FromAddress(toAddress);
-            tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSendDroplets, 1, toAddressBytes21));
+            tx.outputs.add(new SkycoinTransaction.TransactionOutput(toAddress, amountToSendDroplets, recipientHours, toAddressBytes21));
             
             // 添加找零输出（用 droplets 单位）
             if (changeAmountDroplets > 0) {
-                tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmountDroplets, 0, fromAddressBytes21));
+                tx.outputs.add(new SkycoinTransaction.TransactionOutput(fromAddress, changeAmountDroplets, changeHours, fromAddressBytes21));
                 debug("[CRITICAL] Change output address: " + fromAddress);
                 debug("[CRITICAL] Change amount: " + changeAmountDroplets + " droplets (" + (changeAmountDroplets / 1000000.0) + " AIX)");
+                debug("[CRITICAL] Change hours: " + changeHours);
             }
+            
+            debug("[CRITICAL] Recipient hours: " + recipientHours);
+            debug("[CRITICAL] Change hours: " + changeHours);
             
             // 设置调试回调 - 必须在这里设置，以便 hashInner 中的 C JNI 日誌能顯示
             SkycoinTransaction.setDebugCallback(new SkycoinTransaction.DebugCallback() {
