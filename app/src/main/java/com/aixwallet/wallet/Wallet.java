@@ -5,6 +5,8 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.aixwallet.crypto.skycoin.SkycoinWallet;
+
 public class Wallet implements Serializable {
     private String address;
     private String publicKey;
@@ -102,6 +104,11 @@ public class Wallet implements Serializable {
     public String getPublicKey() {
         return publicKey;
     }
+    
+    public byte[] getPublicKeyBytes() {
+        if (publicKey == null) return null;
+        return SkycoinWallet.hexToBytes(publicKey);
+    }
 
     public void setPublicKey(String publicKey) {
         this.publicKey = publicKey;
@@ -174,23 +181,5 @@ public class Wallet implements Serializable {
         } catch (Exception e) {
             return "Error: " + e.getMessage();
         }
-    }
-
-    /**
-     * Test method to generate address for the given mnemonic
-     */
-    public static void main(String[] args) {
-        String testMnemonic = "loop cross filter useless learn rail cheap annual dinosaur absurd friend thought";
-        String address = generateAixAddressFromMnemonic(testMnemonic);
-        System.out.println("Generated address for mnemonic: " + testMnemonic);
-        System.out.println("Address: " + address);
-        System.out.println("Expected: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2");
-
-        if (address.equals("cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2")) {
-            System.out.println("✓ Address matches the expected value!");
-        } else {
-            System.out.println("✗ Address does not match. Generated: " + address + ", Expected: cdBPnQfzebgWQyzrgpNfxt9jPxum7QsfV2");
-        }
-        System.out.println("Address length: " + address.length());
     }
 }

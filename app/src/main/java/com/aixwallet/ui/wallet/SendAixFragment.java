@@ -81,6 +81,10 @@ public class SendAixFragment extends Fragment {
         etAmount = view.findViewById(R.id.et_amount);
         tvBalance = view.findViewById(R.id.tv_balance);
         tvDebugOutput = view.findViewById(R.id.tv_debug_output);
+        tvDebugOutput.setOnLongClickListener(v -> {
+            copyDebugToClipboard();
+            return true;
+        });
         btnSendTx = view.findViewById(R.id.btn_send_tx);
         btnPreview = view.findViewById(R.id.btn_preview);
         ImageButton btnScanQr = view.findViewById(R.id.btn_scan_qr);

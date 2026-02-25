@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-42:12
-INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-42:12
-INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-42:12
-INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-42:12
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-45:12
+INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-45:12
+INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-45:12
+INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:2:1-45:12
 MERGED from [androidx.databinding:viewbinding:8.9.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/11129473add55cd2453ef00e4b8f809c/transformed/jetified-viewbinding-8.9.0/AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.navigation:navigation-common:2.6.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/9705bbafb6fc1955ecb570a65c1a8734/transformed/navigation-common-2.6.0/AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.navigation:navigation-runtime:2.6.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/8ab94c986c966dadc5556c08e1d8bb92/transformed/navigation-runtime-2.6.0/AndroidManifest.xml:17:1-22:12
@@ -102,8 +102,8 @@ ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/Android
 	android:name
 		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:9:22-77
 application
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:11:5-40:19
-INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:11:5-40:19
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:11:5-43:19
+INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:11:5-43:19
 MERGED from [com.google.android.material:material:1.10.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/08424d0b6a7ff7a50d5a00a9429c6e80/transformed/material-1.10.0/AndroidManifest.xml:22:5-20
 MERGED from [com.google.android.material:material:1.10.0] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/08424d0b6a7ff7a50d5a00a9429c6e80/transformed/material-1.10.0/AndroidManifest.xml:22:5-20
 MERGED from [androidx.constraintlayout:constraintlayout:2.1.4] /Users/xiaoyao/.gradle/caches/8.11.1/transforms/6725d03debbeec0191468782f249a1af/transformed/constraintlayout-2.1.4/AndroidManifest.xml:9:5-20
@@ -155,39 +155,45 @@ MERGED from [androidx.startup:startup-runtime:1.1.1] /Users/xiaoyao/.gradle/cach
 	android:name
 		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:12:9-45
 activity#com.aixwallet.ui.splash.SplashActivity
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:23:9-31:20
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:23:9-32:20
+	android:screenOrientation
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:26:13-49
 	android:exported
 		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:25:13-36
 	android:theme
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:26:13-51
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:27:13-51
 	android:name
 		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:24:13-66
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:27:13-30:29
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:28:13-31:29
 action#android.intent.action.MAIN
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:28:17-69
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:29:17-69
 	android:name
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:28:25-66
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:29:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:29:17-77
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:30:17-77
 	android:name
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:29:27-74
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:30:27-74
 activity#com.aixwallet.MainActivity
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:32:9-35:54
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:33:9-37:54
+	android:screenOrientation
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:36:13-49
 	android:exported
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:34:13-36
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:35:13-36
 	android:theme
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:35:13-51
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:37:13-51
 	android:name
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:33:13-41
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:34:13-41
 activity#com.aixwallet.ui.wallet.QrScannerActivity
-ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:36:9-39:54
+ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:38:9-42:54
+	android:screenOrientation
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:41:13-49
 	android:exported
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:38:13-36
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:40:13-36
 	android:theme
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:39:13-51
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:42:13-51
 	android:name
-		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:37:13-56
+		ADDED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml:39:13-56
 uses-sdk
 INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/AndroidManifest.xml

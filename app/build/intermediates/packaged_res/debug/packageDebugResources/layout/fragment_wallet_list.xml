@@ -87,6 +87,15 @@
                         android:fontFamily="monospace"
                         android:padding="12dp" />
 
+                    <Button
+                        android:id="@+id/btn_copy_address"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Copy Address"
+                        android:textSize="12sp"
+                        android:textColor="@android:color/black"
+                        android:layout_gravity="center_horizontal" />
+
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>

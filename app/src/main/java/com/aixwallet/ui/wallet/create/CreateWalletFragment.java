@@ -1,6 +1,7 @@
 package com.aixwallet.ui.wallet.create;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,10 +11,16 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentTransaction;
 import com.aixwallet.R;
 import com.aixwallet.crypto.skycoin.SkycoinWallet;
+import com.aixwallet.wallet.Wallet;
+import com.aixwallet.wallet.WalletManager;
+import com.aixwallet.ui.wallet.WalletListFragment;
 
 public class CreateWalletFragment extends Fragment {
+    
+    private static final String TAG = "CreateWalletFragment";
     
     private TextView[] mnemonicBlocks;
     private Button btnBackup;
@@ -26,20 +33,14 @@ public class CreateWalletFragment extends Fragment {
                            @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_create_wallet, container, false);
         
-        // 初始化UI组件
         initViews(view);
-        
-        // 生成助记词
         generateMnemonic();
-        
-        // 设置点击事件
         setupClickListeners();
         
         return view;
     }
     
     private void initViews(View view) {
-        // 初始化12个助记词块
         mnemonicBlocks = new TextView[12];
         mnemonicBlocks[0] = view.findViewById(R.id.tv_mnemonic_1);
         mnemonicBlocks[1] = view.findViewById(R.id.tv_mnemonic_2);
@@ -58,34 +59,44 @@ public class CreateWalletFragment extends Fragment {
     }
     
     private void generateMnemonic() {
-        // 生成12个单词的助记词
         generatedMnemonic = SkycoinWallet.generateMnemonic();
         String[] words = generatedMnemonic.split(" ");
         
-        // 显示助记词到各个文本块
         for (int i = 0; i < 12 && i < words.length; i++) {
             mnemonicBlocks[i].setText((i + 1) + ". " + words[i]);
         }
     }
     
     private void setupClickListeners() {
-        btnBackup.setOnClickListener(v -> {
-            // 直接跳转到设置密码页面
-            navigateToSetPasswordFragment();
-        });
+        btnBackup.setOnClickListener(v -> createWalletAndNavigate());
     }
     
-    private void navigateToSetPasswordFragment() {
-        SetWalletPasswordFragment setPasswordFragment = new SetWalletPasswordFragment();
-        Bundle args = new Bundle();
-        args.putString("mnemonic", generatedMnemonic);
-        setPasswordFragment.setArguments(args);
+    private void createWalletAndNavigate() {
+        try {
+            Log.d(TAG, "Creating wallet...");
+            
+            Wallet wallet = Wallet.createFromMnemonic(generatedMnemonic, "");
+            Log.d(TAG, "Wallet created - Address: " + wallet.getAddress());
+            
+            WalletManager walletManager = new WalletManager(requireContext());
+            walletManager.addWallet(wallet);
+            
+            Toast.makeText(getContext(), "Wallet created: " + wallet.getAddress(), Toast.LENGTH_LONG).show();
+            
+            navigateToWalletList();
+            
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to create wallet", e);
+            Toast.makeText(getContext(), "Failed to create wallet: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+    
+    private void navigateToWalletList() {
+        WalletListFragment walletListFragment = new WalletListFragment();
         
-        // 替换当前Fragment
         getParentFragmentManager()
             .beginTransaction()
-            .replace(R.id.fragment_container, setPasswordFragment)
-            .addToBackStack(null)
+            .replace(R.id.fragment_container, walletListFragment)
             .commit();
     }
 }

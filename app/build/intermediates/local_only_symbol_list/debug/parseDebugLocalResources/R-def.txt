@@ -75,6 +75,7 @@ drawable ic_launcher_aix
 drawable ic_launcher_aix_background
 drawable ic_launcher_aix_clean
 drawable ic_launcher_aix_foreground
+drawable ic_launcher_aix_new
 drawable ic_launcher_aix_super_foreground
 drawable ic_launcher_background
 drawable ic_launcher_foreground
@@ -104,6 +105,7 @@ id btn_generate
 id btn_generate_random
 id btn_import
 id btn_network_status
+id btn_preview
 id btn_receive
 id btn_recover
 id btn_save_wallet

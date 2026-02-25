@@ -1,5 +1,8 @@
 package com.aixwallet.ui.wallet;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.os.AsyncTask;
 import com.aixwallet.widget.ConfirmDialog;
 import android.os.Bundle;
@@ -9,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.cardview.widget.CardView;
@@ -33,6 +37,7 @@ public class WalletListFragment extends Fragment {
     private TextView tvNoWallet;
     private CardView cardSingleWallet;
     private TextView tvWalletAddress;
+    private Button btnCopyAddress;
     private CardView cardWalletDetail;
     private TextView tvWalletAddressDetail, tvBalance, tvStatus, tvCreatedAt;
     private TextView tvTransactionsHeader;
@@ -62,6 +67,7 @@ public class WalletListFragment extends Fragment {
         tvNoWallet = view.findViewById(R.id.tv_no_wallet);
         cardSingleWallet = view.findViewById(R.id.card_single_wallet);
         tvWalletAddress = view.findViewById(R.id.tv_wallet_address);
+        btnCopyAddress = view.findViewById(R.id.btn_copy_address);
         cardWalletDetail = view.findViewById(R.id.card_wallet_detail);
         tvWalletAddressDetail = view.findViewById(R.id.tv_wallet_address_detail);
         tvBalance = view.findViewById(R.id.tv_balance);
@@ -92,6 +98,12 @@ public class WalletListFragment extends Fragment {
             cardSingleWallet.setVisibility(View.VISIBLE);
             layoutSendReceive.setVisibility(View.VISIBLE);
             tvWalletAddress.setText(address);
+            
+            // 点击复制按钮复制地址
+            btnCopyAddress.setOnClickListener(v -> {
+                copyToClipboard(address);
+            });
+            
             cardSingleWallet.setOnClickListener(v -> showWalletDetail(address));
             cardSingleWallet.setOnLongClickListener(v -> {
                 showDeleteConfirmationDialog(address);
@@ -311,5 +323,12 @@ public class WalletListFragment extends Fragment {
                 .replace(R.id.fragment_container, receiveFragment)
                 .addToBackStack(null)
                 .commit();
+    }
+    
+    private void copyToClipboard(String address) {
+        ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = ClipData.newPlainText("Wallet Address", address);
+        clipboard.setPrimaryClip(clip);
+        Toast.makeText(getContext(), "Address copied to clipboard", Toast.LENGTH_SHORT).show();
     }
 }

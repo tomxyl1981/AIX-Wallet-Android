@@ -23,6 +23,9 @@ public final class FragmentSendAixBinding implements ViewBinding {
   private final ScrollView rootView;
 
   @NonNull
+  public final Button btnPreview;
+
+  @NonNull
   public final ImageButton btnScanQr;
 
   @NonNull
@@ -46,11 +49,12 @@ public final class FragmentSendAixBinding implements ViewBinding {
   @NonNull
   public final TextView tvSendFrom;
 
-  private FragmentSendAixBinding(@NonNull ScrollView rootView, @NonNull ImageButton btnScanQr,
-      @NonNull Button btnSendTx, @NonNull EditText etAmount, @NonNull EditText etSendTo,
-      @NonNull TextView tvBalance, @NonNull TextView tvDebugOutput, @NonNull TextView tvError,
-      @NonNull TextView tvSendFrom) {
+  private FragmentSendAixBinding(@NonNull ScrollView rootView, @NonNull Button btnPreview,
+      @NonNull ImageButton btnScanQr, @NonNull Button btnSendTx, @NonNull EditText etAmount,
+      @NonNull EditText etSendTo, @NonNull TextView tvBalance, @NonNull TextView tvDebugOutput,
+      @NonNull TextView tvError, @NonNull TextView tvSendFrom) {
     this.rootView = rootView;
+    this.btnPreview = btnPreview;
     this.btnScanQr = btnScanQr;
     this.btnSendTx = btnSendTx;
     this.etAmount = etAmount;
@@ -88,6 +92,12 @@ public final class FragmentSendAixBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btn_preview;
+      Button btnPreview = ViewBindings.findChildViewById(rootView, id);
+      if (btnPreview == null) {
+        break missingId;
+      }
+
       id = R.id.btn_scan_qr;
       ImageButton btnScanQr = ViewBindings.findChildViewById(rootView, id);
       if (btnScanQr == null) {
@@ -136,8 +146,8 @@ public final class FragmentSendAixBinding implements ViewBinding {
         break missingId;
       }
 
-      return new FragmentSendAixBinding((ScrollView) rootView, btnScanQr, btnSendTx, etAmount,
-          etSendTo, tvBalance, tvDebugOutput, tvError, tvSendFrom);
+      return new FragmentSendAixBinding((ScrollView) rootView, btnPreview, btnScanQr, btnSendTx,
+          etAmount, etSendTo, tvBalance, tvDebugOutput, tvError, tvSendFrom);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));

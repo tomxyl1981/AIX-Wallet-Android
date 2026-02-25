@@ -145,7 +145,7 @@ public class InfoFragment extends Fragment {
                 "AIX Wallet allows you to create, manage, and transact with your digital assets safely and conveniently. " +
                 "Your private keys are encrypted and stored locally on your device, ensuring only you have access to your funds.\n\n" +
                 "Version: 1.0.0\n" +
-                "© 2024 AIX Team";
+                "© 2026 AIX Team";
 
         tvAboutAix.setText(aboutText);
 
