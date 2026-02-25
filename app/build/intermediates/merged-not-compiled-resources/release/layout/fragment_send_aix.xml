@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Send From"
+            android:textSize="14sp"
+            android:textColor="@color/secondary_text"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tv_send_from"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@android:color/white"
+            android:fontFamily="monospace"
+            android:background="#6B6B6B"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Send To"
+                android:textSize="14sp"
+                android:textColor="@color/secondary_text" />
+
+            <ImageButton
+                android:id="@+id/btn_scan_qr"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:src="@android:drawable/ic_menu_camera"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Scan QR Code"
+                android:scaleType="centerInside" />
+
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/et_send_to"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Paste address here or scan QR"
+            android:textSize="14sp"
+            android:textColor="@color/primary_text"
+            android:background="@color/light_surface"
+            android:padding="12dp"
+            android:layout_marginBottom="16dp"
+            android:inputType="text"
+            android:longClickable="true" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Amount"
+            android:textSize="14sp"
+            android:textColor="@color/secondary_text"
+            android:layout_marginBottom="8dp" />
+
+        <EditText
+            android:id="@+id/et_amount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="0.00"
+            android:textSize="14sp"
+            android:textColor="@color/primary_text"
+            android:background="@color/light_surface"
+            android:padding="12dp"
+            android:layout_marginBottom="8dp"
+            android:inputType="numberDecimal" />
+
+        <TextView
+            android:id="@+id/tv_balance"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:textColor="#4CAF50"
+            android:layout_marginBottom="4dp" />
+
+        <!-- Debug info removed -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp">
+
+            <Button
+                android:id="@+id/btn_preview"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Preview"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#FF9800"
+                android:layout_marginEnd="8dp" />
+
+            <Button
+                android:id="@+id/btn_send_tx"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Send"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#9E9E9E"
+                android:enabled="false" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_debug_output"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="10sp"
+            android:textColor="#00FF00"
+            android:fontFamily="monospace"
+            android:layout_marginTop="16dp"
+            android:visibility="visible"
+            android:minHeight="200dp"
+            android:background="#000000"
+            android:padding="12dp"
+            android:scrollbars="vertical" />
+
+        <TextView
+            android:id="@+id/tv_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textColor="#F44336"
+            android:fontFamily="monospace"
+            android:background="#FFEBEE"
+            android:padding="12dp"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            android:scrollbars="vertical"
+            android:maxLines="20" />
+
+    </LinearLayout>
+
+</ScrollView>

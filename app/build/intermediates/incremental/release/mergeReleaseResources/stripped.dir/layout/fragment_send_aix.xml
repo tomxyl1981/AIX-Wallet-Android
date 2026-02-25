@@ -96,24 +96,49 @@
             android:textColor="#4CAF50"
             android:layout_marginBottom="4dp" />
 
+        <!-- Debug info removed -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="16dp">
+
+            <Button
+                android:id="@+id/btn_preview"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Preview"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#FF9800"
+                android:layout_marginEnd="8dp" />
+
+            <Button
+                android:id="@+id/btn_send_tx"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Send"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#9E9E9E"
+                android:enabled="false" />
+
+        </LinearLayout>
+
         <TextView
-            android:id="@+id/tv_debug_info"
+            android:id="@+id/tv_debug_output"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="10sp"
-            android:textColor="#888888"
+            android:textColor="#00FF00"
             android:fontFamily="monospace"
-            android:layout_marginBottom="16dp"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/btn_send_tx"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:text="Send"
-            android:textColor="@android:color/white"
-            android:backgroundTint="#F44336"
-            android:layout_marginTop="16dp" />
+            android:layout_marginTop="16dp"
+            android:visibility="visible"
+            android:minHeight="200dp"
+            android:background="#000000"
+            android:padding="12dp"
+            android:scrollbars="vertical" />
 
         <TextView
             android:id="@+id/tv_error"

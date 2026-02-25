@@ -50,7 +50,8 @@ com.aixwallet.app-pngs-48 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/b
 com.aixwallet.app-resValues-49 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/build/generated/res/resValues/release
 com.aixwallet.app-packageReleaseResources-50 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
 com.aixwallet.app-packageReleaseResources-51 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
-com.aixwallet.app-release-52 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/build/intermediates/merged_res/release/mergeReleaseResources
-com.aixwallet.app-main-53 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/res
-com.aixwallet.app-release-54 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/release/res
-com.aixwallet.app-release-55 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/skycoin-wallet-core/build/intermediates/packaged_res/release/packageReleaseResources
+com.aixwallet.app-merged-not-compiled-resources-52 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/build/intermediates/merged-not-compiled-resources/release
+com.aixwallet.app-release-53 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.aixwallet.app-main-54 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/main/res
+com.aixwallet.app-release-55 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/app/src/release/res
+com.aixwallet.app-release-56 /Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/skycoin-wallet-core/build/intermediates/packaged_res/release/packageReleaseResources

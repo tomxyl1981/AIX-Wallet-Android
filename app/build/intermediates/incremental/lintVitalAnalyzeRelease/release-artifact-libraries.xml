@@ -610,10 +610,10 @@
       resolved="com.squareup.okhttp3:okhttp:4.12.0"/>
   <library
       name=":@@:skycoin-wallet-core::release"
-      jars="/Users/xiaoyao/.gradle/caches/8.11.1/transforms/a4cab7d8c1c2ed20698bd68d240b0daa/transformed/out/jars/classes.jar:/Users/xiaoyao/.gradle/caches/8.11.1/transforms/a4cab7d8c1c2ed20698bd68d240b0daa/transformed/out/jars/libs/R.jar"
+      jars="/Users/xiaoyao/.gradle/caches/8.11.1/transforms/3f44f8070f36b04af2880c71f14af35b/transformed/out/jars/classes.jar:/Users/xiaoyao/.gradle/caches/8.11.1/transforms/3f44f8070f36b04af2880c71f14af35b/transformed/out/jars/libs/R.jar"
       resolved="AIX Wallet:skycoin-wallet-core:unspecified"
       partialResultsDir="/Users/xiaoyao/Desktop/AIXNew/AIX-Wallet-Android/skycoin-wallet-core/build/intermediates/lint_vital_partial_results/release/lintVitalAnalyzeRelease/out"
-      folder="/Users/xiaoyao/.gradle/caches/8.11.1/transforms/a4cab7d8c1c2ed20698bd68d240b0daa/transformed/out"
+      folder="/Users/xiaoyao/.gradle/caches/8.11.1/transforms/3f44f8070f36b04af2880c71f14af35b/transformed/out"
       manifest="AndroidManifest.xml"
       resFolder="res"
       assetsFolder="assets"

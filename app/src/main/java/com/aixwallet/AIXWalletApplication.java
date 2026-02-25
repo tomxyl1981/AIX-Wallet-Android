@@ -3,6 +3,7 @@ package com.aixwallet;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Build;
@@ -22,6 +23,12 @@ public class AIXWalletApplication extends Application {
         
         // Apply the selected language on app startup
         updateLanguage();
+        
+        // Anti-debug: Kill process if running in debug mode
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            android.os.Process.killProcess(android.os.Process.myPid());
+            System.exit(1);
+        }
     }
 
     public static AIXWalletApplication getInstance() {

@@ -23,6 +23,9 @@ public final class FragmentWalletListBinding implements ViewBinding {
   private final ScrollView rootView;
 
   @NonNull
+  public final Button btnCopyAddress;
+
+  @NonNull
   public final Button btnReceive;
 
   @NonNull
@@ -64,14 +67,15 @@ public final class FragmentWalletListBinding implements ViewBinding {
   @NonNull
   public final TextView tvWalletAddressDetail;
 
-  private FragmentWalletListBinding(@NonNull ScrollView rootView, @NonNull Button btnReceive,
-      @NonNull Button btnSend, @NonNull CardView cardSingleWallet,
+  private FragmentWalletListBinding(@NonNull ScrollView rootView, @NonNull Button btnCopyAddress,
+      @NonNull Button btnReceive, @NonNull Button btnSend, @NonNull CardView cardSingleWallet,
       @NonNull CardView cardWalletDetail, @NonNull LinearLayout layoutSendReceive,
       @NonNull LinearLayout layoutTransactions, @NonNull LinearLayout layoutWallets,
       @NonNull TextView tvBalance, @NonNull TextView tvCreatedAt, @NonNull TextView tvNoWallet,
       @NonNull TextView tvStatus, @NonNull TextView tvTransactionsHeader,
       @NonNull TextView tvWalletAddress, @NonNull TextView tvWalletAddressDetail) {
     this.rootView = rootView;
+    this.btnCopyAddress = btnCopyAddress;
     this.btnReceive = btnReceive;
     this.btnSend = btnSend;
     this.cardSingleWallet = cardSingleWallet;
@@ -115,6 +119,12 @@ public final class FragmentWalletListBinding implements ViewBinding {
     // This is done to optimize the compiled bytecode for size and performance.
     int id;
     missingId: {
+      id = R.id.btn_copy_address;
+      Button btnCopyAddress = ViewBindings.findChildViewById(rootView, id);
+      if (btnCopyAddress == null) {
+        break missingId;
+      }
+
       id = R.id.btn_receive;
       Button btnReceive = ViewBindings.findChildViewById(rootView, id);
       if (btnReceive == null) {
@@ -199,10 +209,10 @@ public final class FragmentWalletListBinding implements ViewBinding {
         break missingId;
       }
 
-      return new FragmentWalletListBinding((ScrollView) rootView, btnReceive, btnSend,
-          cardSingleWallet, cardWalletDetail, layoutSendReceive, layoutTransactions, layoutWallets,
-          tvBalance, tvCreatedAt, tvNoWallet, tvStatus, tvTransactionsHeader, tvWalletAddress,
-          tvWalletAddressDetail);
+      return new FragmentWalletListBinding((ScrollView) rootView, btnCopyAddress, btnReceive,
+          btnSend, cardSingleWallet, cardWalletDetail, layoutSendReceive, layoutTransactions,
+          layoutWallets, tvBalance, tvCreatedAt, tvNoWallet, tvStatus, tvTransactionsHeader,
+          tvWalletAddress, tvWalletAddressDetail);
     }
     String missingId = rootView.getResources().getResourceName(id);
     throw new NullPointerException("Missing required view with ID: ".concat(missingId));
