@@ -13,7 +13,6 @@ import com.aixwallet.R;
 public class MoreFragment extends Fragment {
 
     private Button btnAboutAix;
-    private Button btnNetworkStatus;
 
     @Nullable
     @Override
@@ -28,32 +27,16 @@ public class MoreFragment extends Fragment {
 
     private void initViews(View view) {
         btnAboutAix = view.findViewById(R.id.btn_about_aix);
-        btnNetworkStatus = view.findViewById(R.id.btn_network_status);
     }
 
     private void setupButtons() {
         btnAboutAix.setOnClickListener(v -> navigateToAboutAix());
-        btnNetworkStatus.setOnClickListener(v -> navigateToNetworkStatus());
     }
 
     private void navigateToAboutAix() {
         if (getActivity() != null) {
             Bundle args = new Bundle();
             args.putInt(InfoFragment.ARG_SHOW_TYPE, InfoFragment.SHOW_ABOUT_AIX);
-            InfoFragment fragment = new InfoFragment();
-            fragment.setArguments(args);
-            getActivity().getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragment_container, fragment)
-                    .addToBackStack(null)
-                    .commit();
-        }
-    }
-
-    private void navigateToNetworkStatus() {
-        if (getActivity() != null) {
-            Bundle args = new Bundle();
-            args.putInt(InfoFragment.ARG_SHOW_TYPE, InfoFragment.SHOW_NETWORK_STATUS);
             InfoFragment fragment = new InfoFragment();
             fragment.setArguments(args);
             getActivity().getSupportFragmentManager()

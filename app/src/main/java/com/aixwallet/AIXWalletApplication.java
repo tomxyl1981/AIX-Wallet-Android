@@ -24,11 +24,11 @@ public class AIXWalletApplication extends Application {
         // Apply the selected language on app startup
         updateLanguage();
         
-        // Anti-debug: Kill process if running in debug mode
-        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
-            android.os.Process.killProcess(android.os.Process.myPid());
-            System.exit(1);
-        }
+        // Anti-debug: Kill process if running in debug mode (disabled for development)
+        // if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+        //     android.os.Process.killProcess(android.os.Process.myPid());
+        //     System.exit(1);
+        // }
     }
 
     public static AIXWalletApplication getInstance() {

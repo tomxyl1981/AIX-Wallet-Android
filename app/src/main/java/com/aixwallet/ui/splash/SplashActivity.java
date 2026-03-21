@@ -67,6 +67,12 @@ public class SplashActivity extends AppCompatActivity {
                 super.onPageFinished(view, url);
                 Log.d(TAG, "Page finished loading: " + url);
             }
+
+            @Override
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                super.onReceivedError(view, errorCode, description, failingUrl);
+                Log.e(TAG, "WebView error: " + errorCode + " - " + description + " - " + failingUrl);
+            }
         });
         
         // Set chrome client to handle JavaScript alerts, etc.
